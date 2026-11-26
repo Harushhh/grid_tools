@@ -1,6 +1,6 @@
 # ROYAL SUNDARAM (RSA) - the GCV 4W comprehensive grid and the Private Car grid -> the portal's rate-config upload
 
-Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/rsa-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` sections 7.3 and 7.4 and the decision log; the rules shared by every converter are in `CLAUDE.md` and `MASTER_SCHEMA.md`.
+Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/rsa-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` sections 7.3 and 7.4 and the decision log; the rules shared by every converter are in `CLAUDE.md` (guardrails and index), `docs/` and `MASTER_SCHEMA.md`.
 **This file is rule-based.** A place in a grid is named by its labels (a sheet's title words, a header's words, a row's label) and by the rule that finds it - never by a row number, a column letter or a cell address. The script finds every table by what its header row says, and every check below is done the same way (`cellref_lint.py` fails the build when a position slips into a document).
 RSA is built **product by product**: one script per product, the same shared question block; other RSA products will be separate scripts under this insurer.
 
@@ -74,7 +74,7 @@ Dates are given on every run. Without `--no-prompt` the scripts ask numbered que
 ## 5. Checking a run
 
 * `python grid_doctor.py check` first - it diffs the NOTES, so it names the sentence that changed. Run with `--ref`, read every flagged note, compare with the user's upload, and report the NORTH notes as not applied.
-* **Spot-check by labels** (rule 7 of `CLAUDE.md`): find a cluster by its label cell and a tonnage band (GCV) or an engine band and NCB column (Private Car) by its header texts, read the crossing cell with openpyxl by searching for those texts (never by typing an address), apply the notes' numbers and compare with the matching upload row; payout = payin - 7 (Private Car) or the cell and its note adjustments (GCV).
+* **Spot-check by labels** (rule 7 of `docs/fixing-a-grid.md`): find a cluster by its label cell and a tonnage band (GCV) or an engine band and NCB column (Private Car) by its header texts, read the crossing cell with openpyxl by searching for those texts (never by typing an address), apply the notes' numbers and compare with the matching upload row; payout = payin - 7 (Private Car) or the cell and its note adjustments (GCV).
 * `python check_regressions.py --only rsa_gcv4w_oct26` (and the other three cases): byte-identical output.
 
 ## 6. Decisions (the user) - do not re-ask
@@ -96,3 +96,33 @@ The NORTH region discount notes (a different maximum discount per cluster and we
 ## 9. Files
 
 `rsa_gcv4w_comp_to_config.py`, `rsa_pvtcar_to_config.py` - `tests/rsa_tests.py`, `tests/rsa_tests_notes.py`, `tests/pvtcar_tests.py`, `tests/fuzz_rsa.py`, `tests/fuzz_pvtcar.py`, `tests/structure_shift_tests.py` (subjects `rsa_gcv4w`, `rsa_pvtcar`) - `regression/inputs/rsa_gcv4w_oct26.xlsx`, `rsa_gcv4w_v2_oct22.xlsx`, `rsa_pvtcar_oct26.xlsx`, `rsa_pvtcar_sep26.xlsx` and their cases - `layouts/rsa_*.json` - `.claude/skills/rsa-grid/SKILL.md` - `webapp/src/registry.js` - `.vscode/launch.json` / `tasks.json`.
+
+## Current-state reference (moved from CLAUDE.md, 26 Nov 2026)
+
+The script's entry that used to be in `CLAUDE.md`, kept word for word. Keep it true together with the sections above.
+
+- `rsa_gcv4w_comp_to_config.py` - Royal Sundaram GCV 4W comprehensive grid (.xlsx, one sheet per region) -> `RSA_GCV4W_COMP_UPLOAD_<yyyy-mm>.csv`.
+  RSA is built product by product (other RSA products will be separate scripts with the same shared question block).
+  The grid gives only the Old / TATA & AL / no-Nil-Dep payout per cell; the notes under each sheet drive Eicher / other makes /
+  Nil Dep / New / discount-band adjustments and the script reads those numbers from the notes (see its docstring).
+  The notes are read by `read_rules` / `interpret` patterns in the script (several wordings each: "3% lower", "reduced by 3",
+  "deduction of three", "w.e.f. 22 Oct 2026" ...). Every pattern USES UP the words it understands; any text still holding a number
+  afterwards is either a region-specific discount note or unread - and BOTH go to the remarks column as manual-review flags (see
+  "Notes the script cannot apply" in `docs/remarks-and-notes.md`), never a guess, a question or a stop. When Royal words a rule in a way the patterns miss,
+  add a pattern (and a test in `tests/rsa_tests_notes.py`), do not hard-code the month's number. `grid_doctor.py check` also diffs the NOTES between months, so run it
+  first: it shows exactly which sentence changed. The NORTH region-specific discount notes (different maximum discount per cluster
+  and weight) are NOT applied and are flagged in remarks - the user plans a skill for them and will brief you; do not guess their encoding. `new_rto_list` = `RTO_PREFIX` + cluster name (spaces and commas -> `_`, `DADRA & NAGAR HAVELI` is an exception).
+
+- `rsa_pvtcar_to_config.py` - Royal Sundaram **Private Car** grid (.xlsx: West / North / East / South Comp + SAOD + New sheets, the "Top End Variant List", the "Pvt Car STP" sheet) -> `RSA_PVTCAR_UPLOAD_<yyyy-mm>.csv`.
+  Cell = payout fraction. Comp -> 1+1, SAOD -> SAOD, New -> 1+3; five fuels, same rate; top-variant make group (`MAKES_TOP`) = cell + the extra
+  (October: the note's flat "Additional N%"; September: the base-payout lines of the "Top Variant Models Drive" block, 4 With NCB / 2 Without NCB;
+  only when the cell is above 0), every other make (`MAKES_OTHER`) = the cell; New car: `MAKES_TOP` = the cell, `MAKES_OTHER` = the note's flat 28%; STP sheet -> `STP` rows
+  (Diesel / Non Diesel columns, make group `Private_Car_ALL`, On TP). PO = PI - 7 floor 0; rates are rounded to 2 decimals FROM THE FULL-PRECISION CELL
+  (never from an already-rounded one: a 4-decimal step once turned 9.72496 into a false tie and 9.73). `new_rto_list` =
+  `RTO_PREFIX` + `PVT_CAR_` / `PVT_STP_CAR_` + name; names follow `CLUSTER_NAME_EXCEPTIONS` (Baroda -> VADODARA, Delhi NCR -> Delhi_NCR, Mysore ...), and a
+  header not in that list is just capitalised with spaces -> `_`, so a NEW header spelling is a portal-group risk: `check` the diff against the last upload.
+  Notes: `read_rules` reads the "Additional N%", "other make New car payout N% flat" and "makes" notes; VLI texts and titles are `STANDING_NOTES`;
+  anything else rule-sized is flagged in remarks (`note_scope` names the clusters). `OTHER_MAKES_NEW = "write"` (the user's choice, 24 Oct 2026) writes New rows for
+  the other makes at the note's flat rate (28%), which the October upload did not have; `"flag"` gives the October upload's rows and flags the New rows instead.
+  The October upload also lacked 3 North-East clusters the grid has; the script writes them.
+  Check against the upload with the regression case `rsa_pvtcar_oct26`; behaviour tests in `tests/pvtcar_tests.py`.

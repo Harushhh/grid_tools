@@ -1,0 +1,146 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "indusind",
+ "display_name": "IndusInd General (Reliance General)",
+ "skill": ".claude/skills/indusind-grid/SKILL.md",
+ "playbook_md": "INDUSIND_GRID.md",
+ "read_first": [
+  ".claude/skills/indusind-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/indusind-grid/SKILL.md#Traps seen",
+  ".claude/skills/indusind-grid/SKILL.md#Open items",
+  "INDUSIND_GRID.md",
+  "AGENT_CONTEXT.md#7.11",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.11"
+ ],
+ "scripts": [
+  {
+   "file": "indusind_grid_to_config.py",
+   "product": "the commercial-vehicle sheet of the TC / PO grid for brokers (other product sheets are listed, not converted)",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the broker grid workbook; a layout generation is recognised by its headers, not by its sheet name"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "indusind_oct26",
+    "args": [
+     "--grid",
+     "regression/inputs/indusind_oct26.xlsx",
+     "--ref",
+     "regression/references/indusind_oct26_rates_export.csv",
+     "--from-date",
+     "13/10/2026",
+     "--to-date",
+     "31/10/2026"
+    ],
+    "answers": [
+     "",
+     ""
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\indusind",
+   "regression_cases": [
+    "indusind_nov26",
+    "indusind_oct26"
+   ],
+   "tests": [
+    "tests/indusind_tests.py"
+   ],
+   "structure_shift_subject": "indusind",
+   "web_app_id": "indusind"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "new_rto_list = the bare region name (cluster rule); GRID_RTO_NAMES=group writes the RELIANCE_SEPT26_<region> names; the make groups are the master's own taxi groups",
+ "where_logic_lives": [
+  {
+   "topic": "the merged header and its columns",
+   "symbols": [
+    "find_anchor",
+    "RateTable",
+    "classify_chain",
+    "MAKE_SETS",
+    "STANDING_NOTES"
+   ],
+   "how_to_extend": "a header text is classified by its words and every word is used up; a word nobody understands refuses that column (warned, listed in Unread parts), never a guess"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "rows come per region and per classified payout column; the region name and the header chain are the grid position",
+  "hook": "the loop that turns one region row into its 157 cards",
+  "notes": "hygiene recoveries and specific deals flag every row by the user's decision"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/indusind_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only indusind_nov26",
+  ".venv/Scripts/python.exe check_regressions.py --only indusind_oct26",
+  "SHIFT_ONLY=indusind .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file indusind_grid_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer indusind --section status|rules|traps|open --text ... (the skill .claude/skills/indusind-grid/SKILL.md)",
+  "INDUSIND_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.11; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "indusind_oct26",
+  "script": "indusind_grid_to_config.py",
+  "verified": "regression/references/indusind_oct26_rates_export.csv",
+  "grid": [
+   "regression/inputs/indusind_oct26.xlsx"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/indusind_oct26.xlsx",
+   "--ref",
+   "regression/references/indusind_oct26_rates_export.csv",
+   "--from-date",
+   "13/10/2026",
+   "--to-date",
+   "31/10/2026"
+  ],
+  "answers": [
+   "",
+   ""
+  ],
+  "expect": "rows=8784; new=0; removed=181; changed=0; flagged=8784 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision."
+ ]
+}

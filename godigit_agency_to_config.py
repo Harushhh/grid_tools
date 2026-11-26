@@ -2933,7 +2933,269 @@ def cd1_slots(v, cells=None):
     if slots is not None:
         seen = CD1_AUTO.setdefault(t, [slots, 0])
         seen[1] += 1
+    else:
+        slots = cd1_learned_slots(t, cells)                                  # a sentence pattern a person approved (below); None = nothing covers the text and emit_cv flags it
     return slots, tata
+
+
+# ---- LEARNED CD1 READINGS (24 Nov 2026): sentence patterns a PERSON approved for CD1 texts that the grammar above refuses
+# The grammar stays the judge.  A rule only says WHERE the age phrases and the cap phrases of a text are (token spans, in the order of the text).  What a phrase MEANS - its kind and every number - is read
+# out of the phrase by the grammar's own regexes (CD1_AGE_WORDS / CD1_CAPS); the phrases are written back as one clean text; and cd1_read must read THAT text to the same eight slots that cd1_columns gives
+# straight from the phrases.  Anything outside the phrases must be a separator or a filler word, so nothing is skipped and nothing is invented.  No model runs here: the rules file is written offline
+# (tools\wording_proposer) after a person approved each reading.  A run without the file, or with GRID_LEARNED_READINGS=off, is exactly the run without this layer.
+CD1_RULES_SCHEMA = "cd1.v1"
+CD1_RULES_FORMAT = "learned_readings.v1"
+CD1_FILLER_WORDS = {"for", "age", "and"}                                     # words that may lie outside every phrase (the grammar's own: 'for 2-5yr', 'age 0', 'new and 1yr')
+CD1_FILLER_MARKS = set(":;|,/&-")                                            # the separators of CD1_SEP
+CD1_TOKEN = re.compile(r"\d+(?:\.\d+)?|[A-Za-z]+|\S")                        # a number, a word, or any other single character
+CD1_UNREAD = {}                                                              # text -> [the eight payout cells as text, grid rows] of every CD1 text nothing read in this run (review sheet 'CD1 unread')
+CD1_LEARNED = {}                                                             # text -> [the eight slots, rule id, grid rows] of every text a learned rule read in this run (review sheet 'CD1 learned readings')
+CD1_RULES = {"rules": None, "problems": [], "path": None}                    # shape -> rule, loaded once per run by cd1_rules()
+
+
+def cd1_tokens(v):
+    """a CD1 text -> (the text as the grammar sees it, [(start, end)] of every token)"""
+    t = cd1_normalize(v)
+    return t, [m.span() for m in CD1_TOKEN.finditer(t)]
+
+
+def cd1_shape(v):
+    """the text with every number blanked - the sentence pattern a rule is for ('2-5yr: 80%' and '2-5yr: 85%' are one shape)"""
+    return re.sub(r"\d+(?:\.\d+)?", "#", cd1_normalize(v).lower())
+
+
+def _cd1_phrase(table, t, a, b):
+    """(kind, match) of the regex of `table` that starts at offset a of the text and ends exactly at offset b (trailing spaces ignored), or None.  The regex runs on the WHOLE text, not on the span, so its
+    look-aheads see what follows: '1 - 70' before a '%' is no age range, exactly as in cd1_lex."""
+    for kind, rx in table:
+        m = rx.match(t, a)
+        if m and len(t[:m.end()].rstrip()) == b:
+            return kind, m
+    return None
+
+
+def cd1_age_phrase(t, a, b):
+    """text offsets [a, b) -> (first age, last age or None) when they are exactly ONE age phrase of the grammar, else None"""
+    hit = _cd1_phrase(CD1_AGE_WORDS, t, a, b)
+    return _cd1_age(*hit) if hit else None
+
+
+def cd1_cap_phrase(t, a, b, bare_ok=False):
+    """text offsets [a, b) -> (slot, repair) when they are exactly ONE cap phrase of the grammar (a bare number only straight after 'age group:'), else (None, None)"""
+    hit = _cd1_phrase(CD1_CAPS, t, a, b)
+    if hit:
+        return _cd1_cap(*hit)
+    m = CD1_BARE.match(t, a) if bare_ok else None
+    return (("cap", [rnd(m.group("a"))]), None) if m and len(t[:m.end()].rstrip()) == b else (None, None)
+
+
+def cd1_prop_error(prop, ntok):
+    """CHECK 1 - the proposal has the cd1.v1 shape and every span lies inside the text: None, or what is wrong"""
+    if not isinstance(prop, dict) or set(prop) != {"schema", "groups"} or prop["schema"] != CD1_RULES_SCHEMA:
+        return "not a cd1.v1 proposal"
+    groups = prop["groups"]
+    if not isinstance(groups, list) or not 0 < len(groups) <= 24:
+        return "no groups (or far too many)"
+    span = lambda s: isinstance(s, list) and len(s) == 2 and all(type(x) is int for x in s) and 0 <= s[0] < s[1] <= ntok
+    for g in groups:
+        if not isinstance(g, dict) or set(g) != {"ages", "cap"}:
+            return "a group has exactly 'ages' and 'cap'"
+        if not isinstance(g["ages"], list) or not g["ages"] or not all(span(s) for s in g["ages"]) or not span(g["cap"]):
+            return "a phrase is not a [first, end) span inside the text"
+    return None
+
+
+def cd1_residue_error(t, toks, covered):
+    """CHECK 2, second half - every token outside the phrases is a separator or a filler word: None, or the first that is not"""
+    for i, (a, b) in enumerate(toks):
+        w = t[a:b]
+        if not covered[i] and w not in CD1_FILLER_MARKS and w.lower() not in CD1_FILLER_WORDS:
+            return f"'{w}' lies outside every phrase and is no known filler"
+    return None
+
+
+def cd1_order_ok(prop):
+    """CHECK 3 - the groups follow the text from left to right: no group's phrases reach into the next group's"""
+    spans = [[tuple(s) for s in g["ages"]] + [tuple(g["cap"])] for g in prop["groups"]]
+    lo, hi = [min(a for a, _ in s) for s in spans], [max(b for _, b in s) for s in spans]
+    return all(hi[k] <= lo[k + 1] for k in range(len(spans) - 1))
+
+
+def cd1_check(v, prop):
+    """CHECKS 1-3 of a proposal for the text v -> (None, groups) or (what is wrong, None).  CHECK 2 = every span is ONE age / cap phrase of the grammar, no two spans share a word, and every word outside
+    the spans is a separator or a filler.  A group = dict(ages=[(first, last)], age_texts=[..], cap=(slot, repair), cap_text=..)."""
+    t, toks = cd1_tokens(v)
+    err = cd1_prop_error(prop, len(toks))
+    if err:
+        return err, None
+    covered, groups = [False] * len(toks), []
+    for g in prop["groups"]:
+        ages, age_texts = [], []
+        for a, b in sorted(tuple(s) for s in g["ages"]):
+            s = t[toks[a][0]:toks[b - 1][1]]
+            age = cd1_age_phrase(t, toks[a][0], toks[b - 1][1])
+            if age is None:
+                return f"'{s}' is not an age phrase of the grammar", None
+            if any(covered[a:b]):
+                return f"'{s}' shares a word with another phrase", None
+            covered[a:b] = [True] * (b - a)
+            ages.append(age)
+            age_texts.append(s)
+        a, b = g["cap"]
+        s = t[toks[a][0]:toks[b - 1][1]]
+        bare_ok = a >= 2 and t[toks[a - 1][0]:toks[a - 1][1]] == ":" and any(e == a - 1 for _, e in g["ages"])
+        cap = cd1_cap_phrase(t, toks[a][0], toks[b - 1][1], bare_ok)
+        if cap[0] is None:
+            return f"'{s}' is not a cap phrase of the grammar", None
+        if any(covered[a:b]):
+            return f"'{s}' shares a word with another phrase", None
+        covered[a:b] = [True] * (b - a)
+        groups.append(dict(ages=ages, age_texts=age_texts, cap=cap, cap_text=s))
+    err = cd1_residue_error(t, toks, covered)
+    if err:
+        return err, None
+    if not cd1_order_ok(prop):
+        return "the groups do not follow the text from left to right", None
+    return None, groups
+
+
+def cd1_canonical(groups):
+    """the groups written as one clean text the grammar reads: 'new, 1yr: D | 2-5yr: 80% | 6yr+: 90%' - every word and number is copied from the phrases"""
+    return " | ".join(", ".join(g["age_texts"]) + ": " + g["cap_text"] for g in groups)
+
+
+def cd1_direct(groups):
+    """the eight slots the phrases give by themselves (cd1_columns, then the carry rule of cd1_read, no payout cells); None when the phrases disagree about an age or need payout cells"""
+    cols = cd1_columns([(g["ages"], g["cap"]) for g in groups])
+    if cols is None or any(c and c[1] == "pair" for c in cols):
+        return None
+    slots, prev = [], None
+    for c in cols:
+        if c is None:
+            slots.append(prev if prev is not None else ("D",))
+        else:
+            slots.append(c[0])
+            prev = c[0]
+    return slots
+
+
+def cd1_agrees(direct, again):
+    """CHECK 4 - the grammar reads the clean text to the very slots the phrases give by themselves"""
+    return direct is not None and again is not None and direct == again
+
+
+def cd1_prove(v, prop, cells=None):
+    """all four checks for a proposal (token spans) for the text v -> (the eight slots, the clean text) or (None, why not).  The slots are cd1_read's own, with the payout cells as in a normal read."""
+    err, groups = cd1_check(v, prop)
+    if err:
+        return None, err
+    clean = cd1_canonical(groups)
+    if not cd1_agrees(cd1_direct(groups), cd1_read(clean)):
+        return None, "the grammar does not read the clean text the way the phrases say"
+    slots = cd1_read(clean, cells)
+    return (slots, clean) if slots is not None else (None, "the payout cells of the row do not back this reading")
+
+
+def cd1_rules_path():
+    """the learned-readings file of this run: GRID_LEARNED_READINGS_FILE, else rules\\learned_readings.json beside this script when it exists; None when the layer is off (GRID_LEARNED_READINGS=off) or there is none"""
+    if os.environ.get("GRID_LEARNED_READINGS", "").strip().lower() == "off":
+        return None
+    p = os.environ.get("GRID_LEARNED_READINGS_FILE", "").strip()
+    if p:
+        return p
+    try:
+        here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rules", "learned_readings.json")
+    except NameError:                                                         # run from a notebook: there is no file beside the script
+        return None
+    return here if os.path.exists(here) else None
+
+
+def cd1_rule_problem(rule):
+    """a rule of the file re-checked against ITS OWN example text: None when it passes all four checks and still gives the slots it was approved with, else why it is not used"""
+    try:
+        if rule["family"] != "cd1" or rule["schema"] != CD1_RULES_SCHEMA:
+            return f"rule {rule.get('id')} is for {rule['family']} / {rule['schema']}, this script reads cd1 / {CD1_RULES_SCHEMA}"
+        if cd1_shape(rule["example"]) != rule["shape"]:
+            return f"rule {rule['id']}: its shape is not the shape of its example"
+        slots, why = cd1_prove(rule["example"], rule["proposal"])
+        if slots is None:
+            return f"rule {rule['id']}: its own example no longer passes the checks ({why})"
+        got = " ".join(cd1_show(s) for s in slots)
+        if got != rule["expect"]:
+            return f"rule {rule['id']}: its example now reads '{got}', it was approved as '{rule['expect']}'"
+    except (KeyError, TypeError, AttributeError, IndexError) as e:
+        return f"a rule of the file is incomplete ({type(e).__name__}: {e})"
+    return None
+
+
+def cd1_rules():
+    """shape -> rule of the learned-readings file, loaded once per run.  Every rule is re-checked on load (cd1_rule_problem): one that fails is NOT used, and two rules for one shape are both dropped - the run's
+    warnings say why.  A rule whose example the grammar reads differently today is kept but never reached: the grammar is asked first and wins."""
+    if CD1_RULES["rules"] is not None:
+        return CD1_RULES["rules"]
+    rules, problems, by_shape = {}, [], {}
+    path = cd1_rules_path()
+    CD1_RULES["path"] = path
+    if path:
+        try:
+            with open(path, encoding="utf-8") as fh:
+                doc = _json.load(fh)
+            if doc.get("format") != CD1_RULES_FORMAT:
+                raise ValueError(f"format is {doc.get('format')!r}, expected {CD1_RULES_FORMAT!r}")
+            found = [r for r in doc["rules"] if isinstance(r, dict) and r.get("family") == "cd1"]
+        except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+            found = []
+            problems.append(f"the learned-readings file {path} could not be used ({type(e).__name__}: {e}): no learned rule is applied")
+        for r in found:
+            why = cd1_rule_problem(r)
+            if why:
+                problems.append(f"learned reading not used: {why}")
+            else:
+                by_shape.setdefault(r["shape"], []).append(r)
+        for shape, rs in by_shape.items():
+            if len(rs) > 1:
+                problems.append(f"learned readings not used: {len(rs)} rules ({', '.join(str(r['id']) for r in rs)}) claim the same shape")
+                continue
+            rules[shape] = rs[0]
+            own = cd1_read(rs[0]["example"])
+            if own is not None and " ".join(cd1_show(s) for s in own) != rs[0]["expect"]:
+                problems.append(f"learned reading {rs[0]['id']} is superseded: the grammar now reads its example differently, and the grammar wins")
+    CD1_RULES["rules"], CD1_RULES["problems"] = rules, problems
+    return rules
+
+
+def cd1_rules_reset():
+    CD1_RULES["rules"], CD1_RULES["problems"], CD1_RULES["path"] = None, [], None
+
+
+def cd1_learned_slots(t, cells=None):
+    """the slots of a CD1 text the grammar refused but a learned rule covers (the rule's phrases must pass all four checks for THIS text, with its own numbers), else None"""
+    rules = cd1_rules()
+    rule = rules.get(cd1_shape(t)) if rules else None
+    if rule is None:
+        return None
+    slots, _ = cd1_prove(t, rule["proposal"], cells)
+    if slots is None:
+        return None
+    seen = CD1_LEARNED.setdefault(t, [slots, rule["id"], 0])
+    seen[2] += 1
+    return slots
+
+
+def cd1_unread(v, cells):
+    """remember a CD1 text that nothing read, with its payout cells: the input of the offline proposer (review sheet 'CD1 unread')"""
+    seen = CD1_UNREAD.setdefault(norm(v), [" | ".join(norm(c) for c in cells), 0])
+    seen[1] += 1
+
+
+def cd1_unread_frame():
+    """the CD1 texts nothing read in this run (neither the grammar nor a learned rule), with their payout cells: they are flagged on their rows, and this list is what the offline proposer works through"""
+    return pd.DataFrame([dict(text=t, grid_rows=n, payout_cells=c) for t, (c, n) in sorted(CD1_UNREAD.items())])
+
+
+def cd1_learned_frame():
+    """the CD1 texts a learned rule read in this run, with the cap of each age group and the rule's id (an audit list: nothing in it needs an answer)"""
+    return pd.DataFrame([dict(text=t, rule=rid, grid_rows=n, **{AGES[i][0]: cd1_show(s) for i, s in enumerate(slots)}) for t, (slots, rid, n) in sorted(CD1_LEARNED.items())])
 
 
 # ---- the segment texts: weight bands, body types, makes
@@ -3500,6 +3762,7 @@ def emit_cv(g, ctx):
     elif slots is None:
         slots = [("cap", [100.0])] * 8
         flags.append(f"CD1 '{norm(g.cd1)}' is not a discount text this script knows: written for the whole discount range (0-{TARIFF_FULL:g})")
+        cd1_unread(g.cd1, g.comp)                                                  # listed for the review workbook (sheet 'CD1 unread'): the offline proposer works through that list
     unnamed = [AGES[i][0] for i, s_ in enumerate(slots) if len(s_) > 2 and s_[2] == "unnamed"]
     if unnamed:
         flags.append(f"CD1 '{norm(g.cd1)}' does not name the age group(s) {', '.join(unnamed)}, whose payout is written for the whole discount range (0-{TARIFF_FULL:g})")
@@ -4360,6 +4623,13 @@ def build(grid_path, from_date, to_date, log=say, ask=None, book=None, password=
     review = ManualReview()
     CD1_ROUNDED.clear()
     CD1_AUTO.clear()
+    CD1_UNREAD.clear()
+    CD1_LEARNED.clear()
+    cd1_rules_reset()
+    cd1_rules()                                                                 # the learned-readings file (if any) is loaded and re-checked once, before the first row
+    warnings.extend(CD1_RULES["problems"])
+    if CD1_RULES["rules"]:
+        log(f"{len(CD1_RULES['rules'])} learned CD1 readings (sentence patterns a person approved) are in use: {CD1_RULES['path']}")
     WORDINGS.clear()
     for reg in (READ_COLUMNS, LEFT_OUT, WARNED_COLUMNS, SHEET_ROLES):
         reg.clear()
@@ -4383,6 +4653,10 @@ def build(grid_path, from_date, to_date, log=say, ask=None, book=None, password=
         rows.extend(emit_cv(g, ctx))
     if CD1_AUTO:
         log(f"{len(CD1_AUTO)} CD1 wordings (on {sum(n for _, n in CD1_AUTO.values())} grid rows) were read by the age-group grammar: the review workbook lists them (sheet 'CD1 readings')")
+    if CD1_LEARNED:
+        log(f"{len(CD1_LEARNED)} CD1 wordings (on {sum(v[2] for v in CD1_LEARNED.values())} grid rows) were read by learned sentence patterns: the review workbook lists them (sheet 'CD1 learned readings')")
+    if CD1_UNREAD:
+        log(f"{len(CD1_UNREAD)} CD1 wordings (on {sum(v[1] for v in CD1_UNREAD.values())} grid rows) were not understood and stay flagged: the review workbook lists them (sheet 'CD1 unread')")
     rows.extend(emit_tw11(book, ask, ctx, log))
     rows.extend(emit_tw15(book, ask, ctx, log))
     rows.extend(emit_tw_saod(book, ask, ctx, log))
@@ -4581,6 +4855,10 @@ def collect_gaps(df):
         EXTRA_SHEETS["Make groups to create"] = sheet
     if CD1_AUTO:
         add_sheet("CD1 readings", cd1_readings_frame())
+    if CD1_LEARNED:
+        add_sheet("CD1 learned readings", cd1_learned_frame())
+    if CD1_UNREAD:
+        add_sheet("CD1 unread", cd1_unread_frame())
     if WORDINGS:
         add_sheet("Wording readings", wording_readings_frame())
     if UNREAD_PARTS:

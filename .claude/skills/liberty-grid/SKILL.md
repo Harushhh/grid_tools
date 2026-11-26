@@ -7,7 +7,7 @@ description: Liberty General knowledge for grid_tools - the Liberty "Branch Grid
 
 Dedicated reference: `LIBERTY_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Detail: `AGENT_CONTEXT.md` section 7.1, `CLAUDE.md` (the Liberty bullet), `lessons_learned.md` (2026-07 liberty entries).
+Detail: `AGENT_CONTEXT.md` section 7.1, `LIBERTY_GRID.md` (section "Current-state reference"), `lessons_learned.md` (2026-07 liberty entries).
 
 ## Status and checks
 Regression cases `liberty_sep26` (23,690 rows) and `liberty_jul26` (23,154 rows); tests `tests/liberty_tests.py`, `tests/liberty_interactive_tests.py` (run in `--all`). Master flags on the CV >7.5T sheet: ASSAM and TELANGANA (the master's spelling differs) - flagged by `check_names`, never mapped.
@@ -30,6 +30,7 @@ Output `output\liberty\LIBERTY_UPLOAD_<yyyy-mm>.csv` (+ review workbook).
 
 ## Monthly procedure (on top of grid-converter section 2)
 `grid_doctor.py check` first (columns move: the slab column moved in July). Run with `--ref`. Spot-check 3-5 cells **x100** (e.g. GOA 7.5-12T bands). Read the geos the master lacks.
+- **Their corrected export (Job E):** run the flow `liberty-review` (`/review-insurer liberty <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/liberty.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 Slab column moved when SPOC / ZH columns were added (find columns by header, never by position); `<1.5L` vs `< 1.5L`; no Electric column in PC SATP. Liberty cells are fractions - the only converter where the output is x100.

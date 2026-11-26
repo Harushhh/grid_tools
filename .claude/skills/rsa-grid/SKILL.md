@@ -7,7 +7,7 @@ description: Royal Sundaram (RSA) knowledge for grid_tools - the GCV 4W comprehe
 
 Dedicated reference: `RSA_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Detail: `AGENT_CONTEXT.md` sections 7.3 and 7.4, `CLAUDE.md` (the two RSA bullets), F-12 (the V2 grid), `tests/rsa_tests.py`, `tests/rsa_tests_notes.py`, `tests/pvtcar_tests.py`. RSA is built product by product: other RSA products will be separate scripts with the same shared question block.
+Detail: `AGENT_CONTEXT.md` sections 7.3 and 7.4, `RSA_GRID.md` (section "Current-state reference"), F-12 (the V2 grid), `tests/rsa_tests.py`, `tests/rsa_tests_notes.py`, `tests/pvtcar_tests.py`. RSA is built product by product: other RSA products will be separate scripts with the same shared question block.
 
 ## Run it
 ```
@@ -36,6 +36,7 @@ GCV 4W: regression `rsa_gcv4w_oct26` and `rsa_gcv4w_v2_oct22`. Private Car: `rsa
 
 ## Rules the user has set (do not re-ask)
 - The NORTH region discount notes are NOT applied (flagged); the user will brief a skill - do not guess their encoding. `OTHER_MAKES_NEW = "write"`: New rows for the other makes at the note's flat rate (24 Oct). Rates are rounded from the full-precision cell. When a note is reworded, add a pattern and a test - never a hard-coded number.
+- **Their corrected export (Job E):** run the flow `rsa-review` (`/review-insurer rsa <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/rsa.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 F-12 (the V2 grid of 22 Oct rewrote the notes and the old script mis-read them silently); the 4-decimal intermediate rounding that turned 9.72496 into 9.73; a new cluster header spelling is a portal-group risk (`CLUSTER_NAME_EXCEPTIONS`).

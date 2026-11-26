@@ -1,0 +1,4833 @@
+{
+ "built": "2026-11-25",
+ "content_sha256": "0b06efff39fc1c08bd4303e91941001d87fc1e4dc9d79943a7935cd32725be37",
+ "format": "cd1_benchmark.v1",
+ "gold": [
+  {
+   "gold": "60 60 60 90 90 90 90 90",
+   "id": "g001",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; #yr+ - #-#%",
+   "split": "dev",
+   "text": "0-2 yr - 0-60%; 3yr+ cd1 - 0-90%"
+  },
+  {
+   "gold": "70 70 70 85 85 85 85 85",
+   "id": "g002",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-2 yr - 0-70%; 3 yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "70 70 70 85 85 85 85 85",
+   "id": "g003",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-#yr - #-#%; #yr+ - #-#%",
+   "split": "dev",
+   "text": "0-2yr - 0-70%; 3yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 40 40",
+   "id": "g004",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-#% for age #+ years , #-#% for age #-# years",
+   "split": "test",
+   "text": "0-40% for age 6+ years , 0-70% for age 0-5 years"
+  },
+  {
+   "gold": "20 20 20 20 20 20 65 65",
+   "id": "g005",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65%"
+  },
+  {
+   "gold": "30 30 30 30 30 30 65 65",
+   "id": "g006",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-30% | 6+ Yr: 0-65%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 65 65",
+   "id": "g007",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 40 40",
+   "id": "g008",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-40%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 50 50",
+   "id": "g009",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-50%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 80 80",
+   "id": "g010",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80%"
+  },
+  {
+   "gold": "75 75 75 75 75 75 40 40",
+   "id": "g011",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-40%"
+  },
+  {
+   "gold": "75 75 75 75 75 75 60 60",
+   "id": "g012",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60%"
+  },
+  {
+   "gold": "75 75 75 75 75 75 70 70",
+   "id": "g013",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 20 20",
+   "id": "g014",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 80 80",
+   "id": "g015",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-80%"
+  },
+  {
+   "gold": "85 85 85 85 85 85 60 60",
+   "id": "g016",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr: #-#% | #+ yr: #-#%",
+   "split": "test",
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60%"
+  },
+  {
+   "gold": "40 40 40 40 40 40 70 70",
+   "id": "g017",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr - 0-40%; 6 yr+ cd1 - 0-70%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 70 70",
+   "id": "g018",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr - 0-60%; 6 yr+ cd1 - 0-70%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 85 85",
+   "id": "g019",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr - 0-60%; 6 yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "45 45 45 45 45 45 85 85",
+   "id": "g020",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr #-#%; # yr+ #-#%",
+   "split": "dev",
+   "text": "0-5 yr 0-45%; 6 yr+ 0-85%"
+  },
+  {
+   "gold": "50 50 50 50 50 50 70 70",
+   "id": "g021",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr #-#%; #yr+ #-#%",
+   "split": "test",
+   "text": "0-5 yr 0-50%; 6yr+ 0-70%"
+  },
+  {
+   "gold": "45 45 45 45 45 45 70 70",
+   "id": "g022",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-70%"
+  },
+  {
+   "gold": "45 45 45 45 45 45 80 80",
+   "id": "g023",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-80%"
+  },
+  {
+   "gold": "45 45 45 45 45 45 85 85",
+   "id": "g024",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 60 60",
+   "id": "g025",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "#-# yr - #-#%; # yr + #%",
+   "split": "dev",
+   "text": "0-5 yr cd1- 0-80%; 6 yr + cd1 60%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 70 70",
+   "id": "g026",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr : #-#% |#yr+ : #-#%",
+   "split": "dev",
+   "text": "0-5yr : 0-60% |6yr+ : 0-70%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 70 70",
+   "id": "g027",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #-#% | #yr+ : #-#%",
+   "split": "dev",
+   "text": "0-5yr: 0-80% | 6yr+ : 0-70%"
+  },
+  {
+   "gold": "65 65 65 65 65 65 75 75",
+   "id": "g028",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#-#% | #yr+: #-#%",
+   "split": "test",
+   "text": "0-5yr:0-65% | 6yr+: 0-75%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 80 80",
+   "id": "g029",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#-#% | #yr+ : #-#%",
+   "split": "test",
+   "text": "0-5yr:0-70% | 6yr+ : 0-80%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 80 80",
+   "id": "g030",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#-#% | #yr+: #-#%",
+   "split": "test",
+   "text": "0-5yr:0-70% | 6yr+: 0-80%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 70 70",
+   "id": "g031",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#-#%| #yr+ : #-#%",
+   "split": "test",
+   "text": "0-5yr:0-80%| 6yr+ : 0-70%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 80 85",
+   "id": "g032",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#% | #-#yr:#% |#yr+: #%",
+   "split": "dev",
+   "text": "0-5yr:80% | 6-10yr:80% |10yr+: 85%"
+  },
+  {
+   "gold": "70 85 85 85 85 85 85 85",
+   "id": "g033",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "exact",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "#yr - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "0yr - 0-70%; 1 yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "D 85 85 85 85 85 85 85",
+   "id": "g034",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "# yr+ - #-#%",
+   "split": "test",
+   "text": "1 yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "D D 0 0 0 0 50 50",
+   "id": "g035",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 0% | 6yr+: 50%"
+  },
+  {
+   "gold": "D D 45 45 45 45 85 85",
+   "id": "g036",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 45% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 60 60 60 60 80 80",
+   "id": "g037",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 60% | 6yr+: 80%"
+  },
+  {
+   "gold": "D D 60 60 60 60 85 85",
+   "id": "g038",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 60% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 65 65 65 65 85 85",
+   "id": "g039",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 65% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 70 70 70 70 80 85",
+   "id": "g040",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #-#yr:#% |#yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 70% | 6-10yr:80% |10yr+: 85%"
+  },
+  {
+   "gold": "D D 70 70 70 70 85 85",
+   "id": "g041",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 70% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 70 70 70 70 90 90",
+   "id": "g042",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 70% | 6yr+: 90%"
+  },
+  {
+   "gold": "D D 75 75 75 75 85 85",
+   "id": "g043",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 75% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 75 75 75 75 85/90 85/90",
+   "id": "g044",
+   "in_scope": true,
+   "kinds": [
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "2-5yr: 75% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 75 75 75 75 90 90",
+   "id": "g045",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 75% | 6yr+: 90%"
+  },
+  {
+   "gold": "D D 80 80 80 80 50 82",
+   "id": "g046",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "test",
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 82%"
+  },
+  {
+   "gold": "D D 80 80 80 80 50 92",
+   "id": "g047",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "test",
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 92%"
+  },
+  {
+   "gold": "D D 80 80 80 80 92 92",
+   "id": "g048",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "2-5yr: 80% | 6yr+: 92%"
+  },
+  {
+   "gold": "D D 85 85 85 85 85/90 85/90",
+   "id": "g049",
+   "in_scope": true,
+   "kinds": [
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "2-5yr: 85% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 90 90 90 90 85/90 85/90",
+   "id": "g050",
+   "in_scope": true,
+   "kinds": [
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "2-5yr: 90% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D D D D D 85/90 85/90",
+   "id": "g051",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: d | #yr+: #%/#%",
+   "split": "dev",
+   "text": "2-5yr: D | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D D D D D 90 90",
+   "id": "g052",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr: d | #yr+: #%",
+   "split": "test",
+   "text": "2-5yr: D | 6yr+: 90%"
+  },
+  {
+   "gold": "D D 80 80 80 80 80 85",
+   "id": "g053",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#-#yr:#% | #-#yr:#% |#yr+: #%",
+   "split": "dev",
+   "text": "2-5yr:80% | 6-10yr:80% |10yr+: 85%"
+  },
+  {
+   "gold": "20.1-70 20.1-70 20.1-70 20.1-70 20.1-70 20.1-70 20.1-70 20.1-70",
+   "id": "g054",
+   "in_scope": false,
+   "kinds": [
+    "band"
+   ],
+   "legacy_reads": false,
+   "shape": "#%-#%",
+   "split": "test",
+   "text": "20.1%--70%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 90 90",
+   "id": "g055",
+   "in_scope": true,
+   "kinds": [
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "#% for age #-#, #% for age #-#, #% for age #+",
+   "split": "dev",
+   "text": "60% for age 0-1, 85% for age 2-5, 90% for age 6+"
+  },
+  {
+   "gold": "55 80 80 80 80 80 80 80",
+   "id": "g056",
+   "in_scope": true,
+   "kinds": [
+    "exact0",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "age #-#%; #+ #%",
+   "split": "dev",
+   "text": "Age 0-55%; 1+ 80%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 20 20",
+   "id": "g057",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "age #-#: #-#% age #+: #-#%",
+   "split": "test",
+   "text": "Age 0-5: 0-70% Age 5+: 0-20%"
+  },
+  {
+   "gold": "70 70 70 70 70 70 60 60",
+   "id": "g058",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "age #-#: #-#% age #+ #%",
+   "split": "dev",
+   "text": "Age 0-5: 0-70% Age 6+ 60%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 70 70",
+   "id": "g059",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "age #-#:#-#%, age #+:#%",
+   "split": "dev",
+   "text": "Age 0-5:0-60%, Age 6+:70%"
+  },
+  {
+   "gold": "60 75 75 75 75 75 75 75",
+   "id": "g060",
+   "in_scope": true,
+   "kinds": [
+    "exact0",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "age #: #% age>=#: #%",
+   "split": "dev",
+   "text": "Age 0: 60% Age>=1: 75%"
+  },
+  {
+   "gold": "60 85 85 85 85 85 85 85",
+   "id": "g061",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new -#%; #+yr #-#%",
+   "split": "dev",
+   "text": "New cd1-60%; 1+yr cd1 0-85%"
+  },
+  {
+   "gold": "0 0 85 85 85 85 85 85",
+   "id": "g062",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #+: #%",
+   "split": "dev",
+   "text": "New/1yr: 0% | 1+: 85%"
+  },
+  {
+   "gold": "0 0 D D D D 85 85",
+   "id": "g063",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 0% | 2-5yr: D | 6yr+: 85%"
+  },
+  {
+   "gold": "0 0 85 85 85 85 90 90",
+   "id": "g064",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #%| #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 0%| 2-5yr: 85% | 6yr+: 90%"
+  },
+  {
+   "gold": "40 40 40 40 40 40 70 70",
+   "id": "g065",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 40% | 2-5yr: 40% | 6yr+: 70%"
+  },
+  {
+   "gold": "40 40 80 80 80 80 80 80",
+   "id": "g066",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 40% | 2-5yr: 80% | 6yr+: 80%"
+  },
+  {
+   "gold": "40 40 85 85 85 85 85 85",
+   "id": "g067",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 40% | 2-5yr: 85% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 80 80 80 90 90 90",
+   "id": "g068",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 80% | 5yr+: 90%"
+  },
+  {
+   "gold": "60 60 85 85 85 90/92 90/92 85/90",
+   "id": "g069",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #-#yr:#%/#%|#yr+:#%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g070",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%"
+  },
+  {
+   "gold": "60 60 85 85 85 85/90 85/90 85/90",
+   "id": "g071",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 85 85 85 90 90 90",
+   "id": "g072",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 90%"
+  },
+  {
+   "gold": "60 60 85 85 85 ncb(90|80) ncb(90|80) ncb(90|80)",
+   "id": "g073",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "60 60 85 85 85 85/90 90/92 85/90",
+   "id": "g074",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr: #%/#%|#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "60 60 D D D 90 90 90",
+   "id": "g075",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: D | 5yr+: 90%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 80 80",
+   "id": "g076",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 60% | 6yr+: 80%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 85 85",
+   "id": "g077",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 60% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 85 85",
+   "id": "g078",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 85/90 85/90",
+   "id": "g079",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 ncb(90|80) ncb(90|80)",
+   "id": "g080",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 ncb(75|65) ncb(75|65)",
+   "id": "g081",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70%% | 6yr+: with NCB/break in > 90 days : 75%, without NCB : 65%"
+  },
+  {
+   "gold": "60 60 75 75 75 75 ncb(80|70) ncb(80|70)",
+   "id": "g082",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 75% | 6yr+: with NCB/break in > 90 days : 80%, without NCB : 70%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 80 80",
+   "id": "g083",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 80%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 85/90 85/90",
+   "id": "g084",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 92 92",
+   "id": "g085",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 92%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 ncb(85|75) ncb(85|75)",
+   "id": "g086",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g087",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85/90 85/90",
+   "id": "g088",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 ncb(90|80) ncb(90|80)",
+   "id": "g089",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "60 60 85/90 85/90 85/90 85/90 85/90 85/90",
+   "id": "g090",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #%/#% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 85%/90% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 85/92 85/92 85/92 85/92 92 92",
+   "id": "g091",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #%/#% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85%/92% | 6yr+: 92%"
+  },
+  {
+   "gold": "60 60 90 90 90 90 85/90 85/90",
+   "id": "g092",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 90% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 90 90 90 90 90 90",
+   "id": "g093",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 90% | 6yr+: 90%"
+  },
+  {
+   "gold": "60 60 92 92 92 92 92 92",
+   "id": "g094",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 92% | 6yr+: 92%"
+  },
+  {
+   "gold": "75 75 75 75 75 75 85/90 85/90",
+   "id": "g095",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #yr+: #%/#%",
+   "split": "test",
+   "text": "New/1yr: 75% | 2-5yr: 75% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "85 85 0 0 0 0 50 50",
+   "id": "g096",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: #% | #-#yr: #% | #-#yr : #% | #-#yr : #%",
+   "split": "dev",
+   "text": "New/1yr: 85% | 2-5yr: 0% | 6-10yr : 50% | 10-20yr : 50%"
+  },
+  {
+   "gold": "D D 80 80 80 85 85 85",
+   "id": "g097",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr+: 85%"
+  },
+  {
+   "gold": "D D 80 80 80 85/90 85/90 85/90",
+   "id": "g098",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 80 80 80 85/90 90/92 85/90",
+   "id": "g099",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr: d | #-#yr: #% | #yr: #%/#%|#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D 80 80 80 90/92 90/92 85/90",
+   "id": "g100",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% |#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% |5-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D 85 85 85 85 85 85",
+   "id": "g101",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%"
+  },
+  {
+   "gold": "D D 85 85 85 85/90 85/90 85/90",
+   "id": "g102",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 85 85 85 85/90 90/92 85/90",
+   "id": "g103",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr: d | #-#yr: #% | #yr: #%/#%|#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D 85 85 85 90/92 90/92 85/90",
+   "id": "g104",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% |#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% |5-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D D D D 85 85 85",
+   "id": "g105",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 85%"
+  },
+  {
+   "gold": "D D D D D 85/90 85/90 85/90",
+   "id": "g106",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 85%/90%"
+  },
+  {
+   "gold": "D D D D D 85/90 90/92 85/90",
+   "id": "g107",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr: d | #-#yr: d | #yr: #%/#%|#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D D D D 90/92 90/92 85/90",
+   "id": "g108",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d |#-#yr:#%/#%|#yr+:#%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D |5-10yr:90%/92%|10yr+:85%/90%"
+  },
+  {
+   "gold": "D D 0 0 0 0 85/90 85/90",
+   "id": "g109",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 0 0 0 0 ncb(90|80) ncb(90|80)",
+   "id": "g110",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "D D 20 20 20 20 ncb(85|75) ncb(85|75)",
+   "id": "g111",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 20% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%"
+  },
+  {
+   "gold": "D D 40 40 40 40 85 85",
+   "id": "g112",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 40% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 60/85 60/85 60/85 60/85 ncb(90|80) ncb(90|80)",
+   "id": "g113",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #%/#% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 60%/85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "D D 75/80 75/80 75/80 75/80 85/90 75/80",
+   "id": "g114",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #%/#% | #-#yr: #%/#% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 75%/80% | 6-10yr: 85%/90% | 11yr+: 75%/80%"
+  },
+  {
+   "gold": "D D 80 80 80 80 80 80",
+   "id": "g115",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80%"
+  },
+  {
+   "gold": "D D 80 80 80 80 0 0",
+   "id": "g116",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 0% | 11yr+: 0%"
+  },
+  {
+   "gold": "D D 80 80 80 80 85/90 80",
+   "id": "g117",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #-#yr: #%/#%|#yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 85%/90%|10yr+: 80%"
+  },
+  {
+   "gold": "D D 80 80 80 80 80 80",
+   "id": "g118",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 80%"
+  },
+  {
+   "gold": "D D 80 80 80 80 85 85",
+   "id": "g119",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 80 80 80 80 90 90",
+   "id": "g120",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 90%"
+  },
+  {
+   "gold": "D D 80 80 80 80 D D",
+   "id": "g121",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: d",
+   "split": "test",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: D"
+  },
+  {
+   "gold": "D D 80 80 80 80 ncb(85|75) ncb(85|75)",
+   "id": "g122",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%"
+  },
+  {
+   "gold": "D D 85 85 85 85 85 85",
+   "id": "g123",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85%"
+  },
+  {
+   "gold": "D D 85 85 85 85 80 80",
+   "id": "g124",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 80%"
+  },
+  {
+   "gold": "D D 85 85 85 85 85 85",
+   "id": "g125",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85%"
+  },
+  {
+   "gold": "D D 85 85 85 85 85/90 85/90",
+   "id": "g126",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "D D 85 85 85 85 90 90",
+   "id": "g127",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 90%"
+  },
+  {
+   "gold": "D D 85 85 85 85 D D",
+   "id": "g128",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: d",
+   "split": "test",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: D"
+  },
+  {
+   "gold": "D D 85 85 85 85 ncb(85|75) ncb(85|75)",
+   "id": "g129",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%"
+  },
+  {
+   "gold": "D D 85 85 85 85 ncb(90|80) ncb(90|80)",
+   "id": "g130",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "D D D D D D 80 80",
+   "id": "g131",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 80%"
+  },
+  {
+   "gold": "D D D D D D 85 85",
+   "id": "g132",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 85%"
+  },
+  {
+   "gold": "D D D D D D 90 90",
+   "id": "g133",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 90%"
+  },
+  {
+   "gold": "D D D D D D ncb(85|75) ncb(85|75)",
+   "id": "g134",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr: d | #-#yr: d | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%"
+  },
+  {
+   "gold": "0 0 85 85 85 85 90 90",
+   "id": "g135",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr:#%|#-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr:0%|2-5yr: 85% | 6yr+: 90%"
+  },
+  {
+   "gold": "0 0 D D D D 85 85",
+   "id": "g136",
+   "in_scope": true,
+   "kinds": [
+    "decline",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr:#%|#-#yr: d | #yr+: #%",
+   "split": "test",
+   "text": "New/1yr:0%|2-5yr: D | 6yr+: 85%"
+  },
+  {
+   "gold": "0 0 85 85 85 85 85 85",
+   "id": "g137",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr:#%|#yr+: #%",
+   "split": "test",
+   "text": "New/1yr:0%|2yr+: 85%"
+  },
+  {
+   "gold": "0 0 0 0 0 0 70 70",
+   "id": "g138",
+   "in_scope": true,
+   "kinds": [
+    "bare",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new/#yr:#| #-#yr: # | #yr+: #%",
+   "split": "dev",
+   "text": "New/1yr:0| 2-5yr: 0 | 6yr+: 70%"
+  },
+  {
+   "gold": "85 60 60 60 60 60 60 60",
+   "id": "g139",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new: #-#% | #+ yr: #-#%",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-60%"
+  },
+  {
+   "gold": "85 65 65 65 65 65 65 65",
+   "id": "g140",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new: #-#% | #+ yr: #-#%",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-65%"
+  },
+  {
+   "gold": "85 80 80 80 80 80 80 80",
+   "id": "g141",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new: #-#% | #+ yr: #-#%",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-80%"
+  },
+  {
+   "gold": "60 0 0 0 0 0 ncb(90|80) ncb(90|80)",
+   "id": "g142",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new: #% | #yr: #%| #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "test",
+   "text": "New: 60% | 1yr: 0%| 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "addon(85/90|60) 60 85 85 85 ncb(90|80) ncb(90|80) ncb(90|80)",
+   "id": "g143",
+   "in_scope": true,
+   "kinds": [
+    "addon",
+    "exact",
+    "ncb",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new: with addon: #%/#% without addon: #% | #yr: #% | #-#yr: #% | #yr+: with ncb/break in > # days : #%, without ncb : #%",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%"
+  },
+  {
+   "gold": "addon(85/90|60) 60 85 85 85 85 85/90 85/90",
+   "id": "g144",
+   "in_scope": true,
+   "kinds": [
+    "addon",
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new: with addon: #%/#% without addon: #% | #yr: #% | #-#yr: #% | #yr+: #/#%",
+   "split": "test",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90%"
+  },
+  {
+   "gold": "addon(85/90|60) 60 85 85 85 85 90 90",
+   "id": "g145",
+   "in_scope": true,
+   "kinds": [
+    "addon",
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": true,
+   "shape": "new: with addon: #%/#% without addon: #% | #yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 90%"
+  },
+  {
+   "gold": "addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60)",
+   "id": "g146",
+   "in_scope": false,
+   "kinds": [
+    "addon"
+   ],
+   "legacy_reads": false,
+   "shape": "with addon: #%/#%; without addon: #%",
+   "split": "test",
+   "text": "With Addon: 85%/90%; Without Addon: 60%"
+  },
+  {
+   "gold": "addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60) addon(85/90|60)",
+   "id": "g147",
+   "in_scope": false,
+   "kinds": [
+    "addon"
+   ],
+   "legacy_reads": false,
+   "shape": "with addon: #/#%; without addon: #%",
+   "split": "test",
+   "text": "With Addon: 85/90%; Without Addon: 60%"
+  },
+  {
+   "gold": "70 70 60 60 60 60 60 60",
+   "id": "g148",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "age #-# - #%; age #+ #-#%",
+   "split": "dev",
+   "text": "age 0-1 - 70%; age 2+ 0-60%"
+  },
+  {
+   "gold": "60 85 85 85 85 85 85 85",
+   "id": "g149",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new - #-#%; #yr+ - #-#%",
+   "split": "dev",
+   "text": "new cd1 - 0-60%; 1yr+ cd1 - 0-85%"
+  },
+  {
+   "gold": "70 50 50 50 50 50 50 50",
+   "id": "g150",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new - #-#%; # yr+ - #-#%",
+   "split": "dev",
+   "text": "new cd1 - 0-70%; 1 yr+ cd1 - 0-50%"
+  },
+  {
+   "gold": "60 60 75 75 75 75 85/90 85/90",
+   "id": "g151",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%, #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "new, 1 yr - 60%, 2-5yr: 75% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "70 70 60 60 60 60 60 60",
+   "id": "g152",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "exact",
+    "new",
+    "plus"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #-#%, # yr+ - #-#%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 0-70%, 2 yr+ cd1 - 0-60%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g153",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%, # yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%, 2 yr+ cd1 - 85%"
+  },
+  {
+   "gold": "60 60 75 75 75 75 75 75",
+   "id": "g154",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; # yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2 yr+ cd1 - 75%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g155",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; # yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2 yr+ cd1 - 85%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g156",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #+ yr - #%",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2+ yr cd1 - 85%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 85 85",
+   "id": "g157",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #yr+: #%",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 60% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 65 65 65 65 85 85",
+   "id": "g158",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #yr+: #%",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 65% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 80 85",
+   "id": "g159",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #-#yr: #% | #yr+:#%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 70% | 6-10yr: 80% | 10yr+:85%"
+  },
+  {
+   "gold": "60 60 70 70 70 70 85 85",
+   "id": "g160",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #yr+: #%",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 70% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 75 75 75 75 85/90 85/90",
+   "id": "g161",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #yr+: #%/#%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 75% | 6yr+: 85%/90%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 50 92",
+   "id": "g162",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #-#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 80% | 6-10yr: 50% | 11yr+: 92%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 80 80",
+   "id": "g163",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 80%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g164",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%"
+  },
+  {
+   "gold": "60 60 85/90 85/90 85/90 85/90 85/90 85/90",
+   "id": "g165",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "pair",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; #yr+ - #%/#%",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%/90%"
+  },
+  {
+   "gold": "85 85 90 90 90 90 90 90",
+   "id": "g166",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%; # yr+ - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 85%; 2 yr+ cd1 - 90%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g167",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr -#%, #+ yr - #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1 -60%, 2+ yr cd1 - 85%"
+  },
+  {
+   "gold": "60 60 85 85 85 85 85 85",
+   "id": "g168",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, # yr - #%, #+ #%",
+   "split": "dev",
+   "text": "new, 1 yr cd1- 60%, 2+ cd1 85%"
+  },
+  {
+   "gold": "40 40 40 40 40 40 70 70",
+   "id": "g169",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #-# yr - #-#%; # yr+ - #-#%",
+   "split": "test",
+   "text": "new, 1-5 yr cd1 - 0-40%; 6 yr+ cd1 - 0-70%"
+  },
+  {
+   "gold": "80 80 80 80 80 80 60 60",
+   "id": "g170",
+   "in_scope": true,
+   "kinds": [
+    "band",
+    "new",
+    "plus",
+    "range"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #-# yr - #-#%; # yr+ - #-#%",
+   "split": "test",
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60%"
+  },
+  {
+   "gold": "0 0 0 0 0 0 50 50",
+   "id": "g171",
+   "in_scope": true,
+   "kinds": [
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "new, 1-5yr: 0% | 6yr+: 50%"
+  },
+  {
+   "gold": "45 45 45 45 45 45 85 85",
+   "id": "g172",
+   "in_scope": true,
+   "kinds": [
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "new, 1-5yr: 45% | 6yr+: 85%"
+  },
+  {
+   "gold": "60 60 60 60 60 60 80 80",
+   "id": "g173",
+   "in_scope": true,
+   "kinds": [
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "new, 1-5yr: 60% | 6yr+: 80%"
+  },
+  {
+   "gold": "60 60 80 80 80 80 50 92",
+   "id": "g174",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new, #yr - #%; #-#yr: #% | #-#yr: #% | #yr+: #%",
+   "split": "dev",
+   "text": "new, 1yr cd1 - 60%; 2-5yr: 80% | 6-10yr: 50% | 11yr+: 92%"
+  },
+  {
+   "gold": "20 20 20 20 20 20 85 85",
+   "id": "g175",
+   "in_scope": true,
+   "kinds": [
+    "exact",
+    "new",
+    "plus",
+    "range",
+    "single"
+   ],
+   "legacy_reads": false,
+   "shape": "new/#yr/#-#yr: #% | #-#yr: #% | #-#yr : #% | #+yr: #%",
+   "split": "dev",
+   "text": "new/1yr/2-5yr: 20% | 6-10yr: 85% | 10-20yr : 85% | 20+yr: 85%"
+  }
+ ],
+ "must_refuse": [
+  {
+   "ablate": null,
+   "id": "n001",
+   "source": "",
+   "split": "dev",
+   "text": "only for hilly regions",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n002",
+   "source": "",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85% only Tata",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n003",
+   "source": "",
+   "split": "test",
+   "text": "0-5yr: 60% | 5-10yr: 70%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n004",
+   "source": "",
+   "split": "test",
+   "text": "0-5yr: 60% | 6-8yr: 70% | 9yr+: 80%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n005",
+   "source": "",
+   "split": "dev",
+   "text": "60% | 70%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n006",
+   "source": "",
+   "split": "dev",
+   "text": "2-5yr:",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n007",
+   "source": "",
+   "split": "dev",
+   "text": "150%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n008",
+   "source": "",
+   "split": "dev",
+   "text": "New/1yr: 90-85%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n009",
+   "source": "",
+   "split": "test",
+   "text": "0-5yr: 60% | 3-1yr: 70%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n010",
+   "source": "",
+   "split": "dev",
+   "text": "Hyundai: 70%, Maruti 85%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n011",
+   "source": "",
+   "split": "test",
+   "text": "45yr+: 50%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n012",
+   "source": "",
+   "split": "test",
+   "text": "#VALUE!",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n013",
+   "source": "",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: ",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n014",
+   "source": "",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85% | 1+: 70%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n015",
+   "source": "",
+   "split": "test",
+   "text": "1+: 70% | 3+: 80%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n016",
+   "source": "",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85% (Delhi only)",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n017",
+   "source": "",
+   "split": "dev",
+   "text": "0-5yr: 60% | 6yr+: 70% | Tata: 80%",
+   "why": "REFUSE list of the tests"
+  },
+  {
+   "ablate": null,
+   "id": "n018",
+   "source": "",
+   "split": "dev",
+   "text": "Hyundai: 70%, Maruti 85%",
+   "why": "read only with payout cells (none given here)"
+  },
+  {
+   "ablate": null,
+   "id": "n019",
+   "source": "",
+   "split": "dev",
+   "text": "85%90%",
+   "why": "read only with payout cells (none given here)"
+  },
+  {
+   "ablate": null,
+   "id": "n020",
+   "source": "",
+   "split": "test",
+   "text": "New: With Addon: 85/90%|Without Addon: -100%",
+   "why": "read only with payout cells (none given here)"
+  },
+  {
+   "ablate": null,
+   "id": "n021",
+   "source": "g003",
+   "split": "dev",
+   "text": "0-2yr - 0-70%; 3yr+ cd1 - 0-85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n022",
+   "source": "g081",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70%% | 6yr+: with NCB/break in > 90 days : 75%, without NCB : 65% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n023",
+   "source": "g116",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 0% | 11yr+: 0% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n024",
+   "source": "g144",
+   "split": "test",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n025",
+   "source": "g063",
+   "split": "dev",
+   "text": "New/1yr: 0% | 2-5yr: D | 6yr+: 85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n026",
+   "source": "g010",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n027",
+   "source": "g134",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n028",
+   "source": "g102",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%/90% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n029",
+   "source": "g047",
+   "split": "test",
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 92% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n030",
+   "source": "g123",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n031",
+   "source": "g032",
+   "split": "dev",
+   "text": "0-5yr:80% | 6-10yr:80% |10yr+: 85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n032",
+   "source": "g077",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 60% | 6yr+: 85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n033",
+   "source": "g160",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 70% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n034",
+   "source": "g173",
+   "split": "dev",
+   "text": "new, 1-5yr: 60% | 6yr+: 80% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n035",
+   "source": "g014",
+   "split": "test",
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n036",
+   "source": "g157",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 60% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n037",
+   "source": "g080",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n038",
+   "source": "g012",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n039",
+   "source": "g007",
+   "split": "test",
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n040",
+   "source": "g073",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n041",
+   "source": "g145",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 90% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n042",
+   "source": "g046",
+   "split": "test",
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 82% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n043",
+   "source": "g022",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-70% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n044",
+   "source": "g062",
+   "split": "dev",
+   "text": "New/1yr: 0% | 1+: 85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n045",
+   "source": "g071",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%/90% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n046",
+   "source": "g112",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 40% | 6yr+: 85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n047",
+   "source": "g084",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85%/90% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n048",
+   "source": "g152",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 0-70%, 2 yr+ cd1 - 0-60% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n049",
+   "source": "g095",
+   "split": "test",
+   "text": "New/1yr: 75% | 2-5yr: 75% | 6yr+: 85%/90% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n050",
+   "source": "g096",
+   "split": "dev",
+   "text": "New/1yr: 85% | 2-5yr: 0% | 6-10yr : 50% | 10-20yr : 50% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n051",
+   "source": "g069",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5-10yr:90%/92%|10yr+:85%/90% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n052",
+   "source": "g149",
+   "split": "dev",
+   "text": "new cd1 - 0-60%; 1yr+ cd1 - 0-85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n053",
+   "source": "g005",
+   "split": "test",
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n054",
+   "source": "g172",
+   "split": "dev",
+   "text": "new, 1-5yr: 45% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n055",
+   "source": "g113",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 60%/85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n056",
+   "source": "g101",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n057",
+   "source": "g119",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n058",
+   "source": "g031",
+   "split": "test",
+   "text": "0-5yr:0-80%| 6yr+ : 0-70% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n059",
+   "source": "g114",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 75%/80% | 6-10yr: 85%/90% | 11yr+: 75%/80% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n060",
+   "source": "g039",
+   "split": "dev",
+   "text": "2-5yr: 65% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n061",
+   "source": "g059",
+   "split": "dev",
+   "text": "Age 0-5:0-60%, Age 6+:70% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n062",
+   "source": "g107",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n063",
+   "source": "g141",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-80% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n064",
+   "source": "g051",
+   "split": "dev",
+   "text": "2-5yr: D | 6yr+: 85%/90% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n065",
+   "source": "g133",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 90% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n066",
+   "source": "g013",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n067",
+   "source": "g132",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n068",
+   "source": "g078",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: 85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n069",
+   "source": "g171",
+   "split": "dev",
+   "text": "new, 1-5yr: 0% | 6yr+: 50% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n070",
+   "source": "g170",
+   "split": "test",
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n071",
+   "source": "g016",
+   "split": "test",
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n072",
+   "source": "g125",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n073",
+   "source": "g155",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2 yr+ cd1 - 85% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n074",
+   "source": "g087",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: 85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n075",
+   "source": "g052",
+   "split": "test",
+   "text": "2-5yr: D | 6yr+: 90% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n076",
+   "source": "g115",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n077",
+   "source": "g089",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n078",
+   "source": "g108",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D |5-10yr:90%/92%|10yr+:85%/90% only Tata",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n079",
+   "source": "g166",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 85%; 2 yr+ cd1 - 90% (Delhi only)",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n080",
+   "source": "g024",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-85% except Mahindra",
+   "why": "scope word appended"
+  },
+  {
+   "ablate": null,
+   "id": "n081",
+   "source": "g149",
+   "split": "dev",
+   "text": "new cd1 - 0-150%; 1yr+ cd1 - 0-85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n082",
+   "source": "g081",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-5yr: 70%% | 6yr+: with NCB/break in > 90 days : 75%, without NCB : 65%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n083",
+   "source": "g145",
+   "split": "dev",
+   "text": "New: With Addon: 150%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n084",
+   "source": "g167",
+   "split": "dev",
+   "text": "new, 1 yr cd1 -150%, 2+ yr cd1 - 85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n085",
+   "source": "g114",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150%/80% | 6-10yr: 85%/90% | 11yr+: 75%/80%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n086",
+   "source": "g051",
+   "split": "dev",
+   "text": "2-5yr: D | 6yr+: 150%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n087",
+   "source": "g120",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150% | 6yr+: 90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n088",
+   "source": "g152",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 0-150%, 2 yr+ cd1 - 0-60%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n089",
+   "source": "g073",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n090",
+   "source": "g008",
+   "split": "test",
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-40%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n091",
+   "source": "g005",
+   "split": "test",
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-65%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n092",
+   "source": "g046",
+   "split": "test",
+   "text": "2-5yr: 150% | 6-10yr: 50% | 11yr+: 82%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n093",
+   "source": "g019",
+   "split": "dev",
+   "text": "0-5 yr - 0-150%; 6 yr+ cd1 - 0-85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n094",
+   "source": "g174",
+   "split": "dev",
+   "text": "new, 1yr cd1 - 150%; 2-5yr: 80% | 6-10yr: 50% | 11yr+: 92%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n095",
+   "source": "g030",
+   "split": "test",
+   "text": "0-5yr:0-150% | 6yr+: 0-80%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n096",
+   "source": "g065",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-5yr: 40% | 6yr+: 70%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n097",
+   "source": "g132",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 150%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n098",
+   "source": "g094",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-5yr: 92% | 6yr+: 92%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n099",
+   "source": "g070",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-4yr: 85% | 5yr+: 85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n100",
+   "source": "g106",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 150%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n101",
+   "source": "g108",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D |5-10yr:150%/92%|10yr+:85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n102",
+   "source": "g018",
+   "split": "dev",
+   "text": "0-5 yr - 0-150%; 6 yr+ cd1 - 0-70%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n103",
+   "source": "g061",
+   "split": "dev",
+   "text": "New cd1-150%; 1+yr cd1 0-85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n104",
+   "source": "g063",
+   "split": "dev",
+   "text": "New/1yr: 150% | 2-5yr: D | 6yr+: 85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n105",
+   "source": "g092",
+   "split": "test",
+   "text": "New/1yr: 150% | 2-5yr: 90% | 6yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n106",
+   "source": "g105",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 150%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n107",
+   "source": "g116",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150% | 6-10yr: 0% | 11yr+: 0%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n108",
+   "source": "g124",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150% | 6yr+: 80%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n109",
+   "source": "g016",
+   "split": "test",
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-60%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n110",
+   "source": "g013",
+   "split": "test",
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-70%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n111",
+   "source": "g141",
+   "split": "dev",
+   "text": "New: 0-150% | 1+ Yr: 0-80%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n112",
+   "source": "g161",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 150%; 2-5yr: 75% | 6yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n113",
+   "source": "g044",
+   "split": "dev",
+   "text": "2-5yr: 150% | 6yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n114",
+   "source": "g057",
+   "split": "test",
+   "text": "Age 0-5: 0-150% Age 5+: 0-20%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n115",
+   "source": "g123",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n116",
+   "source": "g071",
+   "split": "test",
+   "text": "New/1yr: 150% | 2-4yr: 85% | 5yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n117",
+   "source": "g084",
+   "split": "test",
+   "text": "New/1yr: 150% | 2-5yr: 80% | 6yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n118",
+   "source": "g028",
+   "split": "test",
+   "text": "0-5yr:0-150% | 6yr+: 0-75%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n119",
+   "source": "g002",
+   "split": "dev",
+   "text": "0-2 yr - 0-150%; 3 yr+ cd1 - 0-85%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": null,
+   "id": "n120",
+   "source": "g109",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 150% | 6yr+: 85%/90%",
+   "why": "cap above 100"
+  },
+  {
+   "ablate": "addon",
+   "id": "n121",
+   "source": "g143",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'addon' taken out of the grammar"
+  },
+  {
+   "ablate": "addon",
+   "id": "n122",
+   "source": "g144",
+   "split": "test",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90%",
+   "why": "cap kind 'addon' taken out of the grammar"
+  },
+  {
+   "ablate": "addon",
+   "id": "n123",
+   "source": "g145",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 90%",
+   "why": "cap kind 'addon' taken out of the grammar"
+  },
+  {
+   "ablate": "addon",
+   "id": "n124",
+   "source": "g146",
+   "split": "test",
+   "text": "With Addon: 85%/90%; Without Addon: 60%",
+   "why": "cap kind 'addon' taken out of the grammar"
+  },
+  {
+   "ablate": "addon",
+   "id": "n125",
+   "source": "g147",
+   "split": "test",
+   "text": "With Addon: 85/90%; Without Addon: 60%",
+   "why": "cap kind 'addon' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n126",
+   "source": "g073",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n127",
+   "source": "g080",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n128",
+   "source": "g081",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 70%% | 6yr+: with NCB/break in > 90 days : 75%, without NCB : 65%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n129",
+   "source": "g082",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 75% | 6yr+: with NCB/break in > 90 days : 80%, without NCB : 70%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n130",
+   "source": "g086",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n131",
+   "source": "g089",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n132",
+   "source": "g110",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n133",
+   "source": "g111",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 20% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n134",
+   "source": "g113",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 60%/85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n135",
+   "source": "g122",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n136",
+   "source": "g129",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n137",
+   "source": "g130",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n138",
+   "source": "g134",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n139",
+   "source": "g142",
+   "split": "test",
+   "text": "New: 60% | 1yr: 0%| 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "ncb",
+   "id": "n140",
+   "source": "g143",
+   "split": "dev",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-4yr: 85% | 5yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'ncb' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n141",
+   "source": "g001",
+   "split": "dev",
+   "text": "0-2 yr - 0-60%; 3yr+ cd1 - 0-90%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n142",
+   "source": "g002",
+   "split": "dev",
+   "text": "0-2 yr - 0-70%; 3 yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n143",
+   "source": "g003",
+   "split": "dev",
+   "text": "0-2yr - 0-70%; 3yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n144",
+   "source": "g004",
+   "split": "test",
+   "text": "0-40% for age 6+ years , 0-70% for age 0-5 years",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n145",
+   "source": "g005",
+   "split": "test",
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n146",
+   "source": "g006",
+   "split": "test",
+   "text": "0-5 Yr: 0-30% | 6+ Yr: 0-65%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n147",
+   "source": "g007",
+   "split": "test",
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n148",
+   "source": "g008",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-40%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n149",
+   "source": "g009",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-50%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n150",
+   "source": "g010",
+   "split": "test",
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n151",
+   "source": "g011",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-40%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n152",
+   "source": "g012",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n153",
+   "source": "g013",
+   "split": "test",
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n154",
+   "source": "g014",
+   "split": "test",
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n155",
+   "source": "g015",
+   "split": "test",
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n156",
+   "source": "g016",
+   "split": "test",
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n157",
+   "source": "g017",
+   "split": "dev",
+   "text": "0-5 yr - 0-40%; 6 yr+ cd1 - 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n158",
+   "source": "g018",
+   "split": "dev",
+   "text": "0-5 yr - 0-60%; 6 yr+ cd1 - 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n159",
+   "source": "g019",
+   "split": "dev",
+   "text": "0-5 yr - 0-60%; 6 yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n160",
+   "source": "g020",
+   "split": "dev",
+   "text": "0-5 yr 0-45%; 6 yr+ 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n161",
+   "source": "g021",
+   "split": "test",
+   "text": "0-5 yr 0-50%; 6yr+ 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n162",
+   "source": "g022",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n163",
+   "source": "g023",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n164",
+   "source": "g024",
+   "split": "dev",
+   "text": "0-5 yr cd1 - 0-45%; 6 yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n165",
+   "source": "g025",
+   "split": "dev",
+   "text": "0-5 yr cd1- 0-80%; 6 yr + cd1 60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n166",
+   "source": "g026",
+   "split": "dev",
+   "text": "0-5yr : 0-60% |6yr+ : 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n167",
+   "source": "g027",
+   "split": "dev",
+   "text": "0-5yr: 0-80% | 6yr+ : 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n168",
+   "source": "g028",
+   "split": "test",
+   "text": "0-5yr:0-65% | 6yr+: 0-75%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n169",
+   "source": "g029",
+   "split": "test",
+   "text": "0-5yr:0-70% | 6yr+ : 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n170",
+   "source": "g030",
+   "split": "test",
+   "text": "0-5yr:0-70% | 6yr+: 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n171",
+   "source": "g031",
+   "split": "test",
+   "text": "0-5yr:0-80%| 6yr+ : 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n172",
+   "source": "g033",
+   "split": "dev",
+   "text": "0yr - 0-70%; 1 yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n173",
+   "source": "g034",
+   "split": "test",
+   "text": "1 yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n174",
+   "source": "g054",
+   "split": "test",
+   "text": "20.1%--70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n175",
+   "source": "g057",
+   "split": "test",
+   "text": "Age 0-5: 0-70% Age 5+: 0-20%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n176",
+   "source": "g058",
+   "split": "dev",
+   "text": "Age 0-5: 0-70% Age 6+ 60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n177",
+   "source": "g059",
+   "split": "dev",
+   "text": "Age 0-5:0-60%, Age 6+:70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n178",
+   "source": "g061",
+   "split": "dev",
+   "text": "New cd1-60%; 1+yr cd1 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n179",
+   "source": "g139",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n180",
+   "source": "g140",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-65%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n181",
+   "source": "g141",
+   "split": "dev",
+   "text": "New: 0-85% | 1+ Yr: 0-80%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n182",
+   "source": "g148",
+   "split": "dev",
+   "text": "age 0-1 - 70%; age 2+ 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n183",
+   "source": "g149",
+   "split": "dev",
+   "text": "new cd1 - 0-60%; 1yr+ cd1 - 0-85%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n184",
+   "source": "g150",
+   "split": "dev",
+   "text": "new cd1 - 0-70%; 1 yr+ cd1 - 0-50%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n185",
+   "source": "g152",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 0-70%, 2 yr+ cd1 - 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n186",
+   "source": "g169",
+   "split": "test",
+   "text": "new, 1-5 yr cd1 - 0-40%; 6 yr+ cd1 - 0-70%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "band",
+   "id": "n187",
+   "source": "g170",
+   "split": "test",
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60%",
+   "why": "cap kind 'band' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n188",
+   "source": "g044",
+   "split": "dev",
+   "text": "2-5yr: 75% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n189",
+   "source": "g049",
+   "split": "dev",
+   "text": "2-5yr: 85% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n190",
+   "source": "g050",
+   "split": "dev",
+   "text": "2-5yr: 90% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n191",
+   "source": "g051",
+   "split": "dev",
+   "text": "2-5yr: D | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n192",
+   "source": "g069",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n193",
+   "source": "g071",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n194",
+   "source": "g074",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n195",
+   "source": "g079",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n196",
+   "source": "g084",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n197",
+   "source": "g088",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n198",
+   "source": "g090",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 85%/90% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n199",
+   "source": "g091",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-5yr: 85%/92% | 6yr+: 92%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n200",
+   "source": "g092",
+   "split": "test",
+   "text": "New/1yr: 60% | 2-5yr: 90% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n201",
+   "source": "g095",
+   "split": "test",
+   "text": "New/1yr: 75% | 2-5yr: 75% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n202",
+   "source": "g098",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n203",
+   "source": "g099",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n204",
+   "source": "g100",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n205",
+   "source": "g102",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n206",
+   "source": "g103",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n207",
+   "source": "g104",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n208",
+   "source": "g106",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n209",
+   "source": "g107",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n210",
+   "source": "g108",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n211",
+   "source": "g109",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n212",
+   "source": "g113",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 60%/85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n213",
+   "source": "g114",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 75%/80% | 6-10yr: 85%/90% | 11yr+: 75%/80%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n214",
+   "source": "g117",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 85%/90%|10yr+: 80%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n215",
+   "source": "g126",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n216",
+   "source": "g144",
+   "split": "test",
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n217",
+   "source": "g151",
+   "split": "dev",
+   "text": "new, 1 yr - 60%, 2-5yr: 75% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n218",
+   "source": "g161",
+   "split": "dev",
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 75% | 6yr+: 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "pair",
+   "id": "n219",
+   "source": "g165",
+   "split": "test",
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%/90%",
+   "why": "cap kind 'pair' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n220",
+   "source": "g051",
+   "split": "dev",
+   "text": "2-5yr: D | 6yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n221",
+   "source": "g052",
+   "split": "test",
+   "text": "2-5yr: D | 6yr+: 90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n222",
+   "source": "g063",
+   "split": "dev",
+   "text": "New/1yr: 0% | 2-5yr: D | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n223",
+   "source": "g075",
+   "split": "dev",
+   "text": "New/1yr: 60% | 2-4yr: D | 5yr+: 90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n224",
+   "source": "g097",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n225",
+   "source": "g098",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n226",
+   "source": "g099",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n227",
+   "source": "g100",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 80% |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n228",
+   "source": "g101",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n229",
+   "source": "g102",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n230",
+   "source": "g103",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n231",
+   "source": "g104",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: 85% |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n232",
+   "source": "g105",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n233",
+   "source": "g106",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n234",
+   "source": "g107",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D | 5yr: 85%/90%|6-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n235",
+   "source": "g108",
+   "split": "dev",
+   "text": "New/1yr: D | 2-4yr: D |5-10yr:90%/92%|10yr+:85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n236",
+   "source": "g109",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n237",
+   "source": "g110",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n238",
+   "source": "g111",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 20% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n239",
+   "source": "g112",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 40% | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n240",
+   "source": "g113",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 60%/85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n241",
+   "source": "g114",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 75%/80% | 6-10yr: 85%/90% | 11yr+: 75%/80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n242",
+   "source": "g115",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n243",
+   "source": "g116",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 0% | 11yr+: 0%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n244",
+   "source": "g117",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6-10yr: 85%/90%|10yr+: 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n245",
+   "source": "g118",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n246",
+   "source": "g119",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n247",
+   "source": "g120",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: 90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n248",
+   "source": "g121",
+   "split": "test",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: D",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n249",
+   "source": "g122",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n250",
+   "source": "g123",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n251",
+   "source": "g124",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n252",
+   "source": "g125",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n253",
+   "source": "g126",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 85%/90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n254",
+   "source": "g127",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: 90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n255",
+   "source": "g128",
+   "split": "test",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: D",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n256",
+   "source": "g129",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n257",
+   "source": "g130",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n258",
+   "source": "g131",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 80%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n259",
+   "source": "g132",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n260",
+   "source": "g133",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: 90%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n261",
+   "source": "g134",
+   "split": "dev",
+   "text": "New/1yr: D | 2-5yr: D | 6yr+: with NCB/break in > 90 days : 85%, without NCB : 75%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  },
+  {
+   "ablate": "decline",
+   "id": "n262",
+   "source": "g136",
+   "split": "test",
+   "text": "New/1yr:0%|2-5yr: D | 6yr+: 85%",
+   "why": "cap kind 'decline' taken out of the grammar"
+  }
+ ],
+ "seed": 20261125,
+ "split_rule": "sha256(shape) mod 3 == 0 -> test (sealed), else dev"
+}

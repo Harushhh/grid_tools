@@ -31,7 +31,7 @@ because most of what matters here (the user's decisions, the traps that cost a d
 | says it stopped, converts wrongly, or an insurer changed the format | **B. fix** | section 3 (or `/fix-grid`) |
 | sends a grid of an insurer or product with no script yet | **C. new script** | section 4 |
 | asks what changed, compares with their upload, asks about a number | **D. explain** | section 5 |
-| sends the grid + your output + THEIR corrected export ("I fixed these by hand") and wants the script to make those fixes itself | **E. review my output** | section 5b |
+| sends the grid + your output + THEIR corrected export ("I fixed these by hand") and wants the script to make those fixes itself | **E. review my output** (a flow per insurer: `/review-insurer`, the Workflow `<insurer>-review`) | section 5b |
 
 Known scripts: Liberty, Magma, RSA GCV 4W comprehensive, RSA Private Car, United India (PDF), Shriram General broker grid (everything except Two-Wheeler), Shriram General two-wheeler grid (New Business + Rollover, fixed rupee payouts as flat cards; SAOD not converted), Go Digit General agency grid (a password-protected workbook: commercial vehicles, two-wheelers, Private Car; needs --password and the package msoffcrypto-tool), SBI General broker grid (one wide rate sheet found by header words, rules read from its notes; the premium slab is asked every month), ICICI Lombard (four workbooks - CV, Private Car, Two-Wheeler, new Two-Wheeler - recognised by their sheets; CV cells are small sentences read as boxes; Council Call cells are listed, never rated), IndusInd General / Reliance General (the commercial-vehicle sheet of the TC grid for brokers: a three-row merged header read by its words; the other product sheets are listed, not converted). Anything else is job C.
 
@@ -76,6 +76,8 @@ The comparison keys on the key columns (state lists as sets, names on the bare c
 document wins and you list the differences (decision of 25 Oct 2026).
 
 ## 5b. Job E - review my output against their corrections
+
+**Since 25 Nov 2026 this is one flow per insurer.** The user gives, for one insurer and one month, their MANUALLY VERIFIED CSV (the target), the GENERATED CSV and the raw grid: run `/review-insurer <insurer> <verified.csv> <generated.csv> <grid>` or `Workflow({name: "<insurer>-review", args: {mode: "audit", ...}})` (shared engine `.claude/workflows/insurer-review-engine.js`; profiles, deterministic tools and README in `tools/insurer_review`). The steps below are what the flow does; do them by hand with `tools/insurer_review/review_tool.py` (`intake`, `rebuild`, `same`, `diff`, `after`, `lint-code`, `lint-docs`) when the Workflow tool is not available. Start with `mode: "audit"` (read-only, few agents); a fix uses many agents.
 
 The user sends the grid, the output you made and THEIR corrected portal export (`rates_export (N).csv`): they fixed rows by hand and want the script to make those fixes by itself next time. The corrections are the user's
 rules shown instead of said - this is where the system learns most (Shriram, 4 Nov 2026: 302 flagged rows had been fixed or cleared by hand, and every one became a rule). Load the insurer's skill first (section 0 step 4).
@@ -133,18 +135,18 @@ The point of this skill is that run N+1 is easier than run N. After every grid, 
 for it: a rule the user gives goes into BOTH (`learn.py note --section decision` and `learn.py skill --section rules`), an acceptance or a first build into Status, a still-open question into Open items. When a bullet turns out wrong, edit the skill's text - do not append a contradiction. `learn.py lesson`, `note` and `skill` REFUSE a text that names a place in a grid by a cell address, a row number or a column letter: say it by labels.
 
 Also: `grid_doctor.py snapshot "<grid>" --name <insurer_monYY>` (Excel, after the user accepts), tests in `tests\` for every behaviour you added (assert a selection is **not empty**
-before asserting something about it - an empty selection passes vacuously), and the numbers in `CLAUDE.md` / `README.md` kept true.
+before asserting something about it - an empty selection passes vacuously), and the numbers in the insurer's `<INSURER>_GRID.md` / `README.md` kept true (`CLAUDE.md` is only the lean index).
 If what you learned contradicts `AGENT_CONTEXT.md`, correct the old statement - do not append a contradiction. Do not record rates or one-off dates; record patterns, rules, decisions and traps.
 Finally run `python check_regressions.py` (ALL OK) and `python tests/run_tests.py` (ALL OK; `--all` if you touched the shared block).
 If you touched how a script FINDS a table, sheet or column (anything that reads a header, a sheet name, a row or column position), also run the structure-shift suite for that script: `SHIFT_ONLY=<subject> python tests/structure_shift_tests.py`
-(subjects: liberty, rsa_gcv4w, rsa_pvtcar, magma, shriram_broker, shriram_2w, sbi, icici_cv, icici_pc, icici_tw, icici_tw_new, godigit, indusind; `run_tests.py --shift` runs all of them). Its rule (CLAUDE.md "Structure shifts"): a re-laid-out grid gives the SAME upload or
+(subjects: liberty, rsa_gcv4w, rsa_pvtcar, magma, shriram_broker, shriram_2w, sbi, icici_cv, icici_pc, icici_tw, icici_tw_new, godigit, indusind; `run_tests.py --shift` runs all of them). Its rule (`docs/structure-shifts.md`): a re-laid-out grid gives the SAME upload or
 a `STOPPED - expected ... found ...`, never a different file in silence. A new reader: find its anchor by its words, crop at it, read relative to it; a blank row does not end a table; two columns with one heading stop the run.
 
 ## 8. Files this skill uses
 
 - `AGENT_CONTEXT.md` - the knowledge base (read it; extend it through `learn.py`).
 - `MASTER_SCHEMA.md` - the logic of every column of the upload CSV (the user's schema), what the scripts write today, worked examples and the rules for the agent.
-- `lessons_learned.md`, `CLAUDE.md`, `README.md` - history, current state, how a person runs it.
+- `lessons_learned.md`, the insurer `.md` files and `docs/`, `README.md` - history, current state, how a person runs it (`CLAUDE.md` is the lean index to them).
 - `scripts/learn.py` - the file mechanics of section 7 (standard library only).
 - `.claude/skills/<insurer>-grid/SKILL.md` - one skill per insurance company (shriram, sbi, icici, liberty, magma, rsa, united, godigit, indusind): its status, the user's rules for it, the traps seen, what is open, and the monthly procedure. Load it with this skill; keep it current with `learn.py skill`.
 - `<INSURER>_GRID.md` (project root) - one dedicated reference per insurance company: the whole grid and script in one rule-based file; read it for the detail the skill leaves out and edit it when the grid, the mapping or the rules change.

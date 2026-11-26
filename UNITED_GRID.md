@@ -1,6 +1,6 @@
 # UNITED INDIA INSURANCE - the "Revised commission structure" circular (PDF) -> the portal's rate-config upload
 
-Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/united-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` section 7.5, patterns P-23 and P-35, rule 11 (an annexure that is not in the document is not applied) and the decision log; the rules shared by every converter are in `CLAUDE.md` and `MASTER_SCHEMA.md`.
+Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/united-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` section 7.5, patterns P-23 and P-35, rule 11 (an annexure that is not in the document is not applied) and the decision log; the rules shared by every converter are in `CLAUDE.md` (guardrails and index), `docs/` and `MASTER_SCHEMA.md`.
 **This file is rule-based.** A part of a circular is named by its title, its heading words and its labels - never by a page number, a row number or a column letter - because the next circular moves them all. The script finds every section by what its headings say, and every check below is done the same way (`cellref_lint.py` fails the build when a position slips into a document).
 
 ## 1. At a glance
@@ -71,7 +71,7 @@ Sub Annexure 2 (extra incentive by channel), TW Long Term 5+5, Motor Trade, Stan
 
 1. **Render and look at EVERY page** (a scan has no text); if `read_pdf` stops with `this PDF is a scan`, transcribe the Motor tables into a `.json` and say so in the report.
 2. Add the `CIRCULAR_GROUPS` entry; run with `--ref`; read every warning; report what the annexures did and did not cover.
-3. **Spot-check by labels** (rule 7 of `CLAUDE.md`): find a section by its title, a row by its states / class labels and the payout by the new column's heading, read the printed number and compare it with the matching upload rows (payout = payin - 7).
+3. **Spot-check by labels** (rule 7 of `docs/fixing-a-grid.md`): find a section by its title, a row by its states / class labels and the payout by the new column's heading, read the printed number and compare it with the matching upload rows (payout = payin - 7).
 4. `python check_regressions.py --only united_oct26` (and the other three cases): byte-identical output.
 
 ## 10. Decisions (the user) - do not re-ask
@@ -93,3 +93,45 @@ April 2026: the master has no group of the "other RTOs" for the 15% and 10% payo
 ## 13. Files
 
 `united_commission_to_config.py` - `tests/united_*.py`, `tests/fuzz_united.py` - `regression/inputs/united_jul26.pdf`, `united_aug26.pdf`, `united_oct26.pdf` + `united_oct26.json`, `united_apr26.pdf`, `regression/references/united_jul26_rates_export.csv`, `united_may26_rates_export.csv`, the four cases - `.claude/skills/united-grid/SKILL.md`, `.claude/skills/grid-converter/scripts/render_pages.py` - `webapp/src/registry.js` - `.vscode/launch.json` / `tasks.json`.
+
+## Current-state reference (moved from CLAUDE.md, 26 Nov 2026)
+
+The script's entry that used to be in `CLAUDE.md`, kept word for word. Keep it true together with the sections above.
+
+- `united_commission_to_config.py` - United India **"Revised commission structure" PDF** (Motor Department, Sub Annexure 1-4) -> `UNITED_UPLOAD_<yyyy-mm>.csv`.
+  First PDF input: needs `pdfplumber` (in `requirements.txt`; no other PDF tool). `read_pdf` returns every bordered table as cells with boxes; `extract_sections`
+  finds each section (title cell, an "Existing Pay-out" and a "Pay-out (w.e.f. DD-MM-YYYY)" column pair) and joins each payout of the NEW column to its states cell and its
+  class / band labels by POSITION (a merged cell covers the payout's vertical centre) - never by text order. `dispatch` maps class / band labels to a kind (TW, bus, taxi, GCV 4W,
+  ...); `specs_for` builds the rows: states -> state codes (`STATE_CODES`, 40 codes; "Other than above States" = the codes not named by the other payouts of the band;
+  "All States" = `ALLINDIA`), "(Except RTOs listed in Sub Annexure 3)" -> the portal's RTO group (`ANNEX3_GROUPS`, `RTO_PREFIX`), the Sub Annexure 3 preferred RTOs and their
+  commission are read from the annexure pages. 1+1 = On Net, STP = On TP, TW also SAOD (On OD) and 1+5 New; PO = PI - 7. `user_id` is empty (as in the July upload).
+  **Private Car** (`extract_car`, `car_specs`): the table's segments become rows by cc / fuel / make group as a PARTITION of every non-electric vehicle: diesel up to 1500 cc; above 2500 cc
+  except the 7 makes (`MAKES_CAR_EX_SEVEN`); "other" = the 7 makes above 2500 cc (`MAKES_CAR_SEVEN`) + other non-diesel up to 2500 cc + diesel 1500-2500 cc; Electric / SAOD = all vehicles.
+  Sub Annexure 4 (40% in the RTOs of 12 cities, read from page 13 and checked against the master group) is applied to the sub_products in `CAR_ANNEX4_POLICIES` (default `("1+1",)`, as
+  in the July upload; the user DECIDED on 26 Oct 2026: Package 1+1 only, and CONFIRMED it for July and August after being shown that the scanned cover letter's item 2 (all policy types - New,
+  Renewal, Rollover and SATP - unless stated otherwise) and item 5 (the 40%, no exception named) could be read as covering more: do not ask again, see `lessons_learned.md`): those rows use the EX Annexure 4 group + the Annexure 4 group
+  (diesel up to 1500 cc keeps the table's rate there), every other Private Car sub_product uses ALLINDIA with no scope remark. A payout equal in the Existing and new column keeps the
+  Existing date (01/04/2026), the 40% rows and changed payouts take from_date. Long Term Package (3+3) has no sub_product: not written, flagged.
+  **Master lists** (`master\`, see "Master lists" in `docs/names-and-masters.md`): every RTO / make group written goes through `check_names`, and `master_checks` flags a master group that does not hold what the circular
+  says (Sub Annexure 3 / 4 RTO lists, the groups of the other RTOs, the Private Car make groups).
+  NOT converted (listed as warnings): Sub Annexure 2 (extra incentive by channel), TW Long Term 5+5, Motor Trade, Standalone CPA, Private Car 3+3 (no sub_product / class in the July upload;
+  their product's rows carry them in remarks). The user chose "follow the PDF, list differences": the July upload differs from the PDF for School Bus (9 states vs All States), PCV 3W (MP 25%
+  missing), GCV 3500-7500 kg (Pondicherry), the STP rows of the Sub Annexure 3 groups, and in Private Car (see `lessons_learned.md`); the regression case `united_jul26` records them.
+  **The scanned cover page.** Page 1 of every United circular is a scanned cover letter (an image, no table, an unusable text layer): the script cannot read it and says so in a warning. READ IT
+  YOURSELF every month (`pdfplumber`: `page.to_image(resolution=130).save(...)`, then look at it). It holds rules: all policy types apply unless stated otherwise (item 2), commission on Net Premium
+  (item 3), "Private Cars registered under the preferred city RTOs ... eligible for 40% commission on the Net Premium (OD & TP)" (item 5), and what happens to the additional incentives (item 6).
+  **August 2026 circular** (`regression/inputs/united_aug26.pdf`, effective 01-08-2026, case `united_aug26`, 511 rows, 163 flagged): new column headed "Revised Pay-out" (`_is_new_head`); the Private
+  Car table has only a revised commission, by cc band x states, and NO make groups (`extract_car_revised`, `car_specs_revised`; its heading cell has no border, so the commission column is read as
+  "right of the States column"); GCV 2000-3500 Rajasthan is split by Sub Annexure 2 (31 RTOs at 56.5%); the 40% annexure is now Sub Annexure 3. The portal's RTO groups differ per circular, so they are
+  looked up by the date the new column takes effect: `circular_groups(date)` (July = the constants `RTO_PREFIX`, `ANNEX3_GROUPS`, `CAR_RTO_*`; August = `CIRCULAR_GROUPS`); a circular with another date gets
+  no groups, the rows that need one are not written and a warning says so - ADD ITS ENTRY TO `CIRCULAR_GROUPS` (names exactly as the RTO master spells them) when a new circular arrives. Package (1+1)
+  rows in the 40% RTOs: an 'All states' row goes to the EX group, but a row for SOME states cannot leave the 40% RTOs out (the master has no "these states except Annexure 3" group), so it is written for
+  the states and flagged (14 rows); diesel up to 1500 cc has no 40% row and stays on the plain scope.
+  **October 2026 circular = a SCAN** (7 pages of pictures; `read_pdf` stops with "this PDF is a scan"): it is read through `regression/inputs/united_oct26.json` (found BY ITSELF from the PDF's SHA-256 in its `source_sha256`; pass a .json as --grid to force one), a transcription of the Motor tables read off the
+  page images (`read_transcription` explains the format: rows of cells, `{t, rs, cs}` for spans; the scan itself is `united_oct26.pdf`; `render_pages.py` in the skill renders pages). New wording handled: `Seating Capacity`
+  bands, `Two Wheeler (PCV)`, a Taxis row for Package + SATP, Private Car with Existing + Revised Commission and `Non Electric & Electric - SAOD`. The PDF has NO Sub Annexure pages, and the user's rule (26 Oct 2026) is that an annexure not in the document is NOT applied (never carried over from August): the GCV 2000-3500 kg
+  MP/TN/UP/HR 15% and Rajasthan 35% payouts are written for the whole states and flagged (20 rows, `specs_for(..., notes)`), and no 40% Private Car rows are written (case `united_oct26`, 496 rows, 168 flagged); dates 26/10/2026 - 31/03/2030.
+  **April 2026 circular** (`regression/inputs/united_apr26.pdf`, case `united_apr26`, 451 rows, 471 flagged (the report counts before duplicates are resolved)): new column headed "Maximum proposed Commission/Brokerage % w.e.f. 01/04/2026"; GCV Sub Annexure 2 and Private Car Sub Annexure 3 in a
+  new layout (`read_annexure_grid`); labels in merged cells carried down (P-35); the 15% / 10% "except Annexure-2" payouts of 2-3.5 T and 3.5-7.5 T are NOT written (the master lacks the other-RTOs group: `CIRCULAR_GROUPS` holds `None`) and
+  "Brand New SAOD / SATP" is not written (policy type New or Renew is the user's call) - both flagged. Compared with the user's May upload (`regression/references/united_may26_rates_export.csv`): same rates on 333 shared keys. First build not accepted yet.
+  Tests: `tests/united_tests.py` (74 checks, July), `tests/united_aug_tests.py` (25, August), `tests/united_oct_tests.py` (23, October + the transcription reader), fuzzer `tests/fuzz_united.py N seed workers [aug]`. `grid_doctor.py` cannot read PDFs yet.

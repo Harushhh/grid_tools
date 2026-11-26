@@ -1,0 +1,20 @@
+# Structure shifts
+
+> Moved from `CLAUDE.md` on 26 Nov 2026 (that file is now a lean index). **Read this when** you write or change how a script finds a table, sheet or column.
+
+## Structure shifts: the same grid in another layout gives the SAME upload, or a clear stop (the user, 11 Nov 2026)
+"We should update our scripts for all insurers to prepare for potential structural changes, like the one we encountered with Go Digit." The rule for EVERY script, present and future: a grid whose STRUCTURE changed
+but not its meaning - a sheet renamed, moved, copied or hidden; rows or columns inserted above, left of or inside the table; a blank row in the data; a banner above the table; a heading with another spelling;
+an extra column at the edge - is converted to the SAME upload; a grid that says something the script cannot place without guessing - two sheets for one region, two columns with one heading that are no payin (a payin twin gives the lowest payin), a payout table whose
+columns it cannot find, a sheet whose NAME was its only meaning - STOPS with `STOPPED - expected ... found ...` (a message that names the sheet / columns). Never a different file in silence, never a bare traceback.
+Proof (AGENT_CONTEXT.md P-61 .. P-64, F-53 .. F-57, decision 11 Nov 2026): `tests/shiftlib.py` has 17 operators that do exactly those things to the real grids of `regression\inputs`; `tests/structure_shift_tests.py`
+runs every script x every operator with `--no-prompt` and demands IDENTICAL / the same rows in another order / a clear STOP (`run_tests.py --shift`; `--all` runs the small grids); `tests/united_shift_tests.py`
+does the same to the October circular's transcription; `tests/twin_column_tests.py` builds the twin-column cases of ICICI and Shriram by hand (the lowest payin). A new reader must follow the same four habits:
+- find the ANCHOR cell by its words wherever it is, crop the sheet at it and read relative to it - never a fixed index, offset or scan depth (Magma `find_uw_header` + `Table.col0`, RSA GCV `find_header` -> (row, column), Liberty `_blocks`, ICICI's reference-sheet scan);
+- a blank row inside a table does not end it, the NEXT non-blank row decides (RSA `_band_follows` / `_table_follows`, ICICI, Magma `_continues`) - ending a table on emptiness dropped rows with no warning;
+- two sheets that say the same thing STOP the run (RSA GCV / Private Car, ICICI new Two-Wheeler), a hidden sheet is not read; two columns with the SAME heading: where they are a PAYIN the LOWEST payin is written - the user's answer of 12 Nov 2026 ('Lowest payin') and his lowest-rate rule of 27 Oct 2026 (ICICI `twin_groups` / `twin_blank`: both columns are read, `settle_duplicates` keeps the lowest and lists it in 'Lowest rate chosen', a blank twin cell is no payin; Shriram `find_header` / `TwinCols`: the lowest of plain numbers is chosen when the row is read, listed in the sheet 'Twin columns'; RSA's repeated cluster column the same way); a twin that is no payin (Shriram DIS %), two payout columns with DIFFERENT headings on a new ICICI Two-Wheeler sheet (which month?), Magma, SBI `Ctx.one` and Go Digit's age-column check STOP and Liberty `Block.dups` asks;
+- a name that carries a MEANING is read by its words, not its spelling (Magma `slab_of`, ICICI `tw_oem_key`, Liberty `sheet_by_columns`: the one sheet whose columns are the role's columns), and said in the run's decisions;
+- United (PDF / transcription): `_is_new_head` knows more wordings and a payout table it finds but cannot read STOPS the run (it used to be left out of the upload with a warning).
+STOPS that are right by design: every sheet called 'SheetN' for Shriram (two sheets look like the rate table), Magma (the premium slab is the name), ICICI CV (the notes sheet) and the new Two-Wheeler workbook (the OEM is the
+name); a banner row above a table is flagged in remarks (the rates are the same). Not covered: the shared `locate_table` (Shriram's declined / PAN India sheets) still takes the first column that says a field, and a column
+whose MEANING changes under the same heading cannot be seen by any script.

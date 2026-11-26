@@ -7,7 +7,7 @@ description: Shriram General (SGIC) knowledge for grid_tools - the broker grid (
 
 Dedicated reference: `SHRIRAM_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Source of truth for detail: `AGENT_CONTEXT.md` section 7.6 (broker) and 7.7 (two-wheeler), `CLAUDE.md` (the Shriram bullets), `lessons_learned.md`. This skill is the short version an agent needs before touching a Shriram grid.
+Source of truth for detail: `AGENT_CONTEXT.md` section 7.6 (broker) and 7.7 (two-wheeler), `SHRIRAM_GRID.md` (section "Current-state reference"), `lessons_learned.md`. This skill is the short version an agent needs before touching a Shriram grid.
 
 ## Status
 - Broker script `shriram_broker_grid_to_config.py`: the **November 2026 output was ACCEPTED by the user on 4 Nov 2026** (case `shriram_nov26`, layout snapshot `shriram_nov26`, 6,397 rows, 15 flagged). October / September cases are first builds (not formally accepted).
@@ -38,6 +38,7 @@ RTO scope: the user's `RTO` working-list column is written EXACTLY as typed (bla
 3. If the review shows `New changes found` rows: the master export is older than their groups - ask for a fresh `make_model_master` / `rto_master` export into `master\`.
 4. **Review against their corrections** (grid-converter Job E): the first output of a month is in the web job folder `webapp\data\jobs\<id>\run-1\out` with its input `in\grid.xlsx` (the user edits their grid afterwards); the file they really uploaded is in `D:\harsh\grids\<MONTH>\UPLOAD`; compare by key columns, group differences by grid row, turn each hand edit into a rule with a test and a mutation check.
 5. Report: rows, flagged, what differs from their export and why, what the grid decided against their upload, what they must do.
+- **Their corrected export (Job E):** run the flow `shriram-review` (`/review-insurer shriram <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/shriram.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 F-42 (`=#REF!` cells written as RTO names; a number dropped by a words-only check), F-43 (new lines in text sheets dropped), P-51 (carve-out of a make-only row), P-52 (a leftover NUMBER is flagged), P-24 / P-25 (RTO groups by content, discount slabs chained). The shared 25-character `unknown_notes` floor is not used by this script (it has its own leftover check). Their October mapping used other group names (SGIC_CV_BOLERO, '>=20%'): the LATEST month wins.

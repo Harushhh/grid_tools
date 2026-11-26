@@ -1,0 +1,170 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "sbi",
+ "display_name": "SBI General",
+ "skill": ".claude/skills/sbi-grid/SKILL.md",
+ "playbook_md": "SBI_GRID.md",
+ "read_first": [
+  ".claude/skills/sbi-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/sbi-grid/SKILL.md#Traps seen",
+  ".claude/skills/sbi-grid/SKILL.md#Open items",
+  "SBI_GRID.md",
+  "AGENT_CONTEXT.md#7.9",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.9"
+ ],
+ "scripts": [
+  {
+   "file": "sbi_grid_to_config.py",
+   "product": "the broker grid: one wide rate sheet plus the high-end enabler and the declined lists",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the broker grid workbook; the two premium-slab questions are answered with --pc-slab and --cv-slab (asked every month by decision)"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "sbi_nov26",
+    "args": [
+     "--grid",
+     "regression/inputs/sbi_nov26.xlsx",
+     "--ref",
+     "regression/references/sbi_nov26_rates_export.csv",
+     "--from-date",
+     "01/11/2026",
+     "--to-date",
+     "31/03/2030"
+    ],
+    "answers": [
+     "2",
+     "2",
+     ""
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\sbi",
+   "regression_cases": [
+    "sbi_oct26",
+    "sbi_nov26"
+   ],
+   "tests": [
+    "tests/sbi_tests.py"
+   ],
+   "structure_shift_subject": "sbi",
+   "web_app_id": "sbi"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks",
+  "user_id"
+ ],
+ "naming": "new_rto_list = the cluster name of the grid (cluster mode: 'MH - M'); in group mode SBI_OCT26_<cluster>; two-wheeler rows always carry user_id 2966 by decision, the user's own export may carry another id on them",
+ "where_logic_lives": [
+  {
+   "topic": "rules read from the notes of the grid",
+   "symbols": [
+    "read_rules",
+    "RULE_TABLE",
+    "read_fuel_declines",
+    "read_uplifts",
+    "read_declines",
+    "note_scope",
+    "STANDING_NOTES",
+    "LAST_KNOWN"
+   ],
+   "how_to_extend": "a rule is found by the words of its note and its number is taken from the note; the words it understands are used up and a number left over is flagged; a rule whose note has gone is asked about"
+  },
+  {
+   "topic": "the blocks of the wide rate sheet",
+   "symbols": [
+    "RateTable",
+    "GCV_BLOCKS",
+    "find_cols",
+    "Ctx"
+   ],
+   "how_to_extend": "a block is found by header regexes over the chain of merged header texts, never by position; a labelled column that no rule reads is warned about"
+  },
+  {
+   "topic": "declined make / model lists",
+   "symbols": [
+    "DECLINE_FINGERPRINT"
+   ],
+   "how_to_extend": "a changed list is warned about so the portal's make groups get a look"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "an output card is created by Ctx.add for one cluster and one labelled column; the label chain of that column and the cluster name are the grid position",
+  "hook": "Ctx.add (one call per output card)",
+  "notes": "emit_gcv, emit_pc, emit_taxi, emit_tw and the other emit_ functions call it per block"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/sbi_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only sbi_oct26",
+  ".venv/Scripts/python.exe check_regressions.py --only sbi_nov26",
+  "SHIFT_ONLY=sbi .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file sbi_grid_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer sbi --section status|rules|traps|open --text ... (the skill .claude/skills/sbi-grid/SKILL.md)",
+  "SBI_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.9; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "sbi_nov26",
+  "script": "sbi_grid_to_config.py",
+  "verified": "regression/references/sbi_nov26_rates_export.csv",
+  "grid": [
+   "regression/inputs/sbi_nov26.xlsx"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/sbi_nov26.xlsx",
+   "--ref",
+   "regression/references/sbi_nov26_rates_export.csv",
+   "--from-date",
+   "01/11/2026",
+   "--to-date",
+   "31/03/2030"
+  ],
+  "answers": [
+   "2",
+   "2",
+   ""
+  ],
+  "expect": "rows=106428; new=370; removed=30; changed=648; flagged=10540 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision.",
+  "Premium slabs are a monthly user decision (--pc-slab / --cv-slab); two-wheelers have no slab."
+ ]
+}

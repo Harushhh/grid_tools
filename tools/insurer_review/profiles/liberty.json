@@ -1,0 +1,146 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "liberty",
+ "display_name": "Liberty General",
+ "skill": ".claude/skills/liberty-grid/SKILL.md",
+ "playbook_md": "LIBERTY_GRID.md",
+ "read_first": [
+  ".claude/skills/liberty-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/liberty-grid/SKILL.md#Traps seen",
+  ".claude/skills/liberty-grid/SKILL.md#Open items",
+  "LIBERTY_GRID.md",
+  "AGENT_CONTEXT.md#7.1",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.1"
+ ],
+ "scripts": [
+  {
+   "file": "liberty_grid_to_config.py",
+   "product": "the branch grid: PC / TW comprehensive and SAOD, TW and PC SATP, CV below and above 7.5 T",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the Liberty Branch Grid workbook; cells are fractions (x100); the Pan India Private Car rows are fixed by decision"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "liberty_jul26",
+    "args": [
+     "--grid",
+     "regression/inputs/liberty_jul26.xlsx",
+     "--from-date",
+     "01/07/2026",
+     "--to-date",
+     "20/03/2030"
+    ],
+    "answers": [
+     "",
+     "5",
+     "y"
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\liberty",
+   "regression_cases": [
+    "liberty_sep26",
+    "liberty_jul26"
+   ],
+   "tests": [
+    "tests/liberty_interactive_tests.py",
+    "tests/liberty_tests.py"
+   ],
+   "structure_shift_subject": "liberty",
+   "web_app_id": "liberty"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "new_rto_list = the master's group name: RTO_PREFIX of the sheet plus the geo, spaces -> underscore; the Pan India Private Car rows stay ALLINDIA; a geo the master lacks is flagged, never mapped",
+ "where_logic_lives": [
+  {
+   "topic": "sheet blocks, volume slabs and geos",
+   "symbols": [
+    "_blocks",
+    "Block",
+    "sheet_by_columns",
+    "RTO_PREFIX",
+    "STANDING_NOTES"
+   ],
+   "how_to_extend": "blocks are found by the words of their headers; duplicate columns ask; the volume slab is a label of the block, not a position"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "rows come per sheet block, per geo and per volume slab; the block object knows its sheet and its header words",
+  "hook": "the block loop that turns one block into upload rows",
+  "notes": "the unit is a fraction in the grid (0.25 = 25) and po = pi - 7"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/liberty_interactive_tests.py",
+  ".venv/Scripts/python.exe tests/liberty_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only liberty_sep26",
+  ".venv/Scripts/python.exe check_regressions.py --only liberty_jul26",
+  "SHIFT_ONLY=liberty .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file liberty_grid_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer liberty --section status|rules|traps|open --text ... (the skill .claude/skills/liberty-grid/SKILL.md)",
+  "LIBERTY_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.1; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "liberty_sep26",
+  "script": "liberty_grid_to_config.py",
+  "verified": "regression/references/liberty_sep26_rates_export.csv",
+  "grid": [
+   "regression/inputs/liberty_sep26.xlsx"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/liberty_sep26.xlsx",
+   "--from-date",
+   "01/09/2026",
+   "--to-date",
+   "31/03/2030",
+   "--ref",
+   "regression/references/liberty_sep26_rates_export.csv"
+  ],
+  "answers": [
+   "y"
+  ],
+  "expect": "rows=23690; new=680; removed=0; changed=0; flagged=5880 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision."
+ ]
+}

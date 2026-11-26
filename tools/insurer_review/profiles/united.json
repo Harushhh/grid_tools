@@ -1,0 +1,166 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "united",
+ "display_name": "United India Insurance",
+ "skill": ".claude/skills/united-grid/SKILL.md",
+ "playbook_md": "UNITED_GRID.md",
+ "read_first": [
+  ".claude/skills/united-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/united-grid/SKILL.md#Traps seen",
+  ".claude/skills/united-grid/SKILL.md#Open items",
+  "UNITED_GRID.md",
+  "AGENT_CONTEXT.md#7.5",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.5"
+ ],
+ "scripts": [
+  {
+   "file": "united_commission_to_config.py",
+   "product": "the 'Revised commission structure' circular (Motor Department, Sub Annexures)",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "pdf_or_json",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the circular PDF; a scanned circular is read through a transcription .json found by the PDF's SHA-256 (or given instead); page one's scanned cover letter must be read by a person"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "united_apr26",
+    "args": [
+     "--grid",
+     "regression/inputs/united_apr26.pdf",
+     "--from-date",
+     "01/04/2026",
+     "--to-date",
+     "31/03/2030",
+     "--ref",
+     "regression/references/united_may26_rates_export.csv"
+    ],
+    "answers": [
+     "y",
+     "y"
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\united",
+   "regression_cases": [
+    "united_jul26",
+    "united_aug26",
+    "united_oct26",
+    "united_apr26"
+   ],
+   "tests": [
+    "tests/united_apr_tests.py",
+    "tests/united_aug_tests.py",
+    "tests/united_oct_tests.py",
+    "tests/united_shift_tests.py",
+    "tests/united_tests.py"
+   ],
+   "structure_shift_subject": null,
+   "web_app_id": "united"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "state codes from STATE_CODES ('All States' = ALLINDIA); the portal's RTO groups differ per circular and come from CIRCULAR_GROUPS by the date the new column takes effect; user_id is empty by decision",
+ "where_logic_lives": [
+  {
+   "topic": "tables, sections, annexures and the Private Car table",
+   "symbols": [
+    "read_pdf",
+    "extract_sections",
+    "dispatch",
+    "specs_for",
+    "car_specs",
+    "extract_car",
+    "circular_groups",
+    "CIRCULAR_GROUPS",
+    "ANNEX3_GROUPS",
+    "read_transcription",
+    "_is_new_head",
+    "master_checks",
+    "STATE_CODES"
+   ],
+   "how_to_extend": "cells are joined to their labels by POSITION in the PDF's boxes, never by text order; an annexure that is not in the document is not applied; a new circular gets its CIRCULAR_GROUPS entry"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "a payout cell of the new column is joined to its states cell and its class / band labels; the section title and the band label identify it",
+  "hook": "specs_for (the row specifications of one section) and emit (one specification becomes upload rows)",
+  "notes": "rows that cite an annexure missing from the document are written for the whole state and flagged"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/united_apr_tests.py",
+  ".venv/Scripts/python.exe tests/united_aug_tests.py",
+  ".venv/Scripts/python.exe tests/united_oct_tests.py",
+  ".venv/Scripts/python.exe tests/united_shift_tests.py",
+  ".venv/Scripts/python.exe tests/united_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only united_jul26",
+  ".venv/Scripts/python.exe check_regressions.py --only united_aug26",
+  ".venv/Scripts/python.exe check_regressions.py --only united_oct26",
+  ".venv/Scripts/python.exe check_regressions.py --only united_apr26",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file united_commission_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer united --section status|rules|traps|open --text ... (the skill .claude/skills/united-grid/SKILL.md)",
+  "UNITED_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.5; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "united_apr26",
+  "script": "united_commission_to_config.py",
+  "verified": "regression/references/united_may26_rates_export.csv",
+  "grid": [
+   "regression/inputs/united_apr26.pdf"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/united_apr26.pdf",
+   "--from-date",
+   "01/04/2026",
+   "--to-date",
+   "31/03/2030",
+   "--ref",
+   "regression/references/united_may26_rates_export.csv"
+  ],
+  "answers": [
+   "y",
+   "y"
+  ],
+  "expect": "rows=451; new=118; removed=47; changed=333; flagged=471 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision.",
+  "There is no grid_doctor layout check for PDFs."
+ ]
+}

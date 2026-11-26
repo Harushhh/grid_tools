@@ -17,6 +17,7 @@ REFS = os.path.join(ROOT, "regression", "references")
 
 
 def load_script(file):
+    os.environ.setdefault("GRID_LEARNED_READINGS", "off")      # the learned-readings layer (godigit CD1) is OFF in every test unless the test turns it on: approving a rule must never move an existing check
     spec = importlib.util.spec_from_file_location(file[:-3], os.path.join(ROOT, file))
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)

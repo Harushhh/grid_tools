@@ -7,7 +7,7 @@ description: ICICI Lombard knowledge for grid_tools - FOUR workbooks (CV grid, P
 
 Dedicated reference: `ICICI_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Detail: `AGENT_CONTEXT.md` section 7.10, `CLAUDE.md` (the ICICI bullet), P-43 / P-53, F-44 / F-45 / F-46, memory `icici-script`. (This skill summarises what another session recorded; re-read 7.10 before changing the script.)
+Detail: `AGENT_CONTEXT.md` section 7.10, `ICICI_GRID.md` (section "Current-state reference"), P-43 / P-53, F-44 / F-45 / F-46, memory `icici-script`. (This skill summarises what another session recorded; re-read 7.10 before changing the script.)
 
 ## Status
 First build 4 Nov 2026, **NOT yet accepted by the user**; they confirmed the assumptions the same day (below). Regression: `icici_cv_oct26`, `icici_pc_tw_nov26`, `icici_cv_nov26` (no answer key yet: the November CV upload was not made); `tests/icici_tests.py`.
@@ -34,6 +34,7 @@ Nothing by cell address or exact sheet name (P-43): `classify_workbook` recognis
 ## Open items
 Council Call integration (which cluster an entry applies to is hand work), the sub-cluster rows' portal groups, `Used car`, the `Nov'26 CHNAGES` sheet as a cross-check (idea), the 5+5 two-wheeler grid. The user's running web server did not list the script until it was restarted (F-46): they restarted it themselves on 5 Nov 2026 and it lists ICICI (resolved).
 - (5 Nov 2026) Jharkhand taxi up to 1000 cc, Old vehicles: the grid says 40, the user's October upload 35 (8 rows; the script follows the grid) - ask which is right. 40 November CV cells whose make set EECO + MAGIC + OMNI has no group in the make master are not written (listed in `Not written`): the user creates the group if they want them. Lakshadweep (24 Two-Wheeler rows, in the grid but not in their upload) and the sub-cluster / district rows (`<cluster> - Condition: ... - Part: ...`) need RTO mappings in the portal - the user maps RTOs themselves (cluster-name mode).
+- **Their corrected export (Job E):** run the flow `icici-review` (`/review-insurer icici <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/icici.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 F-44 (comprehensive is On OD for Private Car), F-45 (the user's own `RTO` column is not the cluster column), F-46 (the user's running web server did not list the script until restarted), P-43 (find workbooks and sheets by what they say), P-53 (cells are small sentences read as boxes).

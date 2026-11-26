@@ -116,8 +116,10 @@ MAKE_WORDS = {"tata": ("tata", "TATA"), "tata motors": ("tata", "TATA"), "maruti
               "eicher": ("eicher", "EICHER"), "force": ("force", "Force"), "isuzu": ("isuzu", "Isuzu"), "hyundai": ("hyundai", "Hyundai"), "honda": ("honda", "Honda")}
 # a make set the master names by its own group (the user, 20 Nov 2026: 'use the exact names from make_model_master'): (family, sorted make keys, complement) -> the group.
 # A set that is not here is written as the single-make groups (a list) or as <family group>_EX_<makes> (a complement) and checked against the master like every name.
+# The 'other makes' group is the one of the user's final November upload (26 Nov 2026; it replaces TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG of 20 Nov): TAXI_ALL without the five makes, written without
+# the trailing space that upload carries; a master older than the group's creation flags it until it is refreshed.
 MAKE_SETS = {("taxi", ("kia", "mahindra", "maruti", "mg", "toyota"), False): "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG",
-             ("taxi", ("kia", "mahindra", "maruti", "mg", "toyota"), True): "TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG"}
+             ("taxi", ("kia", "mahindra", "maruti", "mg", "toyota"), True): "Taxi_all_Ex_Maruti_Toyota_Mahindra_Kia_MG"}
 # the T&C words of a body-type column: (words of the segment, the T&C of its rows, the T&C after New / Old, the make_model_class); a segment whose body words are not here is not written
 BODY_TYPES = [
     ("car_carrier", r"car\s*carrier", None, "", "", "MISCD-Others"),
@@ -127,7 +129,7 @@ BODY_TYPES = [
 ]
 
 # the user's old make names -> the master's, for the comparison with an earlier upload only (the upload itself writes the master's names)
-REF_MAKE_ALIASES = {"maruti,toyota,mahindra,kia,mg": "taxiall_mahi_kia_toyota_maruti_mg", "taxi_all_ex_maruti_toyota_mahindra_kia_mg": "taxiall_ex_mahi_kia_toyota_maruti_mg"}
+REF_MAKE_ALIASES = {"maruti,toyota,mahindra,kia,mg": "taxiall_mahi_kia_toyota_maruti_mg"}
 
 # a note that is a label or a title of the grid and needs no action (the standing notes of this script; the web app adds the person's own)
 STANDING_STRICT = True                           # a standing phrase covers its own words only (the shared unknown_notes, 18 Nov 2026)
@@ -2069,8 +2071,11 @@ def make_group(family, makes, complement):
     '<family group>_EX_<makes>' (all except them), which `check_names` looks up in the master like every name."""
     if not makes:
         return FAMILY_ALL[family]
-    if (family, tuple(sorted(makes)), bool(complement)) in MAKE_SETS:
-        return MAKE_SETS[(family, tuple(sorted(makes)), bool(complement))]
+    key = (family, tuple(sorted(makes)), bool(complement))
+    if key in MAKE_SETS:
+        if complement:                                                       # 'all but these makes': say how it is made, for 'Make groups to create' when the loaded master lacks it
+            MAKE_DEFINITIONS[MAKE_SETS[key]] = (FAMILY_ALL[family], [MAKE_NAME[m] for m in makes])
+        return MAKE_SETS[key]
     names = [MAKE_NAME[m] for m in makes]
     if not complement:
         return ",".join(names)

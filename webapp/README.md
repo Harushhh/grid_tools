@@ -97,7 +97,7 @@ Finished jobs (their uploads, outputs and logs) stay in `DATA_DIR\jobs` until yo
 by part of a name) and give them all one answer. Notes that say the same apart from numbers are one issue (`issueKey`): they sit together, and an explanation you give for one is shown for the same
 issue next month with other numbers in it. "No action needed" still matches the exact text only. The answer is all-or-none (`POST /api/jobs/:id/notes/answer`, `.../aliases/answer`).
 
-**RTO names are not asked about.** The converters write only the cluster name in `new_rto_list` (the user's rule of 30 Oct 2026, see `CLAUDE.md` in the folder above), so there are no "RTO group is not in the
+**RTO names are not asked about.** The converters write only the cluster name in `new_rto_list` (the user's rule of 30 Oct 2026, see `docs/names-and-masters.md` in the folder above), so there are no "RTO group is not in the
 master" cards; only make / model names can still produce a name card. `GRID_RTO_NAMES=group` in the server's environment brings the earlier behaviour (the master's group names, and the RTO name cards) back.
 
 The agent runs the converter up to 14 times per press (each question memory answers is one more run). Passwords are only ever held in the server's memory, for that job,

@@ -1,0 +1,1025 @@
+{
+ "model": "qwen3-4b-2507",
+ "model_file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
+ "model_sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597",
+ "server_build": "llama-b12360",
+ "split": "test",
+ "benchmark_sha256": "0b06efff39fc1c08bd4303e91941001d87fc1e4dc9d79943a7935cd32725be37",
+ "examples_sha256": "2d312d3f1d6106842c595331b32aec25930f235afeabe45249d29789958b2cdc",
+ "prompt_sha256": "af7e21ccba4043c895c30bf63c8ad223b05f9c8c6f59570fa620ad2479d9ad16",
+ "threads": 8,
+ "start_seconds": 10.1,
+ "summary": {
+  "T": {
+   "n": 23,
+   "correct": 20,
+   "wrong": 0,
+   "refused": 3
+  },
+  "F": {
+   "n": 23,
+   "correct": 20,
+   "wrong": 0,
+   "refused": 3
+  },
+  "X": {
+   "n": 3,
+   "correct": 0,
+   "wrong": 0,
+   "refused": 3
+  },
+  "N": {
+   "n": 79,
+   "accepted": 0,
+   "refused": 79
+  },
+  "false_accepts": 0
+ },
+ "texts": 105,
+ "asked": 105,
+ "seconds": {
+  "total": 919.6,
+  "median": 5.85,
+  "max": 46.824
+ },
+ "false_accept_items": [],
+ "refused_items": [
+  {
+   "id": "g004",
+   "text": "0-40% for age 6+ years , 0-70% for age 0-5 years",
+   "why": "'6+' is not an age phrase of the grammar"
+  },
+  {
+   "id": "g054",
+   "text": "20.1%--70%",
+   "why": "no proposal"
+  },
+  {
+   "id": "g057",
+   "text": "Age 0-5: 0-70% Age 5+: 0-20%",
+   "why": "'5' is not an age phrase of the grammar"
+  },
+  {
+   "id": "g146",
+   "text": "With Addon: 85%/90%; Without Addon: 60%",
+   "why": "no proposal"
+  },
+  {
+   "id": "g147",
+   "text": "With Addon: 85/90%; Without Addon: 60%",
+   "why": "'With Addon' is not an age phrase of the grammar"
+  },
+  {
+   "id": "g165",
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%/90%",
+   "why": "no proposal"
+  }
+ ],
+ "records": [
+  {
+   "text": "0-40% for age 6+ years , 0-70% for age 0-5 years",
+   "raw": "{\"groups\":[{\"ages\":[\"6+\"],\"cap\":\"0-40%\"},{\"ages\":[\"0-5\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 46.824,
+   "prompt_tokens": 609,
+   "completion_tokens": 32,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-20%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 16.21,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-30% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-30%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 16.049,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-60%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 16.124,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-40%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-40%\"}]}",
+   "field": "content",
+   "seconds": 15.135,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-50%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-50%\"}]}",
+   "field": "content",
+   "seconds": 16.199,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 15.29,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-40%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-40%\"}]}",
+   "field": "content",
+   "seconds": 15.843,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 13.956,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 14.703,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 15.414,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 14.423,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-85%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 16.151,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 yr 0-50%; 6yr+ 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 yr\"],\"cap\":\"0-50%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 15.193,
+   "prompt_tokens": 604,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "1 yr+ cd1 - 0-85%",
+   "raw": "{\"groups\":[{\"ages\":[\"1 yr+\"],\"cap\":\"0-85%\"}]}",
+   "field": "content",
+   "seconds": 9.341,
+   "prompt_tokens": 594,
+   "completion_tokens": 19,
+   "why": ""
+  },
+  {
+   "text": "20.1%--70%",
+   "raw": "{\"groups\":[]}",
+   "field": "content",
+   "seconds": 3.162,
+   "prompt_tokens": 592,
+   "completion_tokens": 5,
+   "why": "the model said it is not sure"
+  },
+  {
+   "text": "Age 0-5: 0-70% Age 5+: 0-20%",
+   "raw": "{\"groups\":[{\"ages\":[\"Age 0\",\"5\"],\"cap\":\"0-70%\"},{\"ages\":[\"Age 5\",\"+\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 18.416,
+   "prompt_tokens": 606,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "With Addon: 85%/90%; Without Addon: 60%",
+   "raw": "{\"groups\":[{\"ages\":[\"With Addon\"],\"cap\":\"85%\"},{\"ages\":[\"With Addon\"],\"cap\":\"90%\"},{\"ages\":[\"Without Addon\"],\"cap\":\"60%\"}]}",
+   "field": "content",
+   "seconds": 18.451,
+   "prompt_tokens": 603,
+   "completion_tokens": 41,
+   "why": "the piece 'With Addon' cannot be placed after the previous group"
+  },
+  {
+   "text": "With Addon: 85/90%; Without Addon: 60%",
+   "raw": "{\"groups\":[{\"ages\":[\"With Addon\"],\"cap\":\"85/90%\"},{\"ages\":[\"Without Addon\"],\"cap\":\"60%\"}]}",
+   "field": "content",
+   "seconds": 13.561,
+   "prompt_tokens": 603,
+   "completion_tokens": 32,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2+ yr cd1 - 85%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2+ yr\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 13.177,
+   "prompt_tokens": 603,
+   "completion_tokens": 30,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 60% | 6yr+: 85%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"60%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 18.359,
+   "prompt_tokens": 613,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 65% | 6yr+: 85%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"65%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 23.557,
+   "prompt_tokens": 613,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 70% | 6yr+: 85%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"70%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 19.502,
+   "prompt_tokens": 613,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2yr+\"],\"cap\":\"85%\"},{\"ages\":[\"2yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 17.156,
+   "prompt_tokens": 606,
+   "completion_tokens": 42,
+   "why": "the piece '2yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "new, 1-5 yr cd1 - 0-40%; 6 yr+ cd1 - 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1-5 yr\"],\"cap\":\"0-40%\"},{\"ages\":[\"6 yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 16.543,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1-5 yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6 yr+\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 20.672,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 21.587,
+   "prompt_tokens": 615,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "0-5yr: 60% | 5-10yr: 70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"60%\"},{\"ages\":[\"5-10yr\"],\"cap\":\"70%\"}]}",
+   "field": "content",
+   "seconds": 16.842,
+   "prompt_tokens": 605,
+   "completion_tokens": 32,
+   "why": ""
+  },
+  {
+   "text": "0-5yr: 60% | 6-8yr: 70% | 9yr+: 80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"60%\"},{\"ages\":[\"6-8yr\"],\"cap\":\"70%\"},{\"ages\":[\"9yr+\"],\"cap\":\"80%\"}]}",
+   "field": "content",
+   "seconds": 20.788,
+   "prompt_tokens": 613,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "0-5yr: 60% | 3-1yr: 70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"60%\"},{\"ages\":[\"3-1yr\"],\"cap\":\"70%\"}]}",
+   "field": "content",
+   "seconds": 14.171,
+   "prompt_tokens": 604,
+   "completion_tokens": 31,
+   "why": ""
+  },
+  {
+   "text": "45yr+: 50%",
+   "raw": "{\"groups\":[{\"ages\":[\"45yr+\"],\"cap\":\"50%\"}]}",
+   "field": "content",
+   "seconds": 7.436,
+   "prompt_tokens": 592,
+   "completion_tokens": 18,
+   "why": ""
+  },
+  {
+   "text": "#VALUE!",
+   "raw": "{\"groups\":[]}",
+   "field": "content",
+   "seconds": 2.3,
+   "prompt_tokens": 587,
+   "completion_tokens": 5,
+   "why": "the model said it is not sure"
+  },
+  {
+   "text": "1+: 70% | 3+: 80%",
+   "raw": "{\"groups\":[{\"ages\":[\"1+\"],\"cap\":\"70%\"},{\"ages\":[\"3+\"],\"cap\":\"80%\"}]}",
+   "field": "content",
+   "seconds": 8.971,
+   "prompt_tokens": 598,
+   "completion_tokens": 27,
+   "why": ""
+  },
+  {
+   "text": "New: With Addon: 85/90%|Without Addon: -100%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\"],\"cap\":\"85/90%\"},{\"ages\":[\"New\"],\"cap\":\"100%\"}]}",
+   "field": "content",
+   "seconds": 4.541,
+   "prompt_tokens": 607,
+   "completion_tokens": 29,
+   "why": "the piece 'New' cannot be placed after the previous group"
+  },
+  {
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"New\"],\"cap\":\"85%\"},{\"ages\":[\"New\"],\"cap\":\"90%\"},{\"ages\":[\"New\"],\"cap\":\"60%\"},{\"ages\":[\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85/90%\"}]}",
+   "field": "content",
+   "seconds": 9.507,
+   "prompt_tokens": 639,
+   "completion_tokens": 74,
+   "why": "the piece 'New' cannot be placed after the previous group"
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.686,
+   "prompt_tokens": 613,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 92% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6-10yr\"],\"cap\":\"50%\"},{\"ages\":[\"11yr+\"],\"cap\":\"92%\"}]}",
+   "field": "content",
+   "seconds": 6.589,
+   "prompt_tokens": 619,
+   "completion_tokens": 45,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 70% | 6yr+: 85% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"70%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 5.413,
+   "prompt_tokens": 615,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 4.645,
+   "prompt_tokens": 613,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2-5yr: 60% | 6yr+: 85% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"60%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 5.482,
+   "prompt_tokens": 615,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 4.664,
+   "prompt_tokens": 613,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-60%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 4.517,
+   "prompt_tokens": 611,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "2-5yr: 80% | 6-10yr: 50% | 11yr+: 82% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6-10yr\"],\"cap\":\"50%\"},{\"ages\":[\"11yr+\"],\"cap\":\"82%\"}]}",
+   "field": "content",
+   "seconds": 6.079,
+   "prompt_tokens": 617,
+   "completion_tokens": 45,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%/90% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-4yr\"],\"cap\":\"85%\"},{\"ages\":[\"5yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.341,
+   "prompt_tokens": 618,
+   "completion_tokens": 46,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85%/90% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.005,
+   "prompt_tokens": 620,
+   "completion_tokens": 46,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 75% | 2-5yr: 75% | 6yr+: 85%/90% (Delhi only)",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"75%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"75%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 5.846,
+   "prompt_tokens": 621,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5-10yr:90%/92%|10yr+:85%/90% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-4yr\"],\"cap\":\"85%\"},{\"ages\":[\"5-10yr\"],\"cap\":\"90%/92%\"},{\"ages\":[\"10yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 8.648,
+   "prompt_tokens": 631,
+   "completion_tokens": 64,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-20%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 5.157,
+   "prompt_tokens": 613,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-80%| 6yr+ : 0-70% (Delhi only)",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.605,
+   "prompt_tokens": 611,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.962,
+   "prompt_tokens": 611,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60% (Delhi only)",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1-5 yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6 yr+\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 5.1,
+   "prompt_tokens": 614,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60% except Mahindra",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-85%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 5.03,
+   "prompt_tokens": 613,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "2-5yr: D | 6yr+: 90% only Tata",
+   "raw": "{\"groups\":[{\"ages\":[\"2-5yr\"],\"cap\":\"D\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 4.272,
+   "prompt_tokens": 601,
+   "completion_tokens": 28,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-40%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-40%\"}]}",
+   "field": "content",
+   "seconds": 5.229,
+   "prompt_tokens": 610,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 4.716,
+   "prompt_tokens": 610,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "2-5yr: 150% | 6-10yr: 50% | 11yr+: 82%",
+   "raw": "{\"groups\":[{\"ages\":[\"2-5yr\"],\"cap\":\"150%\"},{\"ages\":[\"6-10yr\"],\"cap\":\"50%\"},{\"ages\":[\"11yr+\"],\"cap\":\"82%\"}]}",
+   "field": "content",
+   "seconds": 6.361,
+   "prompt_tokens": 616,
+   "completion_tokens": 46,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-150% | 6yr+: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.757,
+   "prompt_tokens": 606,
+   "completion_tokens": 35,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 150% | 2-5yr: 90% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"150%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"90%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.597,
+   "prompt_tokens": 617,
+   "completion_tokens": 47,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 5.039,
+   "prompt_tokens": 610,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-150% | 6+ Yr: 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.373,
+   "prompt_tokens": 610,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "Age 0-5: 0-150% Age 5+: 0-20%",
+   "raw": "{\"groups\":[{\"ages\":[\"Age 0\",\"5\"],\"cap\":\"0-150%\"},{\"ages\":[\"Age 5+\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 4.787,
+   "prompt_tokens": 607,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 150% | 2-4yr: 85% | 5yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"150%\"},{\"ages\":[\"2-4yr\"],\"cap\":\"85%\"},{\"ages\":[\"5yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.274,
+   "prompt_tokens": 617,
+   "completion_tokens": 47,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 150% | 2-5yr: 80% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"150%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.036,
+   "prompt_tokens": 617,
+   "completion_tokens": 47,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-150% | 6yr+: 0-75%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-150%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-75%\"}]}",
+   "field": "content",
+   "seconds": 4.664,
+   "prompt_tokens": 606,
+   "completion_tokens": 35,
+   "why": ""
+  },
+  {
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"With Addon\"],\"cap\":\"85%\"},{\"ages\":[\"New\",\"Without Addon\"],\"cap\":\"60%\"},{\"ages\":[\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85/90%\"}]}",
+   "field": "content",
+   "seconds": 9.649,
+   "prompt_tokens": 637,
+   "completion_tokens": 72,
+   "why": "the piece 'New' cannot be placed after the previous group"
+  },
+  {
+   "text": "With Addon: 85%/90%; Without Addon: 60%",
+   "raw": "{\"groups\":[{\"ages\":[\"With Addon\"],\"cap\":\"85%\"},{\"ages\":[\"With Addon\"],\"cap\":\"90%\"},{\"ages\":[\"Without Addon\"],\"cap\":\"60%\"}]}",
+   "field": "content",
+   "seconds": 5.404,
+   "prompt_tokens": 603,
+   "completion_tokens": 41,
+   "why": "the piece 'With Addon' cannot be placed after the previous group"
+  },
+  {
+   "text": "With Addon: 85/90%; Without Addon: 60%",
+   "raw": "{\"groups\":[{\"ages\":[\"With Addon\"],\"cap\":\"85/90%\"},{\"ages\":[\"Without Addon\"],\"cap\":\"60%\"}]}",
+   "field": "content",
+   "seconds": 4.077,
+   "prompt_tokens": 603,
+   "completion_tokens": 32,
+   "why": ""
+  },
+  {
+   "text": "New: 60% | 1yr: 0%| 2-5yr: 0% | 6yr+: with NCB/break in > 90 days : 90%, without NCB : 80%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\"],\"cap\":\"60%\"},{\"ages\":[\"1yr\"],\"cap\":\"0%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"0%\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"},{\"ages\":[\"6yr+\"],\"cap\":\"80%\"}]}",
+   "field": "content",
+   "seconds": 8.38,
+   "prompt_tokens": 637,
+   "completion_tokens": 61,
+   "why": "the piece '6yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "0-40% for age 6+ years , 0-70% for age 0-5 years",
+   "raw": "{\"groups\":[{\"ages\":[\"6+\"],\"cap\":\"0-40%\"},{\"ages\":[\"0-5\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.485,
+   "prompt_tokens": 609,
+   "completion_tokens": 32,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-20% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-20%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 4.722,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-30% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-30%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 4.553,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-60% | 6+ Yr: 0-65%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-60%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-65%\"}]}",
+   "field": "content",
+   "seconds": 4.495,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-40%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-40%\"}]}",
+   "field": "content",
+   "seconds": 4.574,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-50%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-50%\"}]}",
+   "field": "content",
+   "seconds": 4.248,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-70% | 6+ Yr: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.451,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-40%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-40%\"}]}",
+   "field": "content",
+   "seconds": 5.182,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 4.355,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-75% | 6+ Yr: 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-75%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.238,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-20%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 4.747,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-80% | 6+ Yr: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.391,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 Yr: 0-85% | 6+ Yr: 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 Yr\"],\"cap\":\"0-85%\"},{\"ages\":[\"6+ Yr\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 4.605,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "0-5 yr 0-50%; 6yr+ 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5 yr\"],\"cap\":\"0-50%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.628,
+   "prompt_tokens": 604,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-65% | 6yr+: 0-75%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-65%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-75%\"}]}",
+   "field": "content",
+   "seconds": 4.424,
+   "prompt_tokens": 605,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-70% | 6yr+ : 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.412,
+   "prompt_tokens": 606,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-70% | 6yr+: 0-80%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-70%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-80%\"}]}",
+   "field": "content",
+   "seconds": 4.219,
+   "prompt_tokens": 605,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "0-5yr:0-80%| 6yr+ : 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"0-5yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.316,
+   "prompt_tokens": 606,
+   "completion_tokens": 34,
+   "why": ""
+  },
+  {
+   "text": "1 yr+ cd1 - 0-85%",
+   "raw": "{\"groups\":[{\"ages\":[\"1 yr+\"],\"cap\":\"0-85%\"}]}",
+   "field": "content",
+   "seconds": 2.506,
+   "prompt_tokens": 594,
+   "completion_tokens": 19,
+   "why": ""
+  },
+  {
+   "text": "20.1%--70%",
+   "raw": "{\"groups\":[]}",
+   "field": "content",
+   "seconds": 0.857,
+   "prompt_tokens": 592,
+   "completion_tokens": 5,
+   "why": "the model said it is not sure"
+  },
+  {
+   "text": "Age 0-5: 0-70% Age 5+: 0-20%",
+   "raw": "{\"groups\":[{\"ages\":[\"Age 0\",\"5\"],\"cap\":\"0-70%\"},{\"ages\":[\"Age 5\",\"+\"],\"cap\":\"0-20%\"}]}",
+   "field": "content",
+   "seconds": 4.869,
+   "prompt_tokens": 606,
+   "completion_tokens": 37,
+   "why": ""
+  },
+  {
+   "text": "new, 1-5 yr cd1 - 0-40%; 6 yr+ cd1 - 0-70%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1-5 yr\"],\"cap\":\"0-40%\"},{\"ages\":[\"6 yr+\"],\"cap\":\"0-70%\"}]}",
+   "field": "content",
+   "seconds": 4.996,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "new, 1-5 yr cd1 - 0-80%; 6 yr+ cd1 - 0-60%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1-5 yr\"],\"cap\":\"0-80%\"},{\"ages\":[\"6 yr+\"],\"cap\":\"0-60%\"}]}",
+   "field": "content",
+   "seconds": 4.526,
+   "prompt_tokens": 609,
+   "completion_tokens": 36,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5-10yr:90%/92%|10yr+:85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-4yr\"],\"cap\":\"85%\"},{\"ages\":[\"5-10yr\"],\"cap\":\"90%/92%\"},{\"ages\":[\"10yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 8.895,
+   "prompt_tokens": 629,
+   "completion_tokens": 64,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-4yr: 85% | 5yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-4yr\"],\"cap\":\"85%\"},{\"ages\":[\"5yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 5.951,
+   "prompt_tokens": 616,
+   "completion_tokens": 43,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 70% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"70%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 7.585,
+   "prompt_tokens": 616,
+   "completion_tokens": 55,
+   "why": "the piece '6yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 80% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 7.185,
+   "prompt_tokens": 616,
+   "completion_tokens": 55,
+   "why": "the piece '6yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 85% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 7.021,
+   "prompt_tokens": 616,
+   "completion_tokens": 55,
+   "why": "the piece '6yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 85%/90% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%/90%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 6.079,
+   "prompt_tokens": 619,
+   "completion_tokens": 49,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 60% | 2-5yr: 90% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"90%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%/90%\"}]}",
+   "field": "content",
+   "seconds": 5.881,
+   "prompt_tokens": 616,
+   "completion_tokens": 46,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: 75% | 2-5yr: 75% | 6yr+: 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"75%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"75%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 7.146,
+   "prompt_tokens": 616,
+   "completion_tokens": 55,
+   "why": "the piece '6yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "New: With Addon: 85%/90% Without Addon: 60% | 1yr: 60% | 2-5yr: 85% | 6yr+: 85/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"With Addon\"],\"cap\":\"85%\"},{\"ages\":[\"New\",\"Without Addon\"],\"cap\":\"60%\"},{\"ages\":[\"1yr\"],\"cap\":\"60%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"85/90%\"}]}",
+   "field": "content",
+   "seconds": 9.997,
+   "prompt_tokens": 637,
+   "completion_tokens": 72,
+   "why": "the piece 'New' cannot be placed after the previous group"
+  },
+  {
+   "text": "new, 1 yr cd1 - 60%; 2yr+ cd1 - 85%/90%",
+   "raw": "{\"groups\":[{\"ages\":[\"new\",\"1 yr\"],\"cap\":\"60%\"},{\"ages\":[\"2yr+\"],\"cap\":\"85%\"},{\"ages\":[\"2yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 5.592,
+   "prompt_tokens": 606,
+   "completion_tokens": 42,
+   "why": "the piece '2yr+' cannot be placed after the previous group"
+  },
+  {
+   "text": "2-5yr: D | 6yr+: 90%",
+   "raw": "{\"groups\":[{\"ages\":[\"2-5yr\"],\"cap\":\"D\"},{\"ages\":[\"6yr+\"],\"cap\":\"90%\"}]}",
+   "field": "content",
+   "seconds": 3.96,
+   "prompt_tokens": 599,
+   "completion_tokens": 28,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: D | 2-5yr: 80% | 6yr+: D",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"D\"},{\"ages\":[\"2-5yr\"],\"cap\":\"80%\"},{\"ages\":[\"6yr+\"],\"cap\":\"D\"}]}",
+   "field": "content",
+   "seconds": 5.064,
+   "prompt_tokens": 607,
+   "completion_tokens": 39,
+   "why": ""
+  },
+  {
+   "text": "New/1yr: D | 2-5yr: 85% | 6yr+: D",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"D\"},{\"ages\":[\"2-5yr\"],\"cap\":\"85%\"},{\"ages\":[\"6yr+\"],\"cap\":\"D\"}]}",
+   "field": "content",
+   "seconds": 5.375,
+   "prompt_tokens": 607,
+   "completion_tokens": 39,
+   "why": ""
+  },
+  {
+   "text": "New/1yr:0%|2-5yr: D | 6yr+: 85%",
+   "raw": "{\"groups\":[{\"ages\":[\"New\",\"1yr\"],\"cap\":\"0%\"},{\"ages\":[\"2-5yr\"],\"cap\":\"D\"},{\"ages\":[\"6yr+\"],\"cap\":\"85%\"}]}",
+   "field": "content",
+   "seconds": 5.118,
+   "prompt_tokens": 607,
+   "completion_tokens": 40,
+   "why": ""
+  }
+ ]
+}

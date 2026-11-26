@@ -5,7 +5,7 @@ argument-hint: <grid path(s)> [what went wrong / pasted error]
 
 An insurer grid no longer converts, or converts differently than expected. Arguments from the user: $ARGUMENTS
 
-Work in this order and keep every step short. `CLAUDE.md` rules apply; they are not repeated here.
+Work in this order and keep every step short. The `CLAUDE.md` guardrails apply, and so do the rules for any fix in `docs/fixing-a-grid.md` (read it first); they are not repeated here.
 
 1. **Context.** Read `AGENT_CONTEXT.md` (sections 1-4, the insurer's playbook in 7, the failure catalogue in 8) and `lessons_learned.md`. Work out which script applies (Liberty = one .xlsx with sheets such as
    `PC TW_Comp and SAOD` / `CV <7.5T Comp & SATP`; Magma = comprehensive .xlsx with `< =3 lac` plus the SATP .xlsb/.xlsx).

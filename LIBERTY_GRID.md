@@ -1,6 +1,6 @@
 # LIBERTY GENERAL - the Branch Grid -> the portal's rate-config upload
 
-Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/liberty-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` section 7.1 and the decision log; the rules shared by every converter are in `CLAUDE.md` and `MASTER_SCHEMA.md`.
+Dedicated reference for ONE insurer (the user, 23 Nov 2026: every insurer has its own `.md` and its own skill). The short memory the agent loads first is `.claude/skills/liberty-grid/SKILL.md` (status, the user's rules, traps, open items); the long record is `AGENT_CONTEXT.md` section 7.1 and the decision log; the rules shared by every converter are in `CLAUDE.md` (guardrails and index), `docs/` and `MASTER_SCHEMA.md`.
 **This file is rule-based.** A place in a grid is named by its labels (a sheet's title words, a header's words, a row's label) and by the rule that finds it - never by a row number, a column letter or a cell address. The script finds every table by what its header row says, and every check below is done the same way (`cellref_lint.py` fails the build when a position slips into a document).
 
 ## 1. At a glance
@@ -81,7 +81,7 @@ Text above or beside a table that is not in `STANDING_NOTES` is flagged `Manual 
 ## 8. Checking a run
 
 * `python grid_doctor.py check "<grid>"` first: columns move from month to month. Then run with `--ref` and explain every number that differs from their export (rows new / removed / changed).
-* **Spot-check by labels** (rule 7 of `CLAUDE.md`): find a geo by its label cell and a weight column by its header text, read the crossing cell with openpyxl by searching for those texts (never by typing an address), multiply by 100 and compare with the matching upload row - e.g. the GOA geo under the 7.5-12 T band; payout = payin - 7.
+* **Spot-check by labels** (rule 7 of `docs/fixing-a-grid.md`): find a geo by its label cell and a weight column by its header text, read the crossing cell with openpyxl by searching for those texts (never by typing an address), multiply by 100 and compare with the matching upload row - e.g. the GOA geo under the 7.5-12 T band; payout = payin - 7.
 * Read every `Manual Review Required` note and, in the group-name mode, the geos the master lacks.
 * `python check_regressions.py --only liberty_sep26` (and `liberty_jul26`): the output must be byte-identical.
 
@@ -100,3 +100,12 @@ Nothing is recorded as open in `AGENT_CONTEXT.md` 7.1. The acceptance of the Jul
 ## 11. Files
 
 `liberty_grid_to_config.py` - `tests/liberty_tests.py`, `tests/liberty_interactive_tests.py`, `tests/structure_shift_tests.py` (subject `liberty`) - `regression/inputs/liberty_sep26.xlsx`, `liberty_jul26.xlsx`, cases `liberty_sep26` / `liberty_jul26` in `regression/cases.json` - `layouts/liberty_sep26.json`, `layouts/liberty_jul26.json` - `.claude/skills/liberty-grid/SKILL.md` - `webapp/src/registry.js` - `.vscode/launch.json` / `tasks.json`.
+
+## Current-state reference (moved from CLAUDE.md, 26 Nov 2026)
+
+The script's entry that used to be in `CLAUDE.md`, kept word for word. Keep it true together with the sections above.
+
+- `liberty_grid_to_config.py` - Liberty branch grid (.xlsx) -> `LIBERTY_UPLOAD_<yyyy-mm>.csv`. `new_rto_list` = the master's group name: `RTO_PREFIX[sheet]` + the geo, spaces -> `_`
+  (PC TW / TW SATP / PC SATP sheets -> `LIBERTY_PC_TW_APR26_`, CV <7.5T -> `LIBERTY_GCV_4W_<7.5T_APR26_`, CV >7.5T -> `LIBERTY_GCV_4W>7.5T_APR26_`; the Pan India Private Car rows stay `ALLINDIA`).
+  A geo the master lacks is flagged by `check_names`, never mapped: the September and July grids flag ASSAM (the master has `...>7.5T_APR26_Assam`) and TELANGANA (the master has
+  `...>7.5T_APR26_TELANGANA_` with a trailing underscore) on the CV >7.5T sheet.

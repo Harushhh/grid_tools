@@ -600,7 +600,7 @@
         "--grid",
         "regression/inputs/indusind_nov26.xlsx",
         "--ref",
-        "regression/references/indusind_nov26_rates_export.csv",
+        "regression/references/indusind_nov26_final_rates_export.csv",
         "--from-date",
         "01/11/2026",
         "--to-date",
@@ -609,13 +609,13 @@
       "answers": [
         ""
       ],
-      "note": "first build (20 Nov 2026), not yet accepted by the user",
+      "note": "first build 20 Nov 2026; reviewed 26 Nov 2026 against the user's FINAL November CSV (the reference): every commercial-vehicle row equal except 32 diesel <6-seat taxi payouts the user wrote as 0 (a slip, confirmed: payout stays payin - 7); new = Indore (written and flagged), removed = the Private Car rows (not converted); the other-makes 7+1 taxi group is the one of that CSV (flagged while the master in master\\ lacks it)",
       "expect": {
         "rows": 11461,
         "questions": 0,
         "new": 157,
         "removed": 79,
-        "changed": 34,
+        "changed": 32,
         "flagged": 11461
       }
     },

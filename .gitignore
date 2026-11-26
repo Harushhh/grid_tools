@@ -37,8 +37,12 @@ input/
 /*_UPLOAD_*.csv
 /*_error_*.txt
 
-# --- Local pre-git safety copies (CLAUDE.md, "Rules for any fix", rule 6) ---
+# --- Local pre-git safety copies (docs/fixing-a-grid.md, "Rules for any fix", rule 6) ---
 backups/
+
+# --- Local language model files and the llama.cpp server build (phase B of the learned CD1 readings): downloaded one by one on the user's yes, never committed ---
+tools/wording_proposer/runtime/
+tools/wording_proposer/models/
 
 # --- Office lock files, logs, OS clutter ---
 ~$*

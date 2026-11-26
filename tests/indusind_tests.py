@@ -159,9 +159,10 @@ EXPECT = {
 }
 for letter, want in EXPECT.items():
     check(f"column {letter}: {by[letter][0]['segment'][:34]!r} / {by[letter][0]['chain'][-1][:22]!r} -> product, class, make group, fuels, policy types, nil dep, age, weight, seats, T&C", spec_of(letter) == want, (spec_of(letter), want))
-check("column W holds TWO products: other buses over 8 seats (BUS_ALL, 8-999) and 7+1 taxis of the other makes (the master's EX group, 6.01-8.01); X the same for STP",
+OTHER_TAXI = "Taxi_all_Ex_Maruti_Toyota_Mahindra_Kia_MG"   # the other-makes 7+1 taxi group of the user's final November upload (26 Nov 2026); a master older than the group does not hold it
+check("column W holds TWO products: other buses over 8 seats (BUS_ALL, 8-999) and 7+1 taxis of the other makes (the final upload's group, 6.01-8.01); X the same for STP",
       [spec_of("W", i) for i in (0, 1)] == [("PCV 4W", "Other Bus", "BUS_ALL", ALL5, ["1+1"], "NA", (0, 99), (0, 99999), (8, 999), ""),
-                                          ("PCV 4W", "Taxi", "TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG", ALL5, ["1+1"], "NA", (0, 99), (0, 99999), (6.01, 8.01), "")]
+                                          ("PCV 4W", "Taxi", OTHER_TAXI, ALL5, ["1+1"], "NA", (0, 99), (0, 99999), (6.01, 8.01), "")]
       and [by["X"][i]["subs"] for i in (0, 1)] == [["STP"], ["STP"]], [spec_of("W", 0), spec_of("W", 1)])
 check("columns AG / AH (Employee Pick Up, 'Only Deal Based') are read as deal based: no rows", by["AG"][0]["deal"] and by["AH"][0]["deal"])
 check("the two make labels carry their model-level qualifier (K, L, M, N); no other column has one",
@@ -249,12 +250,24 @@ check("1+1 is On Net (the rate in pi_net / po_net), STP is On TP (pi_tp / po_tp)
 check("STP rows carry NA in is_zd (and is_ncb) - the user's rule", (sel(df_full, sub_product="STP")["is_zd"] == "NA").all() and (sel(df_full, sub_product="STP")["is_ncb"] == "NA").all())
 check("39 rows have a payin above 0 and up to 7: their payout is floored to 0", int(((pi_of(df_full) > 0) & (df_full[["po_net_rate", "po_tp_rate"]].astype(float).max(axis=1) == 0)).sum()) == 39)
 check("no text cell of the upload has a leading / trailing space (the user's own export had two make names with one)", all((df_full[c].astype(str) == df_full[c].astype(str).str.strip()).all() for c in ("new_vehicle_makes", "new_rto_list", "add_tnc", "make_model_class")))
-check("the make groups written: the master's own taxi groups (the user's decision of 20 Nov 2026), TATA,Maruti,Mahindra and its EX group, the family groups",
+check("the make groups written: the taxi groups the user chose (20 Nov 2026 for the five makes, 26 Nov 2026 for the other makes), TATA,Maruti,Mahindra and its EX group, the family groups",
       sorted(df_full["new_vehicle_makes"].unique()) == sorted(["BUS_ALL", "PCV_3W_ALL", "TAXI_ALL", "TATA,Maruti,Mahindra", "GCV_4W_ALL_EX_TATA_MARUTI_MAHINDRA", "GCV_4W_ALL", "GCV_3W_ALL",
-                                                                   "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG", "TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG", "MISCD_ALL"]), sorted(df_full["new_vehicle_makes"].unique()))
+                                                                   "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG", OTHER_TAXI, "MISCD_ALL"]), sorted(df_full["new_vehicle_makes"].unique()))
 masters = mod.load_masters(mod.Asker(interactive=False))
 names_known = set(masters.makes)
-check("every make group written (and every single make of a list) is in the make / model master: no name is flagged", all(t in names_known for v in df_full["new_vehicle_makes"].unique() for t in v.split(",")), [t for v in df_full["new_vehicle_makes"].unique() for t in v.split(",") if t not in names_known])
+unknown = sorted({t for v in df_full["new_vehicle_makes"].unique() for t in v.split(",") if t not in names_known})
+check("every make group written (and every single make of a list) is in the make / model master - except the other-makes taxi group while the master in master is older than it", unknown in ([], [OTHER_TAXI]), unknown)
+flagged_other = df_full["remarks"].str.contains(f"new_vehicle_makes '{OTHER_TAXI}' is not in the make / model master", regex=False)
+groups_sheet = mod.EXTRA_SHEETS.get("Make groups to create")
+if OTHER_TAXI in names_known:
+    check("the loaded master holds the other-makes taxi group: no row is flagged for it, and it is TAXI_ALL without any model of the five makes",
+          not flagged_other.any() and set(masters.makes[OTHER_TAXI]) <= set(masters.makes["TAXI_ALL"])
+          and not [x for x in masters.makes[OTHER_TAXI] if x.split()[0].upper() in ("MARUTI", "TOYOTA", "MAHINDRA", "KIA", "MG")])
+else:
+    check("the loaded master lacks the other-makes taxi group: exactly its rows are flagged and 'Make groups to create' says how it is made (TAXI_ALL except the five makes)",
+          bool((flagged_other == (df_full["new_vehicle_makes"] == OTHER_TAXI)).all()) and flagged_other.sum() == 73 * 10 and groups_sheet is not None
+          and list(zip(groups_sheet["group_needed"], groups_sheet["items"])) == [(OTHER_TAXI, "= TAXI_ALL except Maruti|Toyota|Mahindra|KIA|MG")],
+          (int(flagged_other.sum()), None if groups_sheet is None else groups_sheet.to_dict("records")))
 
 # ---- cells of the real workbook against the rows (read again with openpyxl, independent of the script)
 ws0 = wb["Nov'26"]
@@ -323,8 +336,9 @@ check("the changed rows are listed in the run's log (one line each) and in the r
 check("a make label gives a list (TATA,Maruti,Mahindra), 'Others' + the makes gives the master's EX group, no label = the family group",
       mod.make_group("gcv4w", ["tata", "maruti", "mahindra"], False) == "TATA,Maruti,Mahindra" and mod.make_group("gcv4w", ["tata", "maruti", "mahindra"], True) == "GCV_4W_ALL_EX_TATA_MARUTI_MAHINDRA"
       and mod.make_group("gcv4w", [], False) == "GCV_4W_ALL" and mod.make_group("taxi", [], False) == "TAXI_ALL")
-check("the taxi make set is the master's own group (the user's choice), the complement its EX group; another set is composed from the makes and registered for the 'groups to create' list",
-      mod.make_group("taxi", ["maruti", "toyota", "mahindra", "kia", "mg"], False) == "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG" and mod.make_group("taxi", ["mg", "kia", "maruti", "toyota", "mahindra"], True) == "TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG"
+check("the taxi make set is the master's own group (the user's choice), the complement the group of the final upload (registered with how it is made); another set is composed from the makes and registered for the 'groups to create' list",
+      mod.make_group("taxi", ["maruti", "toyota", "mahindra", "kia", "mg"], False) == "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG" and mod.make_group("taxi", ["mg", "kia", "maruti", "toyota", "mahindra"], True) == OTHER_TAXI
+      and mod.MAKE_DEFINITIONS.get(OTHER_TAXI) == ("TAXI_ALL", ["MG", "KIA", "Maruti", "Toyota", "Mahindra"])
       and mod.make_group("taxi", ["maruti", "toyota"], True) == "TAXI_ALL_EX_MARUTI_TOYOTA" and mod.MAKE_DEFINITIONS.get("TAXI_ALL_EX_MARUTI_TOYOTA") == ("TAXI_ALL", ["Maruti", "Toyota"])
       and mod.make_group("taxi", ["maruti", "toyota"], False) == "Maruti,Toyota")
 mod.MAKE_DEFINITIONS.clear()
@@ -1038,6 +1052,24 @@ booko = pd.read_excel(outo.replace("UPLOAD", "REVIEW").replace(".csv", ".xlsx"),
 check("the review workbook has 'Other names vs earlier upload', 'Not written', 'RTO groups to create' (with the RTO codes), 'Unread parts' (the RTO List 'left out on purpose', the make / model list NOT READ) and the Summary",
       {"Summary", "Other names vs earlier upload", "Not written", "RTO groups to create", "Unread parts", "Manual review notes", "Notes read"} <= set(booko) and "rto_codes" in booko["RTO groups to create"].columns
       and any(s == "RTO List" and st == "left out on purpose" for s, st in zip(booko["Unread parts"]["sheet"], booko["Unread parts"]["status"])), list(booko))
+
+# ================================================================ 26 NOV 2026 - the user's FINAL November CSV (their corrections of the earlier export): the answer key of the case indusind_nov26
+REF_FINAL = os.path.join(helpers.REFS, "indusind_nov26_final_rates_export.csv")
+mod.REGION_HINTS.clear()                                                     # the October tests ran last: November's workbook has no RTO list, so no hints
+lines6 = []
+mod.EXTRA_SHEETS.clear()
+got = mod.diff_against_reference(df_full.copy(), REF_FINAL, lines6.append)
+check("against the user's FINAL November CSV: 157 new (Indore, written and flagged by their decision), 79 removed (their Private Car rows, not converted), 32 changed - every other commercial-vehicle row equal", got == (157, 79, 32), got)
+changed = pd.DataFrame(mod.LAST_CHANGES)
+check("the 32 changed rows are all diesel <6-seat taxi PAYOUTS (the payin is equal): their CSV writes 0 where the payin is 10 or 12.5, in 16 regions - a slip the user confirmed on 26 Nov 2026: the payout stays payin - 7",
+      len(changed) == 32 and set(changed["fuel"]) == {"Diesel"} and set(changed["make_model_class"]) == {"Taxi"} and changed["region"].nunique() == 16 and set(changed["columns"]) <= {"po_net_rate", "po_tp_rate"}
+      and {(float(a), float(b)) for a, b in zip(changed["this_grid"], changed["earlier_upload"])} == {(3.0, 0.0), (5.5, 0.0)}, changed.head(3).to_dict("records"))
+final = pd.read_csv(REF_FINAL, dtype=str, keep_default_na=False)
+taxi7 = final[(final["make_model_class"] == "Taxi") & (final["sc_max"].astype(float) == 8.01)]
+check("their two 7+1 taxi groups are the ones written (their other-makes name carries a trailing space, ours never does): 720 rows each in their CSV, 730 each here (73 regions with Indore)",
+      taxi7["new_vehicle_makes"].str.strip().value_counts().to_dict() == {OTHER_TAXI: 720, "TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG": 720}
+      and len(sel(df_full, new_vehicle_makes=OTHER_TAXI)) == 730 and len(sel(df_full, new_vehicle_makes="TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG")) == 730,
+      taxi7["new_vehicle_makes"].value_counts().to_dict())
 
 bad = [r for r in results if not r[1]]
 print(f"\n{len(results) - len(bad)} passed, {len(bad)} failed")

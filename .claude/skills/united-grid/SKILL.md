@@ -7,7 +7,7 @@ description: United India Insurance knowledge for grid_tools - the "Revised comm
 
 Dedicated reference: `UNITED_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Detail: `AGENT_CONTEXT.md` section 7.5, `CLAUDE.md` (the United bullet), `lessons_learned.md`, P-23 / P-35, rule 11 (an annexure not in the document is not applied). Tests: `tests/united_tests.py` (July), `united_aug_tests.py`, `united_oct_tests.py`, `united_apr_tests.py`; fuzzer `tests/fuzz_united.py N seed workers [aug|apr]`.
+Detail: `AGENT_CONTEXT.md` section 7.5, `UNITED_GRID.md` (section "Current-state reference"), `lessons_learned.md`, P-23 / P-35, rule 11 (an annexure not in the document is not applied). Tests: `tests/united_tests.py` (July), `united_aug_tests.py`, `united_oct_tests.py`, `united_apr_tests.py`; fuzzer `tests/fuzz_united.py N seed workers [aug|apr]`.
 
 ## Run it
 ```
@@ -31,6 +31,7 @@ First PDF input; needs `pdfplumber`. `read_pdf` returns every bordered table wit
 
 ## Monthly procedure (on top of grid-converter section 2)
 Render and look at EVERY page (a scan has no text; if `read_pdf` stops with "this PDF is a scan", transcribe the Motor tables into a `.json` - format in `read_transcription`, example `united_oct26.json` - and say in the report that the numbers were read from images). Add the `CIRCULAR_GROUPS` entry. Run with `--ref`; read every warning; report what the annexures did and did not cover.
+- **Their corrected export (Job E):** run the flow `united-review` (`/review-insurer united <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/united.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 P-35 (class / band labels in merged cells that reach only some rows are carried down); a scanned PDF has no text at all (`read_pdf` stops: use a transcription); a circular with a date `CIRCULAR_GROUPS` does not know gets no RTO groups (rows that need one are not written, a warning says so); Private Car layouts differ per circular (July partition, August / October cc band x states).

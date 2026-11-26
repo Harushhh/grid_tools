@@ -9,14 +9,17 @@ forbidden forms in a text:
     address         a cell address (a column letter group + a row number, with or without dollar signs, e.g. in a sheet-qualified reference)
     column range    letters on both sides of a colon (a block of columns)
     row number      the word row / rows + a number (or a list or range of numbers)
-    column letter   the word column / columns + a column letter (or a list or range of letters)
+    column letter   the word column / columns + a column letter (or a list or range of letters), or the same written WITHOUT the word: a range
+                    ('G-H') or three or more letters ('B, D, E', 'H, L-P') that run left to right
     column number   the word column + a number, or an ordinal + column / row ('the 5th column')
     index           the position idioms of code in a text: worksheet indexing, a cell call, an iloc index, a fixed scan depth
     letter table    a markdown table whose first column runs through column letters (a 'Col' column that lists D, E-F, G ...)
 
 Not forbidden (they are names or rules, not positions): RTO codes (state code + two digits), month-year tokens, the insurers' own header words that
 look like an address (VOCABULARY: Go Digit's discount columns, quoted segment words), the function key F5, a rule that says 'the first column that
-says a field' (it is a rule about HOW a reader picks a column, not a place in a grid).
+says a field' (it is a rule about HOW a reader picks a column, not a place in a grid); and, for the bare form, a pair such as 'TP, TW', a list or
+range made only of state codes, header words or roman numerals ('DL, TN, WB', 'OD-TP'), letters that do not run left to right ('SA-OD'), the
+whole alphabet ('A-Z') and letters that number something named just before them ('jobs A-E', 'Zones A, B and C').
 
 Standard library only; learn.py, check_regressions.py and the tests load it by path.
 
@@ -46,6 +49,13 @@ ADDRESS = re.compile(r"(?<![\w$.])\$?([A-Z]{1,3})\$?([0-9]{1,7})(?!\w)")
 COLUMN_RANGE = re.compile(r"(?<![\w$])\$?[A-Z]{1,3}:\$?[A-Z]{1,3}(?![\w:])")
 ROWS = re.compile(r"\b[Rr]ows?\s+\d+(?![\d/.,%:])(?:\s*(?:-|–|to|and|,)\s*\d+(?![\d/.,%:]))?")
 COLUMNS = re.compile(r"\b[Cc]olumns?\s*\(?\s*([A-Z]{1,2}\b(?!-\d)(?:\s*(?:-|–|:|/|,|&|and|to)\s*[A-Z]{1,2}\b)*)")     # '(P-35)' / '(F-45)' after the word column is a pattern / failure id, not a letter
+# the same without the word 'column': letters and closed-up ranges joined by commas (and a last 'and'); 'A/C', 'R&D' and 'MH-12-AB' are not lists
+_LETTERS = r"[A-Z]{1,2}(?:(?:-|–|\.\.)[A-Z]{1,2})?"
+BARE_COLUMNS = re.compile(rf"(?<![\w'’&/.\[\]–-]){_LETTERS}(?:\s*,\s*{_LETTERS})*(?:\s+and\s+{_LETTERS})?(?![\w'’&/\[\]–-]|\.\w)")
+# two-letter capitals that are names even in a list: state codes (UA is Uttarakhand's old one), header words, roman numerals, the clock
+NAME_TOKENS = STATE_CODES | HEADER_WORDS | frozenset("UA I II IV V VI IX X XI AM PM".split())
+# a word just before the letters that says they number something other than columns
+LETTERED = re.compile(r"\b(?:jobs?|phases?|parts?|sections?|steps?|stages?|levels?|zones?|categor(?:y|ies)|cats?\.?|class(?:es)?|grades?|options?|tiers?|types?|plans?|annexures?)\s*[(:]?\s*$", re.I)
 COLUMN_NUMBER = re.compile(r"\b[Cc]ol(?:umn)?\s+\d+(?![\d/.,%])|\b[Cc]olumns\s+\d+\s*(?:-|–|to|and)\s*\d+")
 ORDINAL_NUMBER = re.compile(r"\b\d+(?:st|nd|rd|th)\s+(?:column|row)s?\b", re.I)
 INDEX = re.compile(r"\bws\[|\.cell\(|\.iloc\[|\.loc\[|\brows?\[\d|\br\[\d|\bscan=\d|\[\d+\]\[\d+\]|\brow=\d|\bcolumn=\d|\bmin_row\b|\bmax_col\b")
@@ -81,6 +91,21 @@ def _column_index(letters):
     return n
 
 
+def _bare_column_lists(line):
+    """Matches of BARE_COLUMNS that can only be read as columns: a range or three items, running strictly left to right, not all of them names."""
+    for m in BARE_COLUMNS.finditer(line):
+        items = [re.split(r"-|–|\.\.", item) for item in re.split(r"\s*,\s*|\s+and\s+", m.group(0))]
+        places = [_column_index(letters) for item in items for letters in item]
+        tokens = [letters for item in items for letters in item]
+        if len(items) < 3 and all(len(item) == 1 for item in items):
+            continue                                      # one letter or a pair ('T, CV'): far too common to mean columns
+        if any(a >= b for a, b in zip(places, places[1:])):
+            continue                                      # columns are listed left to right; 'SA-OD' and 'WB-K' are names
+        if tokens == ["A", "Z"] or all(t in NAME_TOKENS for t in tokens) or LETTERED.search(line[:m.start()]):
+            continue
+        yield m
+
+
 def _letter_tables(lines):
     """A markdown table whose first column runs through column letters (three rows in a row with growing letters) - a 'Col' column."""
     hits, run = [], []
@@ -114,9 +139,14 @@ def find(text):
             hits.append(Hit(no, "column range", m.group(0), line))
         for m in ROWS.finditer(line):
             hits.append(Hit(no, "row number", m.group(0), line))
+        named = []                                        # the places already reported with the word 'column'
         for m in COLUMNS.finditer(line):
             letters = re.findall(r"[A-Z]{1,2}\b", m.group(1))
             if any(t not in HEADER_WORDS for t in letters):
+                hits.append(Hit(no, "column letter", m.group(0), line))
+                named.append(m.span())
+        for m in _bare_column_lists(line):
+            if not any(m.start() < end and start < m.end() for start, end in named):
                 hits.append(Hit(no, "column letter", m.group(0), line))
         for m in COLUMN_NUMBER.finditer(line):
             hits.append(Hit(no, "column number", m.group(0), line))
@@ -134,9 +164,9 @@ def find_in_file(path):
 
 
 def doc_files(root=DEFAULT_ROOT):
-    """The documentation and the skills of the project: every markdown file in the root, the skills, the commands and the web app's README (never the vendored folders, the backups or the outputs)."""
+    """The documentation and the skills of the project: every markdown file in the root and in docs/, the skills, the commands and the web app's README (never the vendored folders, the backups or the outputs)."""
     out = [os.path.join(root, n) for n in sorted(os.listdir(root)) if n.lower().endswith(".md") and os.path.isfile(os.path.join(root, n))]
-    for sub in (os.path.join(".claude", "skills"), os.path.join(".claude", "commands")):
+    for sub in ("docs", os.path.join(".claude", "skills"), os.path.join(".claude", "commands")):
         for dirpath, dirs, files in os.walk(os.path.join(root, sub)):
             dirs[:] = [d for d in dirs if d != "__pycache__"]
             out += [os.path.join(dirpath, f) for f in sorted(files) if f.lower().endswith(".md")]

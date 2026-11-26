@@ -99,6 +99,12 @@ MUST_FIND = [
     ("a column letter", "the payouts start in column D", "column letter"),
     ("a range of column letters", "columns A-C hold the region", "column letter"),
     ("a column letter in brackets", "the qualifier columns (K-N) are flagged", "column letter"),
+    ("a bare range of column letters", "the 'Others' band (G-H) is read from the export", "column letter"),
+    ("a bare range with an en dash", "the make labels sit under K–M", "column letter"),
+    ("a bare list of column letters", "the RTO List B, D, E are never read", "column letter"),
+    ("a bare list holding a range", "TW SCOOTER GRID H, L-P stay unread", "column letter"),
+    ("a bare list closed by 'and'", "the payouts sit under K, L and N", "column letter"),
+    ("a bare range of two-letter columns", "the add-on cells AB..AF are flagged", "column letter"),
     ("a column number", "read column 3 of the table", "column number"),
     ("an ordinal column", "the 5th column is the payout", "column number"),
     ("a code index", "never use rows[1] here", "index"),
@@ -123,9 +129,17 @@ MUST_PASS = [
     "COLUMN BY COLUMN, never by sums",
     "the V2 grid of 22 Oct rewrote the notes",
     "one row per cluster and one column per segment",
+    "state lists such as AS,KA,KL,MP,PY,TN, then DL, TN, WB and the pair UA-UK",
+    "P & SA-OD rows, the TN-C and WB-K RTO lists and the UK-AA band",
+    "a TP-OD split, a T, CV pair, A/C buses and an MH-12-AB plate",
+    "tables I, II and III are the annexures",
+    "the jobs A-E of the skill; Zones A, B and C share a rate",
+    "the names are sorted A-Z and matched with [A-Z] in a pattern",
 ]
 for text in MUST_PASS:
     check(f"the lint leaves alone: {text[:60]}", not lint.find(text), [(h.kind, h.token) for h in lint.find(text)])
+check("a letter range after the word column is reported once, not twice", [h.kind for h in lint.find("the qualifier columns (K-N) are flagged")] == ["column letter"],
+      [(h.kind, h.token) for h in lint.find("the qualifier columns (K-N) are flagged")])
 
 table = "| Col | Header |\n|---|---|\n| D | School Bus |\n| E, F | PCV 3W |\n| G | Taxi |\n"
 check("the lint finds a table whose first column runs through column letters", "letter table" in kinds(table), kinds(table))
@@ -141,7 +155,7 @@ try:
     shutil.copytree(SKILLS, os.path.join(tmp, ".claude", "skills"), ignore=shutil.ignore_patterns("__pycache__"))
     skill_file = os.path.join(tmp, ".claude", "skills", "sbi-grid", "SKILL.md")
     before = read(skill_file)
-    for text in ("the payin is in cell D5", "the header sits in row 4", "the payouts start in column G", "the block K:L is the qualifier"):
+    for text in ("the payin is in cell D5", "the header sits in row 4", "the payouts start in column G", "the block K:L is the qualifier", "the sheet's H, L-P stay unread"):
         try:
             learn.add_skill_note(tmp, "sbi", "traps", text, "17 Feb 2026")
             check(f"learn.py skill refuses: {text}", False, "it wrote the bullet")

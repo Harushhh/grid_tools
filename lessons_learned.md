@@ -8,6 +8,16 @@ broke, what the fix is, and the test that now covers it. The point is that the s
 
 ---
 
+## 2026-11  documentation tooling  - Column letter lists written without the word column passed the documentation check
+**Cause:** the check only caught letters that followed the word column; three lists and a range of column letters written without it sat in AGENT_CONTEXT.md and the check said the documents were clean
+**Fix:** cellref_lint now also catches a range, or three or more letters, that run left to right, unless all are state codes, header words or roman numerals, the whole alphabet, or letters that number jobs, zones, categories and the like; the seven places were rewritten with the sheets' own headings
+**Covered by:** tests/insurer_docs_tests.py (108 checks; removing any guard in a copy of the check makes a test fail); skills, insurer-review and IndusInd suites pass
+
+## 2026-11  indusind  - The user's final November CSV: a new taxi make group and 32 payout slips
+**Cause:** their corrected export names the other-makes taxi group of a newer make master and writes payout 0 on low-payin diesel taxi rows
+**Fix:** asked once each: the group name in MAKE_SETS changed (flagged until the master is refreshed, with how it is made in Make groups to create); the payout rule kept; the case compares with the final CSV
+**Covered by:** tests/indusind_tests.py final-CSV section (276 checks), case indusind_nov26
+
 ## 2026-11  all  - Documentation named places in a grid by cell address, row number and column letter
 **Cause:** Playbooks, failure write-ups and spot-check recipes cited grid positions (column letters, row numbers, cell addresses, column ranges) that the next month's layout moves, so the text went stale and a spot-check recipe pointed at the wrong cell.
 **Fix:** Every position was rewritten as labels and rules; each insurer got a dedicated reference file next to its skill; cellref_lint.py finds the forbidden forms in any markdown file of the project.
@@ -35,7 +45,7 @@ broke, what the fix is, and the test that now covers it. The point is that the s
 **Cause:** Readers trusted a position (a fixed column, a fixed number of title lines, the first blank row, the exact sheet name, the first column that says a field), so a re-laid-out grid either gave a different file in silence (RSA GCV / Private Car, ICICI CV / Private Car / Two-Wheeler / new Two-Wheeler, a copy of a column, United's reworded heading) or stopped for no reason (Magma, Liberty, RSA GCV). My first fix also made a repeated RSA cluster column a stop, which overrode the user's lowest-rate rule of 27 Oct 2026 and crashed rsa_tests / pvtcar_tests; I reverted it.
 **Fix:** AGENT_CONTEXT P-61 .. P-64: anchor cell found by its words and read relative to it, a blank row does not end a table, two sheets stop the run, a payin column there twice gives the lowest payin (the user, 12 Nov 2026), names read by their words (Magma slab_of, ICICI tw_oem_key, Liberty sheet_by_columns), United's _is_new_head and 'a table it cannot read stops'. Tests: tests/shiftlib.py + structure_shift_tests.py (13 scripts x 17 operators), united_shift_tests.py, twin_column_tests.py, structure_helpers_tests.py; the Magma / Liberty rename tests now rename a sheet the words cannot resolve and gained cases for the automatic path.
 **Covered by:** check_regressions ALL OK (the two Go Digit baselines were blessed by the user on 11 Nov 2026); tests/run_tests.py; tests/structure_shift_tests.py
-**Rule:** Before turning a silent behaviour into a stop, grep the tests, the decision log and CLAUDE.md for a standing user rule that already covers it (the lowest-rate rule covers a repeated entry); a stop needs the user's say-so when it replaces such a rule.
+**Rule:** Before turning a silent behaviour into a stop, grep the tests, the decision log, CLAUDE.md and docs/ for a standing user rule that already covers it (the lowest-rate rule covers a repeated entry); a stop needs the user's say-so when it replaces such a rule.
 
 ## 2026-11  godigit  - 100% automation of the Go Digit discount texts and taxi makes (10 Nov 2026)
 **Cause:** the November grid carried 73 CD1 wordings, 10 taxi make texts, 2 text-typed cells, notes with a stated scope and 3 new weight bands that no reader knew: 16,690 rows were written for the whole discount range and flagged, i.e. the grid still needed a person every month. The user: 100% automation, zero human intervention, no mistakes.

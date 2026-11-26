@@ -7,7 +7,7 @@ description: Magma knowledge for grid_tools - the Magma comprehensive grid (.xls
 
 Dedicated reference: `MAGMA_GRID.md` (this insurer's whole grid and script in one rule-based file - read it when you need more than this short memory; keep it true in the same job, then `learn.py skill`).
 
-Detail: `AGENT_CONTEXT.md` section 7.2, `CLAUDE.md` (the Magma bullet).
+Detail: `AGENT_CONTEXT.md` section 7.2, `MAGMA_GRID.md` (section "Current-state reference").
 
 ## Status and checks
 Regression `magma_oct26` (39,102 rows, 0 flagged); all 114 clusters of the October grid exist in the master and equal the user's re-upload. Tests: `tests/magma_interactive_tests.py` (in `--all`).
@@ -30,6 +30,7 @@ Two input files: the comprehensive workbook and the SATP workbook (`.xlsb` needs
 
 ## Monthly procedure (on top of grid-converter section 2)
 Ask for BOTH files; `grid_doctor.py check` each; run with `--ref` = their last re-upload; read the `unused_labels` warnings (a new column with rates is a missing segment); spot-check cells (already percent, payout = payin - 7).
+- **Their corrected export (Job E):** run the flow `magma-review` (`/review-insurer magma <verified.csv> <generated.csv> <grid>`; the profile is `tools/insurer_review/profiles/magma.json`). It rebuilds your output the tested way, diffs it against their file by key with one key column relaxed at a time, clusters the differences, traces each cluster to the grid by labels, proposes rules in words, asks only for the decisions a person can make (where their file contradicts the document, the document wins and they are asked once), fixes the script by rules, syncs this skill and the playbook, and verifies it (`tools/insurer_review/README.md`).
 
 ## Traps seen
 A column with non-zero rates that no segment reads is a MISSING SEGMENT, not noise (`unused_labels` warns; `SATP_NOT_UPLOADED` lists the SATP columns known to carry no upload rows). The "3718" make groups are dated (`Magma_3718_APR26`, `Magma_EX_3718_APR26`). Magma cells are already percent - do not multiply (Liberty's are fractions).

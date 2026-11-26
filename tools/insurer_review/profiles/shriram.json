@@ -1,0 +1,263 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "shriram",
+ "display_name": "Shriram General (SGIC)",
+ "skill": ".claude/skills/shriram-grid/SKILL.md",
+ "playbook_md": "SHRIRAM_GRID.md",
+ "read_first": [
+  ".claude/skills/shriram-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/shriram-grid/SKILL.md#Traps seen",
+  ".claude/skills/shriram-grid/SKILL.md#Open items",
+  "SHRIRAM_GRID.md",
+  "AGENT_CONTEXT.md#7.6",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.6",
+  "7.7"
+ ],
+ "scripts": [
+  {
+   "file": "shriram_broker_grid_to_config.py",
+   "product": "the broker grid: every product except two-wheelers",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the BROKER GRID workbook: the rate sheet plus the decline sheets"
+    },
+    {
+     "name": "addendum",
+     "option": "--addendum",
+     "kind": "xlsx",
+     "required": false,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the monthly addendum workbook whose rows override grid rows (its own RTO / MAKE mapping columns are ignored by decision)"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "shriram_nov26",
+    "args": [
+     "--grid",
+     "regression/inputs/shriram_nov26.xlsx",
+     "--ref",
+     "regression/references/shriram_nov26_rates_export.csv",
+     "--from-date",
+     "01/11/2026",
+     "--to-date",
+     "31/03/2030"
+    ],
+    "answers": [],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\shriram",
+   "regression_cases": [
+    "shriram_oct26",
+    "shriram_sep26",
+    "shriram_sep26_addendum",
+    "shriram_nov26"
+   ],
+   "tests": [
+    "tests/shriram_2w_tests.py",
+    "tests/shriram_2w_working_compare.py",
+    "tests/shriram_tests.py",
+    "tests/shriram_working_compare.py"
+   ],
+   "structure_shift_subject": "shriram_broker",
+   "web_app_id": "shriram_broker"
+  },
+  {
+   "file": "shriram_2w_to_config.py",
+   "product": "the two-wheeler grid (new business and rollover; the SAOD sheet is not converted)",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the 2W NEWROLLOVER workbook"
+    },
+    {
+     "name": "broker_grid",
+     "option": "--broker-grid",
+     "kind": "xlsx",
+     "required": false,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the broker grid, for its PAN India sheet (the RTOs taken out); a built-in copy is used with a warning when it is missing"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "shriram_2w_sep26",
+    "args": [
+     "--grid",
+     "regression/inputs/shriram_2w_sep26.xlsx",
+     "--broker-grid",
+     "regression/inputs/shriram_2w_sep26_broker-grid.xlsx",
+     "--from-date",
+     "01/09/2026",
+     "--to-date",
+     "31/03/2030"
+    ],
+    "answers": [
+     "",
+     ""
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\shriram",
+   "regression_cases": [
+    "shriram_2w_oct26",
+    "shriram_2w_sep26"
+   ],
+   "tests": [
+    "tests/shriram_2w_tests.py",
+    "tests/shriram_2w_working_compare.py",
+    "tests/shriram_tests.py",
+    "tests/shriram_working_compare.py"
+   ],
+   "structure_shift_subject": "shriram_2w_broker",
+   "web_app_id": "shriram_2w"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "RTO_NAMES = master mode: a scope equal to a master RTO group gets the master's name, one the master lacks becomes the plain text 'New changes found, new mapping needs to be created: <sheet> - <codes>'; a column headed RTO typed into the grid (the person's working list) is written exactly as typed; make names are the master's spelling",
+ "where_logic_lives": [
+  {
+   "topic": "broker grid: the UW REMARKS reader and the row classification",
+   "symbols": [
+    "RULES",
+    "classify",
+    "parse_po",
+    "parse_age",
+    "convert_row",
+    "read_grid"
+   ],
+   "how_to_extend": "a rule uses up the words it understands; leftover words or numbers stay flagged; add the wording to tests/shriram_tests.py"
+  },
+  {
+   "topic": "broker grid: RTO scope, addendum, make carving, declined products",
+   "symbols": [
+    "Rtos",
+    "apply_addendum",
+    "CARVE_GROUPS",
+    "decline_product_notes",
+    "settle_duplicates",
+    "HAZARDOUS_MODE",
+    "is_change_note",
+    "STANDING_NOTES"
+   ],
+   "how_to_extend": "the scope is the master group that holds exactly the RTOs; a make-only row leaves its make out of the other rows of its state"
+  },
+  {
+   "topic": "two-wheeler grid",
+   "symbols": [
+    "convert_nb",
+    "convert_ro",
+    "scope_of",
+    "body_of",
+    "FLAT_PI_TYPES",
+    "FLAT_PO_SHARE",
+    "rto_for"
+   ],
+   "how_to_extend": "a flat rupee card keeps its mapping (FLAT_PI_TYPES); test in tests/shriram_2w_tests.py"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "a grid row is numbered by its position in the rate sheet; addendum rows are numbered 10000 plus their position; two-wheeler rows carry the number of their sheet row",
+  "hook": "settle_duplicates sees every output row with its grid row number (broker); convert_nb / convert_ro return the rows of one grid row (two-wheeler)",
+  "notes": "the 4 Nov 2026 corrections (302 hand-fixed rows) were found this way: AGENT_CONTEXT.md section 7.6, P-51, P-52, F-42"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/shriram_2w_tests.py",
+  ".venv/Scripts/python.exe tests/shriram_2w_working_compare.py",
+  ".venv/Scripts/python.exe tests/shriram_tests.py",
+  ".venv/Scripts/python.exe tests/shriram_working_compare.py",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_oct26",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_sep26",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_sep26_addendum",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_nov26",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_2w_oct26",
+  ".venv/Scripts/python.exe check_regressions.py --only shriram_2w_sep26",
+  "SHIFT_ONLY=shriram_broker .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  "SHIFT_ONLY=shriram_2w_broker .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file shriram_broker_grid_to_config.py --base <the backup copy made before the first edit>",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file shriram_2w_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer shriram --section status|rules|traps|open --text ... (the skill .claude/skills/shriram-grid/SKILL.md)",
+  "SHRIRAM_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.6, 7.7; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "shriram_nov26",
+  "script": "shriram_broker_grid_to_config.py",
+  "verified": "regression/references/shriram_nov26_rates_export.csv",
+  "grid": [
+   "regression/inputs/shriram_nov26.xlsx"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/shriram_nov26.xlsx",
+   "--ref",
+   "regression/references/shriram_nov26_rates_export.csv",
+   "--from-date",
+   "01/11/2026",
+   "--to-date",
+   "31/03/2030"
+  ],
+  "answers": [],
+  "expect": "rows=6397; new=124; removed=115; changed=3; flagged=15 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision.",
+  "The user's own RTO and MAKE mapping columns beside a grid are their working data: see the playbook before treating a difference in a name as a defect."
+ ]
+}

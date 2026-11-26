@@ -1,0 +1,184 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "godigit",
+ "display_name": "Go Digit General",
+ "skill": ".claude/skills/godigit-grid/SKILL.md",
+ "playbook_md": "GODIGIT_GRID.md",
+ "read_first": [
+  ".claude/skills/godigit-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/godigit-grid/SKILL.md#Traps seen",
+  ".claude/skills/godigit-grid/SKILL.md#Open items",
+  "GODIGIT_GRID.md",
+  "AGENT_CONTEXT.md#7.8",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.8"
+ ],
+ "scripts": [
+  {
+   "file": "godigit_agency_to_config.py",
+   "product": "all products of the workbook (commercial vehicles, two-wheelers, Private Car)",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx_or_xls",
+     "required": true,
+     "repeatable": false,
+     "secret_env": "GRID_PASSWORD",
+     "notes": "the agency workbook; a password-protected one is decrypted with msoffcrypto - the password comes from --password or the environment variable GRID_PASSWORD and is never stored"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "godigit_nov26",
+    "args": [
+     "--grid",
+     "regression/inputs/godigit_nov26.xlsx",
+     "--from-date",
+     "01/11/2026",
+     "--to-date",
+     "31/03/2030"
+    ],
+    "answers": [
+     "",
+     "1",
+     "y"
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\godigit",
+   "regression_cases": [
+    "godigit_oct26",
+    "godigit_nov26"
+   ],
+   "tests": [
+    "tests/godigit_cd1_tests.py",
+    "tests/godigit_d_tests.py",
+    "tests/godigit_tests.py",
+    "tests/godigit_wording_tests.py",
+    "tests/wording_proposer_tests.py"
+   ],
+   "structure_shift_subject": "godigit",
+   "web_app_id": "godigit"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "new_rto_list = the grid's own cluster name (cluster mode); a column headed RTO typed into the grid is written exactly as typed; make groups are the master's spelling and a group the master lacks is written by name and listed with its definition (MAKE_DEFINITIONS)",
+ "where_logic_lives": [
+  {
+   "topic": "discount (CD1) texts per age group",
+   "symbols": [
+    "cd1_read",
+    "cd1_lex",
+    "cd1_columns",
+    "cd1_learned_slots"
+   ],
+   "how_to_extend": "a new wording family gets a reader beside cd1_read that refuses what it does not understand; add the wording with its hand-checked slots to the table in tests/godigit_cd1_tests.py"
+  },
+  {
+   "topic": "make / body / segment wordings of the CV grid",
+   "symbols": [
+    "read_wordings",
+    "GOODS_MAKE_READINGS",
+    "HCV_MAKE_READINGS",
+    "PCV23_MAKE_READINGS",
+    "TAXI_SEGMENT",
+    "taxi_make_parts",
+    "cpa_of"
+   ],
+   "how_to_extend": "an exact table or a refusing pattern; an unread wording is flagged on its rows, never defaulted; test in tests/godigit_wording_tests.py"
+  },
+  {
+   "topic": "notes of the remarks sheet",
+   "symbols": [
+    "read_cv_remarks",
+    "STANDING_NOTES",
+    "STANDING_WHY",
+    "notes_table",
+    "tp_decline_slice"
+   ],
+   "how_to_extend": "a note that can be turned into logic gets a reader; one that needs no action goes into STANDING_NOTES with its reason in STANDING_WHY"
+  },
+  {
+   "topic": "row emission and duplicates",
+   "symbols": [
+    "emit_cv",
+    "settle_duplicates",
+    "drop_d_placeholders",
+    "MAKE_DEFINITIONS"
+   ],
+   "how_to_extend": "the lowest payin of one card key wins; a declined placeholder never beats a real rate"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "each CV grid row is an object g (its position in its sheet is g.r, plus g.cluster, g.cd1 and the eight comprehensive and eight third-party payout cells) passed to emit_cv",
+  "hook": "emit_cv (all upload rows of one grid row) or settle_duplicates (the rows before the lowest-payin settlement)",
+  "notes": "a throw-away tracer in the scratch folder wraps one of them and records the grid row beside every output row"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/godigit_cd1_tests.py",
+  ".venv/Scripts/python.exe tests/godigit_d_tests.py",
+  ".venv/Scripts/python.exe tests/godigit_tests.py",
+  ".venv/Scripts/python.exe tests/godigit_wording_tests.py",
+  ".venv/Scripts/python.exe tests/wording_proposer_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only godigit_oct26",
+  ".venv/Scripts/python.exe check_regressions.py --only godigit_nov26",
+  "SHIFT_ONLY=godigit .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file godigit_agency_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer godigit --section status|rules|traps|open --text ... (the skill .claude/skills/godigit-grid/SKILL.md)",
+  "GODIGIT_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.8; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "godigit_oct26",
+  "script": "godigit_agency_to_config.py",
+  "verified": "regression/references/godigit_oct26_rates_export.csv",
+  "grid": [
+   "regression/inputs/godigit_oct26.xlsx"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/godigit_oct26.xlsx",
+   "--ref",
+   "regression/references/godigit_oct26_rates_export.csv",
+   "--from-date",
+   "15/10/2026",
+   "--to-date",
+   "31/03/2030"
+  ],
+  "answers": [],
+  "expect": "rows=53212; new=6353; removed=673; changed=2; flagged=10 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision.",
+  "The two Go Digit regression cases hold the 11 Nov baselines while the 18 Nov wording work is unblessed: they are red before any change - compare bytes against the committed script, not against the baseline."
+ ]
+}

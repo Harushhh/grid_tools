@@ -1,0 +1,157 @@
+{
+ "format": "insurer_review_profile.v2",
+ "insurer": "magma",
+ "display_name": "Magma General",
+ "skill": ".claude/skills/magma-grid/SKILL.md",
+ "playbook_md": "MAGMA_GRID.md",
+ "read_first": [
+  ".claude/skills/magma-grid/SKILL.md#Rules the user has set (do not re-ask)",
+  ".claude/skills/magma-grid/SKILL.md#Traps seen",
+  ".claude/skills/magma-grid/SKILL.md#Open items",
+  "MAGMA_GRID.md",
+  "AGENT_CONTEXT.md#7.2",
+  "lessons_learned.md"
+ ],
+ "agent_context_sections": [
+  "7.2"
+ ],
+ "scripts": [
+  {
+   "file": "magma_grid_to_config.py",
+   "product": "the comprehensive grid plus the SATP grid",
+   "inputs": [
+    {
+     "name": "grid",
+     "option": "--grid",
+     "kind": "xlsx",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the comprehensive workbook (premium slabs are its sheet names)"
+    },
+    {
+     "name": "satp",
+     "option": "--satp",
+     "kind": "any_workbook",
+     "required": true,
+     "repeatable": false,
+     "secret_env": null,
+     "notes": "the SATP workbook (.xlsb or .xlsx)"
+    }
+   ],
+   "dates": [
+    {
+     "option": "--from-date",
+     "role": "from",
+     "applies_to": "all"
+    },
+    {
+     "option": "--to-date",
+     "role": "to",
+     "applies_to": "all"
+    }
+   ],
+   "ref_option": "--ref",
+   "out_option": "--out",
+   "no_prompt_option": "--no-prompt",
+   "recipe": {
+    "case": "magma_oct26",
+    "args": [
+     "--grid",
+     "regression/inputs/magma_oct26_comprehensive.xlsx",
+     "--satp",
+     "regression/inputs/magma_oct26_satp.xlsb",
+     "--from-date",
+     "01/10/2026",
+     "--to-date",
+     "31/03/2030",
+     "--ref",
+     "regression/references/magma_oct26_reupload.csv"
+    ],
+    "answers": [
+     "y"
+    ],
+    "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."
+   },
+   "default_output_folder": "output\\magma",
+   "regression_cases": [
+    "magma_oct26"
+   ],
+   "tests": [
+    "tests/magma_interactive_tests.py"
+   ],
+   "structure_shift_subject": "magma",
+   "web_app_id": "magma"
+  }
+ ],
+ "user_managed_columns": [
+  "id",
+  "remarks"
+ ],
+ "naming": "new_rto_list = RTO_PREFIX plus the cluster name, spaces -> underscore; the cluster names of the grid equal the user's re-upload",
+ "where_logic_lives": [
+  {
+   "topic": "UW cluster tables and premium slabs",
+   "symbols": [
+    "find_uw_header",
+    "Table",
+    "slab_of",
+    "_continues",
+    "RTO_PREFIX",
+    "STANDING_NOTES"
+   ],
+   "how_to_extend": "the table is found by its header words and read relative to it; a blank row inside a table does not end it; the slab is read from the sheet name by words"
+  }
+ ],
+ "tracing": {
+  "grid_row_id": "rows come per UW cluster row of a slab sheet; the Table object knows its header row and column offsets",
+  "hook": "the loop that turns one table into upload rows",
+  "notes": "cells are already percent"
+ },
+ "checks_after_fix": [
+  ".venv/Scripts/python.exe tests/magma_interactive_tests.py",
+  ".venv/Scripts/python.exe check_regressions.py --only magma_oct26",
+  "SHIFT_ONLY=magma .venv/Scripts/python.exe tests/structure_shift_tests.py",
+  ".venv/Scripts/python.exe tests/run_tests.py",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-docs",
+  ".venv/Scripts/python.exe tools/insurer_review/review_tool.py lint-code --file magma_grid_to_config.py --base <the backup copy made before the first edit>"
+ ],
+ "doc_targets": [
+  "learn.py skill --insurer magma --section status|rules|traps|open --text ... (the skill .claude/skills/magma-grid/SKILL.md)",
+  "MAGMA_GRID.md: keep its sections true (the grid, how it becomes rows, decisions, traps, open, files)",
+  "AGENT_CONTEXT.md: the insurer's playbook section 7.2; learn.py note --section pattern|failure|decision|open for a technique, a trap or a decision",
+  "lessons_learned.md: learn.py lesson (symptom, cause, fix, covered by)",
+  "the insurer .md, section Current-state reference: the entry of the script (numbers and rules must stay true; CLAUDE.md is only the lean index)",
+  "tests/skills_tests.py, tests/insurer_docs_tests.py and cellref_lint.py must pass after the edits"
+ ],
+ "dry_run": {
+  "case": "magma_oct26",
+  "script": "magma_grid_to_config.py",
+  "verified": "regression/references/magma_oct26_reupload.csv",
+  "grid": [
+   "regression/inputs/magma_oct26_comprehensive.xlsx",
+   "regression/inputs/magma_oct26_satp.xlsb"
+  ],
+  "args": [
+   "--grid",
+   "regression/inputs/magma_oct26_comprehensive.xlsx",
+   "--satp",
+   "regression/inputs/magma_oct26_satp.xlsb",
+   "--from-date",
+   "01/10/2026",
+   "--to-date",
+   "31/03/2030",
+   "--ref",
+   "regression/references/magma_oct26_reupload.csv"
+  ],
+  "answers": [
+   "y"
+  ],
+  "expect": "rows=39102; new=0; removed=0; changed=0; flagged=0 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+ },
+ "notes": [
+  "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",
+  "Where the verified file contradicts what the document says (a hand slip, a value that is in no cell or note of the grid) the converter is NOT bent to it: list it, ask the user once, record the answer as a decision.",
+  "Never overwrite anything under output\\; rebuilds go to a scratch folder. Never bless a baseline to hide a difference; blessing is the user's decision."
+ ]
+}
