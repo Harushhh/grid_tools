@@ -1,3 +1,4 @@
+At the start of every session, load the task-observer skill.
 # grid_tools - insurer grid -> portal rate-config upload CSV
 
 Standalone Python scripts, not part of the Django portal. This file holds only the **non-negotiable guardrails, the main commands and an index**.
@@ -16,6 +17,7 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 9. **Stop and ask the user** when a column's meaning is unclear, a sheet looks like another product, row counts move by more than ~5% unexplained, or the only way forward is a guess. Never ask again for a decision the user has already given.
 10. **Never touch `C:\Users\Harsj\insurance-broker-portal1`.** The web app and the portal stay separate projects. A password is never stored.
 11. **Insurer work:** load the skills `grid-converter` AND `<insurer>-grid` before you ask the user anything. After every grid run the learning protocol (`AGENT_CONTEXT.md` section 12) and keep that insurer's `.md` and skill true in the same job (`learn.py skill`; a rule the user gives also goes into the decision log). A new script gets its skill and its `.md` in the same job.
+12. **Token hygiene** (this runs on a Pro plan): do not read a 1,400-line script top to bottom - `grep` for the function named in the error and read just that function. Do not dump whole sheets - use `grid_doctor.py dump` and read specific cells with openpyxl. Run `check_regressions.py` once at the end, not after every edit (`--only <case>` while iterating).
 
 ## Main commands
 
@@ -30,28 +32,38 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 | `AGENT_CONTEXT.md` | Start here for any grid job: system rules, upload contract, playbooks (section 7), patterns, failures, decision log, learning protocol. Large, so open the sections you need. |
 | `MASTER_SCHEMA.md` | Start here too, and before changing what any upload column holds. |
 | `lessons_learned.md` | Before any fix; the standing user rules are at its bottom. |
-| `docs/project-conventions.md` | Insurer work or a new script: skills, one reference per insurer, rule-based docs, the Job E review flows, behaviour every script shares. |
-| `docs/fixing-a-grid.md` | Before editing any converter: the self-healing job, the full rules for any fix, keeping token use low. |
-| `docs/names-and-masters.md` | RTO or make names: naming modes, Shriram master pipeline, RTO working list, master lists, output folders. |
-| `docs/remarks-and-notes.md` | Grid notes: the `remarks` column, `ManualReview`, notes the user has resolved. |
-| `docs/structure-shifts.md` | Writing or changing a reader: a re-laid-out grid must give the same upload or a clear STOP. |
-| `docs/web-app.md` | `webapp\`, service mode, the shared block's service hooks, isolation from the portal. |
-| `docs/tools.md` | Choosing a helper tool or test runner, and how to run Python here. |
 | `README.md` | How a person runs the scripts. |
 | `webapp/README.md`, `tools/insurer_review/README.md`, `tools/wording_proposer/README.md` | Work inside that component. |
+
+### Topic sections in `docs/` (each link text is the start of the section's heading)
+
+| Section | When to read it |
+|---|---|
+| [Project conventions](docs/project-conventions.md) | Insurer work or a new script: skills, one reference per insurer, rule-based docs, the Job E review flows, behaviour every script shares. |
+| [When a grid's format changes](docs/fixing-a-grid.md) | A grid stopped converting or converts differently: the self-healing job behind `/fix-grid`. |
+| [Rules for any fix](docs/fixing-a-grid.md) | Before editing any converter: the full rules for any fix. |
+| [Keeping token use low](docs/fixing-a-grid.md) | Before reading a large script or sheet; the source of guardrail 12. |
+| [RTO names: the cluster name only](docs/names-and-masters.md) | Writing or checking `new_rto_list`: naming modes, conditions, the Shriram master pipeline and `master_builder.py`. |
+| [The person's RTO working list](docs/names-and-masters.md) | Shriram broker, Shriram two-wheeler or Go Digit only: a grid with an RTO name column the person added. |
+| [Master lists](docs/names-and-masters.md) | Checking RTO or make / model names against `master\`; output folders and the review workbook. |
+| [A note the person resolved](docs/remarks-and-notes.md) | A grid note the user has already resolved: it is never flagged again. |
+| [Notes the script cannot apply](docs/remarks-and-notes.md) | The `remarks` column and `ManualReview`. |
+| [Structure shifts](docs/structure-shifts.md) | Writing or changing a reader: a re-laid-out grid must give the same upload or a clear STOP. |
+| [Service mode and the web application](docs/web-app.md) | `webapp\`, service mode, the shared block's service hooks, isolation from the portal. |
+| [Tools in this folder](docs/tools.md) | Choosing a helper tool or test runner, and how to run Python here. |
 
 ### Per insurer
 
 Each reference ends with its script's current-state entry; the insurer's skill is `.claude/skills/<insurer>-grid/SKILL.md`. Read both before touching that script.
 
-| Insurer | Reference | Script(s) |
-|---|---|---|
-| Liberty General | `LIBERTY_GRID.md` | `liberty_grid_to_config.py` |
-| Magma | `MAGMA_GRID.md` | `magma_grid_to_config.py` |
-| Royal Sundaram | `RSA_GRID.md` | `rsa_gcv4w_comp_to_config.py`, `rsa_pvtcar_to_config.py` |
-| United India | `UNITED_GRID.md` | `united_commission_to_config.py` |
-| Shriram General | `SHRIRAM_GRID.md` | `shriram_broker_grid_to_config.py`, `shriram_2w_to_config.py` |
-| Go Digit | `GODIGIT_GRID.md` | `godigit_agency_to_config.py` |
-| SBI General | `SBI_GRID.md` | `sbi_grid_to_config.py` |
-| ICICI Lombard | `ICICI_GRID.md` | `icici_grid_to_config.py` |
-| IndusInd General (Reliance) | `INDUSIND_GRID.md` | `indusind_grid_to_config.py` |
+| Insurer | Script(s) | Skill | Reference |
+|---|---|---|---|
+| Liberty General | `liberty_grid_to_config.py` | `liberty-grid` | `LIBERTY_GRID.md` |
+| Magma | `magma_grid_to_config.py` | `magma-grid` | `MAGMA_GRID.md` |
+| Royal Sundaram | `rsa_gcv4w_comp_to_config.py`, `rsa_pvtcar_to_config.py` | `rsa-grid` | `RSA_GRID.md` |
+| United India | `united_commission_to_config.py` | `united-grid` | `UNITED_GRID.md` |
+| Shriram General | `shriram_broker_grid_to_config.py`, `shriram_2w_to_config.py` | `shriram-grid` | `SHRIRAM_GRID.md` |
+| Go Digit | `godigit_agency_to_config.py` | `godigit-grid` | `GODIGIT_GRID.md` |
+| SBI General | `sbi_grid_to_config.py` | `sbi-grid` | `SBI_GRID.md` |
+| ICICI Lombard | `icici_grid_to_config.py` | `icici-grid` | `ICICI_GRID.md` |
+| IndusInd General (Reliance) | `indusind_grid_to_config.py` | `indusind-grid` | `INDUSIND_GRID.md` |

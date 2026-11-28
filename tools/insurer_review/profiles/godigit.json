@@ -57,7 +57,6 @@
     ],
     "answers": [
      "",
-     "1",
      "y"
     ],
     "how": "Run `python -I <script> <args> --out <a scratch file>` from the project root with the answers piped to standard input, one per line. To REBUILD for a review keep every option and answer of this tested command line, replace the value of each input option by the user's own file, set the user's dates, and write under a scratch folder - never under output\\."

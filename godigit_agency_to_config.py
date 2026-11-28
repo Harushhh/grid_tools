@@ -15,7 +15,7 @@ Nothing is found by a sheet's NAME or by counting cells from a header.  Go Digit
 "New 2W Comp & SATP wef 1st Nov", "PVT Car Comp+SAOD" -> "New 4W Comp_SAOD", " PVT Car TP" -> "4W TP Consolidated" ...) and put new columns in the middle of tables, so every table is found by what its
 header row SAYS (Spec / find_table: aliases per field, a typo is read as the field and said so, the sheet name only breaks a tie) and every column inside it by its own header (block_ranges: from a
 'Cluster' header to the next one).  Titles above the columns ('1+1' / 'SATP', 'With CPA' / 'Without CPA', 'SAOD' / 'Comp', 'COMPREHENSIVE' / 'THIRD-PARTY') tell the groups apart, never their order.
-Two payout columns ('Max CD2' beside 'Avg CD2') are decided by PAYOUT_MEASURE (the user's answer of 10 Nov 2026: 'Avg CD2'; None = a numbered question, choose_payout), a volume slab the sheet no longer has is a question, a table that is not there stops the run with what was expected and
+Two payout columns ('Max CD2' beside 'Avg CD2') are decided by PAYOUT_MEASURE (the user's answer of 10 Nov 2026: 'Avg CD2'; None = a numbered question, choose_payout), the private-car volume slab is the first of PC_VOLUME_SLABS the sheet has (a later one is a warning; none of them is a question), a table that is not there stops the run with what was expected and
 what the workbook has (table_missing), a header nobody reads is listed in the warnings (warn_unread).  The sheet names in the text below are those of the October workbook.
 
 * "LATEST CV COMBINED GRID"  (commercial vehicles; one grid row = one cluster x segment x body type x make)
@@ -55,8 +55,8 @@ the password, from_date and to_date (DD/MM/YYYY), writes the dates into every ro
 
 Command line
 ------------
-    python godigit_agency_to_config.py [--grid <workbook.xls>] [--password <pw>] [--from-date 15/10/2026 --to-date 31/03/2030] [--ref <old upload.csv>] [--out file.csv] [--no-prompt]
-(anything left out - the workbook, the password, the dates, the earlier upload - is asked for)
+    python godigit_agency_to_config.py [--grid <workbook.xls>] [--password <pw>] [--from-date 15/10/2026 --to-date 31/03/2030] [--ref <old upload.csv>] [--out file.csv] [--pc-slab "> 5 Lacs"] [--no-prompt]
+(anything left out - the workbook, the password, the dates, the earlier upload - is asked for; the private-car volume slab is the first of PC_VOLUME_SLABS the sheet has, --pc-slab names another)
 """
 import argparse
 import datetime as dt
@@ -4243,13 +4243,15 @@ def emit_tw_saod(book, ask, ctx, log=say):
 
 
 # ---- Private Car
-PC_VOLUME_SLAB = "1-3 Lac"                       # the premium-volume slab of the user's deal (their October upload used it); the other slabs of the grid are not written
+PC_VOLUME_SLABS = ("1-3 Lac", "> 5 Lacs")        # the premium-volume slabs of the user's deal in order of preference: the first one the sheet has is written (a later one is said in the warnings, not asked); the other slabs of the grid are not written
+SLAB_ARGS = {"pc": None}                          # --pc-slab: a slab named on the command line, used instead of the order above
 PC_FUELS = ["Petrol", "Diesel", "CNG", "LPG"]    # the comp / SAOD table names no fuel: all the non-electric fuels (the October upload had Petrol only)
 PC_TP_FUELS = {"petrol": ["Petrol", "Electric"], "cng": ["CNG", "LPG"], "diesel": ["Diesel"]}      # SATP table: Electric takes the Petrol rate, LPG the CNG rate (as in the October upload)
 
 
 def volume_key(s):
-    return re.sub(r"[^a-z0-9]+", "", norm(s).lower())
+    """A volume slab as a key: spaces, capitals and other punctuation do not matter and 'Lacs' / 'Lakh' are 'Lac', but the comparison signs stay ('< 5 Lacs' is another slab than '> 5 Lacs')."""
+    return re.sub(r"lakhs?|lacs", "lac", re.sub(r"[^a-z0-9<>=+≤≥]+", "", norm(s).lower()))
 
 
 def pc_row(ctx, r, sub, cluster, prefix, rate, ncb="NA", cc=(0, CC_OPEN_END), age=(0, AGE_OPEN_END), fuels=PC_FUELS, pi_type="On OD", z=False, flags=(), rto=""):
@@ -4268,7 +4270,8 @@ SPEC_PCC = Spec("the private-car comprehensive / SAOD grid", "PVT Car Comp+SAOD"
 def emit_pc_comp(book, ask, ctx, log=say):
     """'PVT Car Comp+SAOD' / 'New 4W Comp_SAOD': cluster | volume slab | SAOD Non NCB | SAOD NCB | Comp Non NCB | Comp NCB (payouts in percent already).  The cluster column is the one of the SAME block as the
     'Volume Slab' column - the nearest 'Cluster' header to its left - not the first 'Cluster' on the row: the November sheet has a new-business block on the left whose clusters run in another order.
-    The slab of PC_VOLUME_SLAB is written; if the sheet no longer has it (November: one slab, '> 5 Lacs') the person is asked which slab to use - never guessed."""
+    One slab is written: the --pc-slab one (a GridError when the sheet lacks it), else the first slab of PC_VOLUME_SLABS the sheet has (a later one than the first is a warning, not a question:
+    November has only '> 5 Lacs'); a sheet with none of them is asked about - an unknown slab is never guessed."""
     hit = find_table(book, SPEC_PCC, ask, ctx.warnings, log, optional=True)
     if hit is None:
         table_missing(book, SPEC_PCC, ask, ctx, "no private-car 1+1 / SAOD rows")
@@ -4296,16 +4299,29 @@ def emit_pc_comp(book, ask, ctx, log=say):
             slabs.append(vol)
     if not slabs:
         raise GridError(f"sheet '{sh.name}': no row has both a cluster (column {col_name(c_cl)}) and a volume slab (column {col_name(c_vol)}) - the private-car comprehensive / SAOD grid is empty or laid out differently")
-    use = next((s for s in slabs if volume_key(s) == volume_key(PC_VOLUME_SLAB)), None)
-    if use is None:
-        use = ask.choose(f"the private-car volume slab '{PC_VOLUME_SLAB}' (the slab your uploads used) is not in the sheet '{sh.name}': it has {slabs}",
-                         [(f"the rows of the volume slab '{s}'", s) for s in slabs] + [("none - leave the private-car 1+1 / SAOD rows out of this file", None)],
-                         question=(f"The private-car comprehensive / SAOD grid no longer has the volume slab '{PC_VOLUME_SLAB}' that your uploads used. The sheet has: {', '.join(repr(s) for s in slabs)}. "
-                                   f"Which slab should the private-car 1+1 / SAOD rows be written from?"), short="private-car volume slab", memo="private-car volume slab")
+    def in_sheet(name):
+        return next((s for s in slabs if volume_key(s) == volume_key(name)), None)
+    forced = SLAB_ARGS["pc"]
+    if forced is not None:
+        use = in_sheet(forced)
         if use is None:
-            ctx.warnings.append(f"sheet '{sh.name}': the volume slab '{PC_VOLUME_SLAB}' is not in the sheet (slabs: {slabs}) and you chose to leave the private-car 1+1 / SAOD rows out")
-            return []
-        ctx.warnings.append(f"sheet '{sh.name}': the volume slab '{PC_VOLUME_SLAB}' is not in the sheet; the rows of '{use}' are written instead (your choice)")
+            raise GridError(f"--pc-slab '{forced}' is not a volume slab of the sheet '{sh.name}'. It has: {', '.join(repr(s) for s in slabs)}")
+    else:
+        use = next((s for s in map(in_sheet, PC_VOLUME_SLABS) if s is not None), None)
+        first, ours = PC_VOLUME_SLABS[0], ", ".join(repr(s) for s in PC_VOLUME_SLABS)
+        if use is None:
+            use = ask.choose(f"none of the private-car volume slabs of your deal ({ours}) is in the sheet '{sh.name}': it has {slabs}",
+                             [(f"the rows of the volume slab '{s}'", s) for s in slabs] + [("none - leave the private-car 1+1 / SAOD rows out of this file", None)],
+                             question=(f"The private-car comprehensive / SAOD grid has none of the volume slabs of your deal ({ours}). The sheet has: {', '.join(repr(s) for s in slabs)}. "
+                                       f"Which slab should the private-car 1+1 / SAOD rows be written from?"), short="private-car volume slab", memo="private-car volume slab")
+            if use is None:
+                ctx.warnings.append(f"sheet '{sh.name}': none of the volume slabs {ours} is in the sheet (slabs: {slabs}) and you chose to leave the private-car 1+1 / SAOD rows out")
+                return []
+            ctx.warnings.append(f"sheet '{sh.name}': none of the volume slabs {ours} is in the sheet; the rows of '{use}' are written instead (your choice)")
+        elif volume_key(use) != volume_key(first):
+            ctx.warnings.append(f"sheet '{sh.name}': the volume slab '{first}' is not in the sheet (slabs: {slabs}); the rows of the fallback slab '{use}' are written instead, without asking "
+                                f"(the next slab of PC_VOLUME_SLABS; --pc-slab names another)")
+            log(f"FALLBACK - {ctx.warnings[-1]}")
     want = volume_key(use)
     rows = []
     wc = WorkingCol(sh, c_cl, starts=hit.cols["cluster"], scan=hr)
@@ -4493,7 +4509,8 @@ def drop_d_placeholders(df, key_cols, warnings):
         return df
     value = payin_value(df)
     rows_of = df.loc[real].groupby(entry[real])["_r"].agg(lambda x: sorted({int(i) for i in x}))
-    rates_of = df.loc[real].assign(_v=value[real], _e=entry[real]).groupby("_e").apply(lambda g: ", ".join(f"{fmt(v)} up to {fmt(c)}" for v, c in sorted(set(zip(g["_v"], g["tariff_max"].astype(float))), key=lambda t: t[1])), include_groups=False)
+    paid = df.loc[real].assign(_v=value[real], _e=entry[real]).groupby("_e")[["_v", "tariff_max"]]     # the two columns are picked here, so apply never sees the grouping column and needs no include_groups (pandas below 2.2 has no such argument)
+    rates_of = paid.apply(lambda g: ", ".join(f"{fmt(v)} up to {fmt(c)}" for v, c in sorted(set(zip(g["_v"], g["tariff_max"].astype(float))), key=lambda t: t[1])))
     out = {}
     for i in df.index[drop]:
         e = entry[i]
@@ -4988,8 +5005,10 @@ def cli():
     ap.add_argument("--to-date", help="to_date as DD/MM/YYYY (asked for if left out)")
     ap.add_argument("--ref", help="earlier upload CSV to diff against (asked for if left out)")
     ap.add_argument("--out", help="output CSV path")
+    ap.add_argument("--pc-slab", help="the Private Car volume slab to write, as the sheet names it (e.g. \"> 5 Lacs\"); left out, the first slab of PC_VOLUME_SLABS the sheet has is used, and only a sheet with none of them is asked about")
     ap.add_argument("--no-prompt", action="store_true", help="never ask questions: stop with the question as the error")
     a = ap.parse_args()
+    SLAB_ARGS["pc"] = a.pc_slab
     ask = Asker(interactive=not a.no_prompt)      # a closed keyboard (EOF) is reported when a question cannot be asked
     try:
         grid = a.grid or ask_file(ask, "no workbook given - pass --grid <workbook.xls>",

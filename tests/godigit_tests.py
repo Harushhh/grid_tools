@@ -393,7 +393,7 @@ check("car TP with 'Avg CD2' in front of the note (the November shape) and the A
 tp_typo, w = tp_rows("casp" + "n", head_spell=dict(s="Segement"))
 check("a typo in a header ('Segement') is read as 'Segment' and the run says so; the rows are the same", tp_typo.equals(tp_base) and any("Segement" in x and "is read as" in x for x in w), [x[:100] for x in w][:4])
 
-# ---- car comprehensive / SAOD: a second block on the left with its own cluster column, rows in another order, and one volume slab
+# ---- car comprehensive / SAOD: a second block on the left with its own cluster column, rows in another order, and the volume slabs
 def pcc_nov(slabs=("> 5 Lacs",), shuffle=True, name="New 4W Comp_SAOD "):
     clusters = ["Andaman", "Bad_UP", "Bihar"]
     rate = {"Andaman": (22, 22, 25, 25), "Bad_UP": (19.5, 24, 22, 27), "Bihar": (19.5, 24, 22, 28)}
@@ -403,34 +403,88 @@ def pcc_nov(slabs=("> 5 Lacs",), shuffle=True, name="New 4W Comp_SAOD "):
     above = [[], [None, "NB"], [None, "1+3; 90:10", None, None, None, None, "SAOD", None, "Comp"]]
     rows = []
     for i, nb in enumerate(nb_order):
-        for sl in slabs:
-            rows.append([nb, 0.26, 0.25, None, slab_order[i], sl, *rate[slab_order[i]]])
+        for k, sl in enumerate(slabs):
+            rows.append([nb, 0.26, 0.25, None, slab_order[i], sl, *(v + 10 * k for v in rate[slab_order[i]])])       # each further slab pays 10 points more: a check can tell WHICH slab was written
     return sheet(name, above, head, rows), rate
 
 
-pcc, rate = pcc_nov()
-a, seen = asker("1")
-df, w = run_ask(book([hcv_dump], extra=[pcc]), a)
-pcdf = df[df["product"] == "Private Car"]
-ok = True
-for cl, (sn, sy, cn, cy) in rate.items():
-    got = {(r.sub_product, r.is_ncb): r.pi_od_rate for r in rows_of(at(pcdf, cl), fuel_type="Petrol").itertuples()}
-    ok &= got == {("SAOD", "NO"): sn, ("SAOD", "YES"): sy, ("1+1", "NO"): cn, ("1+1", "YES"): cy}
-check("car comp / SAOD with a new-business block on the left whose cluster rows run in another order: every cluster gets the rates of ITS OWN row (the cluster column of the 'Volume Slab' block, not the first 'Cluster' on the row)", ok and len(pcdf) > 0, pcdf.new_rto_list.unique())
-check("... the missing volume slab '1-3 Lac' was ASKED about (not guessed): the sheet's only slab is offered, the choice is a decision of the run and a warning",
-      any("1-3 Lac" in s and "> 5 Lacs" in s for s in seen) and any("volume slab" in d and "> 5 Lacs" in d for d in a.decisions) and any("1-3 Lac" in x and "your choice" in x for x in w), (a.decisions, [s[:80] for s in seen if "slab" in s][:3]))
+def car_rates(df, rate, k=0):
+    """True when every cluster's private-car cards carry the four rates of ITS row in the k-th slab of the sheet"""
+    pcdf = df[df["product"] == "Private Car"]
+    return len(pcdf) > 0 and all({(r.sub_product, r.is_ncb): r.pi_od_rate for r in rows_of(at(pcdf, cl), fuel_type="Petrol").itertuples()}
+                                 == {("SAOD", "NO"): sn + 10 * k, ("SAOD", "YES"): sy + 10 * k, ("1+1", "NO"): cn + 10 * k, ("1+1", "YES"): cy + 10 * k} for cl, (sn, sy, cn, cy) in rate.items())
+
+
+def car_book(slabs, shuffle=True):
+    pcc, rate = pcc_nov(slabs=slabs, shuffle=shuffle)
+    return book([hcv_dump], extra=[pcc]), rate
+
+
+def stopped(b, ask=None):
+    """the (error type, message) a run ends with, or ('', '') when it finishes"""
+    try:
+        run_ask(b, ask or mod.Asker(interactive=False))
+    except mod.GridError as e:
+        return type(e).__name__, str(e)
+    return "", ""
+
+
+b, rate = car_book(("> 5 Lacs",))
+df, w = run(b)
+check("car comp / SAOD with a new-business block on the left whose cluster rows run in another order: every cluster gets the rates of ITS OWN row (the cluster column of the 'Volume Slab' block, not the first 'Cluster' on the row)", car_rates(df, rate), df[df["product"] == "Private Car"].new_rto_list.unique())
+check("volume slabs are matched whatever the spacing, capitals or 'Lac' / 'Lacs' / 'Lakh'; '< 5 Lacs', '> 5 Lacs' and '5 Lacs' stay three different slabs",
+      len({mod.volume_key(s) for s in ("1-3 Lac", "1 - 3 LACS", "1-3 Lakh", "1-3 lakhs")}) == 1 and len({mod.volume_key(s) for s in ("< 5 Lacs", "> 5 Lacs", "5 Lacs")}) == 3
+      and mod.PC_VOLUME_SLABS == ("1-3 Lac", "> 5 Lacs"), mod.PC_VOLUME_SLABS)
+THREE = ("0-25 K", "1-3 Lac", "> 5 Lacs")
+# (a) the first slab of PC_VOLUME_SLABS is in the sheet
+b, rate = car_book(THREE, shuffle=False)
+a, seen = asker()
+df, w = run_ask(b, a)
+check("slab (a): '1-3 Lac' is in the sheet: nothing is asked, no slab warning, and only its rows are written", car_rates(df, rate, 1) and not seen and not a.decisions and not any("volume slab" in x for x in w), (seen[:3], a.decisions, [x[:90] for x in w]))
+b, rate = car_book(("0-25 K", "1-3 Lacs", "> 5 Lacs"), shuffle=False)
+df, w = run(b)
+check("slab (a): '1-3 Lacs' is the deal slab too (the sheet writes both forms): it is written, not the fallback", car_rates(df, rate, 1) and not any("volume slab" in x for x in w), [x[:90] for x in w])
+# (b) the first is gone: the next of PC_VOLUME_SLABS, without a question
+b, rate = car_book(("0-25 K", "3-5 Lacs", "> 5 Lacs"), shuffle=False)
+logged = []
+mod.reset_run_lists()
+a, seen = asker()
+df, w = mod.build(None, F, T, lambda *x: logged.append(" ".join(map(str, x))), a, book=b)
+said = [x for x in w if "volume slab" in x]
+check("slab (b): '1-3 Lac' is not in the sheet: '> 5 Lacs', the next of PC_VOLUME_SLABS (not the sheet's first slab), is written and nothing is asked", car_rates(df, rate, 2) and not seen and not a.decisions, (seen[:3], a.decisions))
+check("slab (b): ... one clear warning names the missing slab, the slabs of the sheet and the fallback, and the log says the same",
+      len(said) == 1 and all(t in said[0] for t in ("'1-3 Lac' is not in the sheet", "'3-5 Lacs'", "fallback slab '> 5 Lacs'", "--pc-slab")) and any(said[0] in x for x in logged), (said, [x[:90] for x in logged if "slab" in x]))
+b, rate = car_book(("> 5 Lacs",))
+df, w = run(b)
+check("slab (b): ... a run that cannot ask (--no-prompt) goes through as well (the November shape: '> 5 Lacs' only)", car_rates(df, rate) and sum("fallback slab '> 5 Lacs'" in x for x in w) == 1, [x[:90] for x in w])
+# (c) --pc-slab
 try:
-    run(book([hcv_dump], extra=[pcc_nov()[0]]))
-    msg = ""
-except mod.GridError as e:
-    msg = str(e)
-check("... without a keyboard it stops and names the slab it wanted and the slabs the sheet has", "1-3 Lac" in msg and "> 5 Lacs" in msg, msg)
+    mod.SLAB_ARGS["pc"] = "0-25k"
+    b, rate = car_book(THREE, shuffle=False)
+    a, seen = asker()
+    df, w = run_ask(b, a)
+    check("slab (c): --pc-slab names the slab ('0-25k' = '0-25 K'): it is written although '1-3 Lac' is in the sheet, nothing is asked", car_rates(df, rate, 0) and not seen and not a.decisions, (seen[:3], a.decisions))
+    for bad in ("2-4 Lac", "< 5 Lacs"):
+        mod.SLAB_ARGS["pc"] = bad
+        a, seen = asker("1")
+        kind, msg = stopped(car_book(THREE)[0], a)
+        check(f"slab (c): --pc-slab '{bad}' is not in the sheet: a GridError that lists the slabs the sheet has - no question, nothing guessed",
+              kind == "GridError" and all(t in msg for t in ("--pc-slab", f"'{bad}'", "'0-25 K'", "'1-3 Lac'", "'> 5 Lacs'")) and not seen, (kind, msg, seen[:3]))
+finally:
+    mod.SLAB_ARGS["pc"] = None
+# (d) none of PC_VOLUME_SLABS: asked, never guessed
+for unknown in ("2-4 Lac", "< 5 Lacs"):
+    b, rate = car_book((unknown,))
+    a, seen = asker("1")
+    df, w = run_ask(b, a)
+    check(f"slab (d): a sheet with only '{unknown}' is ASKED about: its slab is offered, the choice is a decision of the run and a warning",
+          car_rates(df, rate) and any(all(t in s for t in (unknown, "1-3 Lac", "> 5 Lacs")) for s in seen) and any("volume slab" in d and unknown in d for d in a.decisions) and any(unknown in x and "your choice" in x for x in w),
+          (a.decisions, [s[:80] for s in seen if "slab" in s][:3]))
+    kind, msg = stopped(car_book((unknown,))[0])
+    check(f"slab (d): ... without a keyboard (--no-prompt) '{unknown}' stops the run, naming the slabs it knows and the slab the sheet has", kind == "NeedsAnswer" and all(t in msg for t in (unknown, "1-3 Lac", "> 5 Lacs")), (kind, msg))
 a, seen = asker("2")
-df, w = run_ask(book([hcv_dump], extra=[pcc_nov()[0]]), a)
-check("... answering 'none' leaves the private-car 1+1 / SAOD rows out and says so", not (df["product"] == "Private Car").any() and any("leave the private-car 1+1 / SAOD rows out" in x for x in w), [x[:90] for x in w][:3])
-many = pcc_nov(slabs=("0-25 K", "1-3 Lac", "> 5 Lacs"), shuffle=False)[0]
-df, w = run(book([hcv_dump], extra=[many]))
-check("with the slab of the deal in the sheet nothing is asked and only its rows are written (last month's behaviour)", set(df[df["product"] == "Private Car"].new_rto_list.str.replace(r"^.*_OCT26_", "", regex=True).str.upper()) == {"ANDAMAN", "BAD_UP", "BIHAR"} and not any("volume slab" in x for x in w))
+df, w = run_ask(car_book(("2-4 Lac",))[0], a)
+check("slab (d): ... answering 'none' leaves the private-car 1+1 / SAOD rows out and says so", not (df["product"] == "Private Car").any() and any("leave the private-car 1+1 / SAOD rows out" in x for x in w), [x[:90] for x in w][:3])
 
 # ---- 2W SAOD with new columns in the middle
 SAOD_HEAD = ["Cluster", "Segment", "Make", "Min CD1", "Max CD1 for NoBreakIn", "Max CD1 for BreakIn", "CD2", "Status No Break in", "Status with Break in", "Max 1 year SAOD CD2", "Max 2 year SAOD CD2"]
@@ -480,7 +534,7 @@ def pad(sh, n, inside=0):
     return mod.Sheet(sh.name, [[] for _ in range(n)] + rows)
 
 
-def built(extra, answers=("2", "1")):
+def built(extra, answers=("2",)):
     a, _ = asker(*answers)
     df, w = run_ask(book([hcv_dump], extra=extra), a)
     return df[df["product"].isin(["TW", "Private Car"])].reset_index(drop=True)
@@ -571,10 +625,10 @@ if os.path.exists(nov):
     check("November workbook without a keyboard: stops at the payout question (it names Max CD2 and Avg CD2), not at a sheet that 'fits twice'", "Max CD2" in msg and "Avg CD2" in msg and "more than one sheet" not in msg, msg)
     out = {}
     for pick, measure in (("2", "avg"), ("1", "max")):
-        a, seen = asker(pick, "1")
+        a, seen = asker(pick)
         mod.reset_run_lists()
         out[measure], wn = mod.build(nov, dt.date(2026, 11, 1), T, quiet, a)
-        out[measure + "_w"] = wn
+        out[measure + "_w"], out[measure + "_seen"] = wn, seen
     d = out["avg"]
     byp = d.groupby(["product", "sub_product"]).size().to_dict()
     check("November workbook: the car comp / SAOD rows are 28 clusters x 2 NCB x 4 fuels = 224 each; the 1+1 and SATP two-wheeler rows are one per entry and fuel (704 each: 351 entries + the 'MC <= 180 Hero/Honda/TVS' row of WB_Bad, read since 10 Nov 2026)",
@@ -585,6 +639,8 @@ if os.path.exists(nov):
           and (out["max"].pi_tp_rate.sum() != d.pi_tp_rate.sum()) and (out["max"].pi_net_rate.sum() != d.pi_net_rate.sum()))
     check("November workbook: the warnings name what changed (renamed sheets, the heading 'Max CD2', the SATP CPA split, the unread SAOD columns, the slab)",
           all(any(k in x for x in out["avg_w"]) for k in ("last month's sheet", "headed 'Max CD2'", "not split into 'With CPA'", "'Status No Break in'", "volume slab '1-3 Lac'")), [x[:60] for x in out["avg_w"]][:12])
+    check("November workbook: the car volume slab is not asked - '> 5 Lacs', the fallback of PC_VOLUME_SLABS, is written and said once",
+          not any("volume slab" in s for m in ("avg", "max") for s in out[m + "_seen"]) and sum("fallback slab '> 5 Lacs'" in x for x in out["avg_w"]) == 1, [x[:90] for x in out["avg_w"] if "slab" in x])
     # independent spot checks straight from the cells (openpyxl), for the answer 'avg'
     wbx = _ox2.load_workbook(nov, data_only=True)
     ws = wbx["New 2W Comp & SATP wef 1st Nov"]
@@ -635,16 +691,10 @@ except mod.GridError as e:
     msg = str(e)
 check("a table whose two payout columns are not the pair the rule covers ('Max CD2' + 'CD2') is a question, not a guess", "Max CD2" in msg and "payin" in msg, msg)
 if os.path.exists(nov):
-    msg = ""
-    try:
-        mod.build(nov, dt.date(2026, 11, 1), T, quiet, mod.Asker(interactive=False))
-    except mod.GridError as e:
-        msg = str(e)
-    check("November workbook with the shipped rule, without a keyboard: the payout question is gone; the run stops at the private-car slab (it names '1-3 Lac' and the slab the sheet has)", "1-3 Lac" in msg and "> 5 Lacs" in msg and "payin" not in msg, msg)
-    a, seen = asker("1")
     mod.reset_run_lists()
-    d2, w2 = mod.build(nov, dt.date(2026, 11, 1), T, quiet, a)
-    check("... and with the slab answered it writes exactly the 'Avg CD2' rows of the earlier run", d2.equals(out["avg"]) and len(d2) > 0, (len(d2), len(out.get("avg", []))))
+    d2, w2 = mod.build(nov, dt.date(2026, 11, 1), T, quiet, mod.Asker(interactive=False))
+    check("November workbook with the shipped rule, without a keyboard: no question is left (neither the payout column nor the private-car slab) - the run finishes and says the fallback slab '> 5 Lacs'", len(d2) > 0 and sum("fallback slab '> 5 Lacs'" in x for x in w2) == 1, (len(d2), [x[:90] for x in w2 if "slab" in x]))
+    check("... and it writes exactly the 'Avg CD2' rows of the earlier run", d2.equals(out["avg"]), (len(d2), len(out.get("avg", []))))
 
 # ================================================================ reading the workbook
 tmp = tempfile.mkdtemp(prefix="godigit_")
@@ -716,6 +766,16 @@ o = pd.read_csv(out, dtype=str, keep_default_na=False)
 check("constant columns: id 1, the company, user 2966, dates 15/10/2026 - 31/03/2030", set(o.id) == {"1"} and set(o.insurance_company) == {"GO DIGIT GENERAL INSURANCE LTD"} and set(o.user_id) == {"2966"}
       and set(o.from_date) == {"15/10/2026"} and set(o.to_date) == {"31/03/2030"} and set(o.insurer_vertical) == {"Not Applicable"})
 check("the default output goes to output/godigit/", mod.OUTPUT_FOLDER == "godigit" and mod.default_output("GODIGIT_UPLOAD_2026-10.csv").replace("\\", "/").endswith("/output/godigit/GODIGIT_UPLOAD_2026-10.csv"))
+handed, _argv, _main = [], sys.argv, mod.main
+try:
+    mod.main = lambda *a, **k: handed.append(mod.SLAB_ARGS["pc"])               # only the hand-over from the command line is looked at: nothing is converted or written
+    for extra in (["--pc-slab", "> 5 Lacs"], []):
+        sys.argv = ["godigit_agency_to_config.py", "--grid", plain, "--from-date", "15/10/2026", "--to-date", "31/03/2030", "--no-prompt", *extra]
+        mod.cli()
+finally:
+    sys.argv, mod.main = _argv, _main
+    mod.SLAB_ARGS["pc"] = None
+check("slab (c): the command line hands --pc-slab to the run, and a later run without the option does not keep it", handed == ["> 5 Lacs", None], handed)
 
 # ================================================================ the real October 2026 workbook against the user's October upload
 grid = os.path.join(helpers.INPUTS, "godigit_oct26.xlsx")

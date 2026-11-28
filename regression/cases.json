@@ -583,13 +583,12 @@
       ],
       "answers": [
         "",
-        "1",
         "y"
       ],
-      "note": "The November 2026 'communication grid' (13 sheets, all visible, NOT password-protected; every sheet renamed or redesigned: read by headers, P-56). Answers: '' = no earlier upload, 1 = the private-car slab '> 5 Lacs' (the sheet's only slab); the payout column is the setting PAYOUT_MEASURE = avg. Avg CD2 and '> 5 Lacs' are the user's answers of 10 Nov 2026; dates 01/11/2026 - 31/03/2030 assumed from the sheet name and ACCEPTED by the user on 10 Nov 2026 together with the file output/godigit/GODIGIT_UPLOAD_2026-11.csv (133,446 rows, 16,690 flagged). No --ref on purpose: every row carries the new from_date. BLESSED 11 Nov 2026 (the user: 'Yes, bless v2'): the v2 output of the automation pass = 134,179 rows, 436 flagged (was 133,446 / 16,690). The accepted file of 10 Nov was REPLACED by v2 on 17 Nov 2026 (the user: 'Replace with v2'); the old one is in backups\\godigit_accepted_20261110.",
+      "note": "The November 2026 'communication grid' (13 sheets, all visible, NOT password-protected; every sheet renamed or redesigned: read by headers, P-56). Answers: '' = no earlier upload, y = write the file. The private-car slab '> 5 Lacs' (the sheet's only slab) is no longer asked: since 26 Nov 2026 it is the second entry of PC_VOLUME_SLABS, written with a run warning. The payout column is the setting PAYOUT_MEASURE = avg. Avg CD2 and '> 5 Lacs' are the user's answers of 10 Nov 2026; dates 01/11/2026 - 31/03/2030 assumed from the sheet name and ACCEPTED by the user on 10 Nov 2026 together with the file output/godigit/GODIGIT_UPLOAD_2026-11.csv (133,446 rows, 16,690 flagged). No --ref on purpose: every row carries the new from_date. BLESSED 11 Nov 2026 (the user: 'Yes, bless v2'): the v2 output of the automation pass = 134,179 rows, 436 flagged (was 133,446 / 16,690). The accepted file of 10 Nov was REPLACED by v2 on 17 Nov 2026 (the user: 'Replace with v2'); the old one is in backups\\godigit_accepted_20261110.",
       "expect": {
         "rows": 134179,
-        "questions": 1,
+        "questions": 0,
         "flagged": 436
       }
     },

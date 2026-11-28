@@ -8,6 +8,12 @@ broke, what the fix is, and the test that now covers it. The point is that the s
 
 ---
 
+## 2026-11  godigit  - Unattended runs: a pandas-2.2-only argument and a monthly question for the car slab
+**Cause:** drop_d_placeholders passed include_groups to GroupBy.apply, which pandas below 2.2 hands to the function (a TypeError); every grid without the '1-3 Lac' volume slab stopped a --no-prompt run at a question the user had answered the same way before; volume_key dropped '<' and '>', so '< 5 Lacs' and '> 5 Lacs' were one slab
+**Fix:** the two columns are picked before apply (no include_groups); PC_VOLUME_SLABS preference order plus --pc-slab, an unknown slab is still asked about; volume_key keeps the comparison signs and treats Lacs / Lakh as Lac
+**Covered by:** tests/godigit_tests.py (the volume-slab paths a to d and the command-line hand-over); tests/godigit_d_tests.py; the November upload is byte-identical under --no-prompt
+**Rule:** an automatic fallback may only follow an order the user set; before matching a label by a squeezed key, check that two different labels cannot squeeze to the same key
+
 ## 2026-11  documentation tooling  - Column letter lists written without the word column passed the documentation check
 **Cause:** the check only caught letters that followed the word column; three lists and a range of column letters written without it sat in AGENT_CONTEXT.md and the check said the documents were clean
 **Fix:** cellref_lint now also catches a range, or three or more letters, that run left to right, unless all are state codes, header words or roman numerals, the whole alphabet, or letters that number jobs, zones, categories and the like; the seven places were rewritten with the sheets' own headings
