@@ -7,6 +7,7 @@ import express from 'express';
 import multer from 'multer';
 import { Agent, SecretStore, httpError } from './agent.js';
 import { createAuth } from './auth.js';
+import { mayIgnore } from './autopilot.js';
 import { openDb } from './db.js';
 import { MasterNames } from './masters.js';
 import { Memory, issueKey } from './memory.js';
@@ -93,8 +94,10 @@ export function createApp({ config, advisor = null, quiet = false }) {
   // ------------------------------------------------------------------ jobs
   function cardView(c) {
     const rule = c.rule_id ? memory.getRule(c.rule_id) : null;
+    // the advisor's "No action needed" is only shown for a plainly administrative note (autopilot.js), also on cards made before that limit
+    const unsafe = c.type === 'note' && c.suggestion?.source === 'advisor' && c.suggestion.action === 'ignore' && !mayIgnore(c.payload);
     return {
-      id: c.id, type: c.type, status: c.status, payload: c.payload, answer: c.answer, suggestion: c.suggestion, created_at: c.created_at, answered_at: c.answered_at,
+      id: c.id, type: c.type, status: c.status, payload: c.payload, answer: c.answer, suggestion: unsafe ? null : c.suggestion, created_at: c.created_at, answered_at: c.answered_at,
       issue: c.type === 'note' ? issueKey(c.payload.text) : null,      // notes that differ only in numbers share it: the page groups them
       rule: rule && { id: rule.id, kind: rule.kind, scope: rule.scope, explanation: rule.explanation, enabled: rule.enabled, uses: rule.uses },
     };

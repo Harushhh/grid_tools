@@ -7,11 +7,13 @@
  *   3. It finished                 -> the names the master lacks and the notes it could not apply become review cards. Memory first again: a mapping made before is
  *                                     applied by itself (the run is repeated), a note explained before is shown with the explanation.
  * What the person answers is stored as rules, so the next job needs fewer answers. Everything applied by itself is listed with the rule behind it and can be taken back.
- * An optional advisor (advisor.js) may attach a suggestion to a new card memory has nothing for. It never answers a card and never becomes a rule by itself.
+ * An optional advisor (advisor.js) may attach a suggestion to a new card memory has nothing for. It never becomes a rule by itself. Only with auto-apply
+ * switched on may a confident suggestion answer the card - within the limits of autopilot.js, for that job only, and never again once the card was taken back.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { autoAnswer } from './autopilot.js';
 import { now } from './db.js';
 import { Memory, foldKey, foldName, foldNote, issueKey, noteKey, normText } from './memory.js';
 import { COMMON_INPUTS, getScript, validDate } from './registry.js';
@@ -39,6 +41,9 @@ const clip = (s, n = 150) => (String(s).length > n ? `${String(s).slice(0, n - 1
 const count = (n) => Number(n || 0).toLocaleString('en-US');
 const describe = (answer) => (answer?.labels?.length ? answer.labels.join('; ') : String(answer?.text ?? ''));
 const toConverter = (card) => (card.answer?.pick ? { id: card.payload.qid, pick: card.answer.pick } : { id: card.payload.qid, text: card.answer?.text ?? '' });
+// a card asked again (taken back, or its answer refused) keeps the advisor's suggestion, no longer as applied
+const unapplied = (card) => (card.suggestion?.autoApplied ? { suggestion: { ...card.suggestion, autoApplied: false } } : {});
+const withoutAutoSource = ({ autoSource, ...payload }) => payload;
 
 function parseDate(text) {
   const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
@@ -265,6 +270,7 @@ export class Agent {
     }
     const fileMap = this.#fileMap(jobId);
     for (let round = 1; round <= this.config.maxLoops; round += 1) {
+      const auto = this.config.advisorAutoApply && round < this.config.maxLoops;      // never on the last round: an applied answer needs one more run
       const job = store.getJob(jobId);
       const run = job.run_count + 1;
       const masters = await this.masters.ensure();
@@ -283,13 +289,13 @@ export class Agent {
       const ok = res.exitCode === 0 && !!res.report && !!res.upload;
 
       if (!ok && pending.length) {                         // stopped at a question
-        const open = await this.#handleQuestions(job, script, pending, run);
+        const open = await this.#handleQuestions(job, script, pending, run, auto);
         store.updateJob(jobId, { log });
         if (open) {
           store.updateJob(jobId, { status: 'needs_input' });
           return;
         }
-        continue;                                          // memory answered it: run again
+        continue;                                          // memory (or auto-apply) answered it: run again
       }
       if (!ok && script.secrets.length) {                  // a workbook that needs its password
         const said = lastStop(res);
@@ -322,8 +328,8 @@ export class Agent {
         outputs: { run, upload: path.basename(res.upload), review: res.review ? path.basename(res.review) : null, rows: report.rows, flagged: report.flagged, at: now() },
       });
       store.addEvent(jobId, 'run', `Run ${run} finished: ${count(report.rows)} rows, ${count(report.flagged)} flagged for manual review.`);
-      const { rerun } = await this.#review(job, script, report, masters, run);
-      if (rerun) continue;                                 // names mapped from memory: write the upload again with them
+      const { rerun } = await this.#review(job, script, report, masters, run, auto);
+      if (rerun) continue;                                 // names mapped from memory, or decisions auto-applied: write the upload again with them
       this.#settle(jobId);
       this.#cleanRuns(jobId, run);
       return;
@@ -365,11 +371,14 @@ export class Agent {
   /** The notes the converter must not flag: everything the person explained or said needs no action - except a note whose card is open (asked again) or was left flagged on purpose. */
   #standingFor(script, cards) {
     const off = new Set(cards.filter((c) => c.type === 'note' && (c.status === 'open' || (c.status === 'answered' && c.answer?.action === 'leave'))).map((c) => foldKey(c.payload.gridNote || c.payload.text)));
-    return this.memory.resolved(script.id).map((x) => x.text).filter((t) => !off.has(foldKey(t)));
+    // notes auto-apply ignored in this job: for this job only, never written to the memory
+    const forThisJob = cards.filter((c) => c.type === 'note' && c.status === 'auto' && c.answer?.source === 'advisor' && c.answer.action === 'ignore' && c.payload.silenceable)
+      .map((c) => c.payload.gridNote || c.payload.text);
+    return [...this.memory.resolved(script.id).map((x) => x.text), ...forThisJob].filter((t) => !off.has(foldKey(t)));
   }
 
   // ------------------------------------------------------------------ questions
-  async #handleQuestions(job, script, pending, run) {
+  async #handleQuestions(job, script, pending, run, auto) {
     const { store } = this;
     let open = 0;
     for (const q of pending) {
@@ -379,7 +388,7 @@ export class Agent {
         continue;
       }
       if (existing) {                                     // the converter did not take the stored answer: ask again, and not from memory
-        store.updateCard(existing.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...existing.payload, invalid: true, noAuto: true } });
+        store.updateCard(existing.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...withoutAutoSource(existing.payload), invalid: true, noAuto: true }, ...unapplied(existing) });
         store.addEvent(job.id, 'ask', `The converter did not accept the answer to "${clip(q.short || q.problem)}". Asking again.`);
         open += 1;
         continue;
@@ -405,6 +414,7 @@ export class Agent {
       }
       const id = store.addCard(job.id, { type: 'question', key: q.id, payload, status: 'open', suggestion });
       if (!suggestion) await this.#advise(job, script, store.getCardById(id));
+      if (auto && this.#autoApply(job, id)) continue;      // not open: the converter runs again with it
       store.addEvent(job.id, 'ask', `Waiting for you: ${clip(q.short || q.problem)}`);
       open += 1;
     }
@@ -424,21 +434,36 @@ export class Agent {
     }
   }
 
-  /** The new name and note cards memory had nothing for: the ones with the most rows first, one after another (never a burst), at most MAX_ADVICE. Two failures in a row end it for this run. */
-  async #adviseNew(job, script, ids) {
-    if (!this.advisor) return;
+  /** The new name and note cards memory had nothing for: the ones with the most rows first, one after another (never a burst), at most MAX_ADVICE. Two failures in a row end it for this run. Returns how many auto-apply answered. */
+  async #adviseNew(job, script, ids, masters, auto) {
+    if (!this.advisor) return 0;
     const cards = ids.map((id) => this.store.getCardById(id))
       .filter((c) => c.type !== 'alias' || c.payload.closest.length)          // a name with no master name to choose from: nothing to ask
       .sort((a, b) => b.payload.rows - a.payload.rows)
       .slice(0, MAX_ADVICE);
     let failures = 0;
+    let applied = 0;
     for (const card of cards) {
       failures = (await this.#advise(job, script, card)) ? 0 : failures + 1;
+      if (auto && this.#autoApply(job, card.id, masters)) applied += 1;
       if (failures === 2) {
         this.store.addEvent(job.id, 'info', 'The advisor is not answering: the other cards of this run get no suggestion.');
-        return;
+        break;
       }
     }
+    return applied;
+  }
+
+  /** Auto-apply (opt-in): the advisor's suggestion answers the card, for this job only - no rule is written. false when a limit of autopilot.js leaves it to the person. */
+  #autoApply(job, cardId, masters) {
+    const card = this.store.getCardById(cardId);
+    const answer = autoAnswer(card, { threshold: this.config.advisorAutoThreshold, masters });
+    if (!answer) return false;
+    const { payload: p, suggestion: s } = card;
+    this.store.updateCard(card.id, { status: 'auto', answer, rule_id: null, answered_at: now(), suggestion: { ...s, autoApplied: true }, payload: { ...p, autoSource: 'advisor' } });
+    const what = card.type === 'question' ? answer.labels.join('; ') : card.type === 'alias' ? `mapped to "${answer.to}"` : 'no action needed';
+    this.store.addEvent(job.id, 'advisor', `AI auto-applied "${clip(p.short || p.problem || p.name || p.text)}" (confidence ${pct(s.confidence)}): ${clip(what)} - for this job only${s.reason ? `. ${s.reason}` : ''}`);
+    return true;
   }
 
   /** A stop that is not a question: the person is asked what is different about this file, and what they say is kept for the next time (and for whoever updates the converter). */
@@ -455,7 +480,7 @@ export class Agent {
 
   // ------------------------------------------------------------------ after a successful run
   /** Names the master lacks and notes that need a decision become cards; mappings made before are applied by themselves. Returns { rerun } when the upload must be written again. */
-  async #review(job, script, report, masters, run) {
+  async #review(job, script, report, masters, run, auto) {
     const { store, memory } = this;
     let rerun = false;
     const sheet = (name) => report.sheets?.[name] || [];
@@ -485,7 +510,7 @@ export class Agent {
           if (card.status === 'open') {
             store.updateCard(card.id, { payload: { ...card.payload, ...payload } });
           } else if (card.answer?.to) {                           // applied, and still unknown: look at it again
-            store.updateCard(card.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...payload, stale: true, noAuto: true } });
+            store.updateCard(card.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...payload, stale: true, noAuto: true }, ...unapplied(card) });
             store.addEvent(job.id, 'info', `The ${KIND_LABEL[kind]} "${name}" is still not in the master after its mapping. Please look at it again.`);
           }
           continue;
@@ -521,6 +546,10 @@ export class Agent {
       const card = store.getCard(job.id, 'note', key);
       if (card) {
         if (card.status === 'open') store.updateCard(card.id, { payload: { ...card.payload, ...payload } });
+        else if (card.status === 'auto' && card.answer?.source === 'advisor') {      // auto-applied, and still flagged: the person looks at it
+          store.updateCard(card.id, { status: 'open', answer: null, answered_at: null, payload: { ...payload, noAuto: true }, ...unapplied(card) });
+          store.addEvent(job.id, 'info', `A note auto-apply ignored is still flagged. Please look at it: ${payload.text.slice(0, 120)}`);
+        }
         continue;
       }
       const exact = memory.noteExplanation(script.id, payload.text);
@@ -554,10 +583,11 @@ export class Agent {
 
     for (const c of store.cards(job.id)) {                           // what is no longer in the report is no longer a question; a stop that no longer happens needs no explaining
       if (c.status !== 'open') continue;
+      if (this.config.advisorAutoApply && c.payload.noAuto && c.type !== 'failure') continue;      // kept: a card taken back must never come back as a new one
       if ((c.type === 'alias' && !wanted.has(c.key)) || (c.type === 'note' && !noted.has(c.key)) || c.type === 'failure') store.deleteCard(c.id);
     }
-    await this.#adviseNew(job, script, unknown);
-    return { rerun };
+    const applied = await this.#adviseNew(job, script, unknown, masters, auto);
+    return { rerun: rerun || applied > 0 };
   }
 
   /** The status of a job that is not running, from what is still open. */
@@ -830,8 +860,9 @@ export class Agent {
     const card = this.#card(job, cardId);
     if (card.status === 'open') return this.#after(jobId);
     if (card.type === 'password') this.secrets.drop(jobId, card.payload.secret);
-    this.store.updateCard(card.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...card.payload, noAuto: true } });
-    this.store.addEvent(jobId, 'ask', `You took back the answer to: ${clip(card.payload.short || card.payload.problem || card.payload.name || card.payload.text || card.type)}`);
+    this.store.updateCard(card.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...withoutAutoSource(card.payload), noAuto: true }, ...unapplied(card) });
+    const upload = card.answer?.source === 'advisor' ? '. The upload still holds the AI\'s decision until the job runs again.' : '';
+    this.store.addEvent(jobId, 'ask', `You took back the answer to: ${clip(card.payload.short || card.payload.problem || card.payload.name || card.payload.text || card.type)}${upload}`);
     this.#settle(jobId);
     return { started: false, open: this.store.cards(jobId).filter((c) => c.status === 'open').length };
   }

@@ -10,7 +10,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning server.js",
     "test": "node --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"test/*.test.js\"",
-    "test:fast": "node --disable-warning=ExperimentalWarning --test \"test/notes.test.js\" \"test/aliases_bulk.test.js\" \"test/memory.test.js\" \"test/api.test.js\" \"test/runner.test.js\" \"test/advisor.test.js\" \"test/isolation.test.js\""
+    "test:fast": "node --disable-warning=ExperimentalWarning --test \"test/notes.test.js\" \"test/aliases_bulk.test.js\" \"test/memory.test.js\" \"test/api.test.js\" \"test/runner.test.js\" \"test/advisor.test.js\" \"test/autopilot.test.js\" \"test/isolation.test.js\""
   },
   "license": "UNLICENSED",
   "dependencies": {

@@ -9,6 +9,12 @@ export const ROOT = path.resolve(here, '..');
 /** The folder with the converter scripts (*_to_config.py), master/ and the .venv. */
 export const GRID_TOOLS = path.resolve(process.env.GRID_TOOLS_DIR || path.join(ROOT, '..'));
 
+/** The confidence an advisor's decision needs before auto-apply may use it: 0.9 unless set, never below 0.8, never above 1. */
+export function autoThreshold(text) {
+  const value = Number(String(text ?? '').trim() || 0.9);
+  return Number.isFinite(value) ? Math.min(1, Math.max(0.8, value)) : 0.9;
+}
+
 function findPython() {
   if (process.env.PYTHON) return process.env.PYTHON;
   for (const p of [path.join(GRID_TOOLS, '.venv', 'Scripts', 'python.exe'), path.join(GRID_TOOLS, '.venv', 'bin', 'python')]) {
@@ -37,6 +43,9 @@ export const config = {
   /** Memory thresholds: a past answer is applied by itself from `autoApply`, offered as a suggestion from `suggest`. */
   autoApply: Number(process.env.MEMORY_AUTO_APPLY || 0.9),
   suggest: Number(process.env.MEMORY_SUGGEST || 0.65),
+  /** Auto-apply (off unless ADVISOR_AUTO_APPLY=1): a confident advisor decision answers a card for its job only - never a rule. The limits are in autopilot.js. */
+  advisorAutoApply: process.env.ADVISOR_AUTO_APPLY === '1',
+  advisorAutoThreshold: autoThreshold(process.env.ADVISOR_AUTO_THRESHOLD),
 };
 
 const PROVIDERS = ['openai', 'anthropic'];

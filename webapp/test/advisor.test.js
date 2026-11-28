@@ -20,8 +20,8 @@ function standIn(reply) {
     req.on('end', () => {
       seen.push({ url: req.url, headers: req.headers, body: JSON.parse(body || '{}') });
       const r = typeof reply === 'function' ? reply(seen.length, seen.at(-1).body) : reply;
-      res.writeHead(r.status || 200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify(r.json ?? {}));
+      res.writeHead(r.status || 200, { 'content-type': 'application/json', ...r.headers });
+      res.end(r.raw ?? JSON.stringify(r.json ?? {}));
     });
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ seen, url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((r) => server.close(r)) })));
@@ -76,7 +76,8 @@ test('it never guesses a typed answer, a multiple choice, a name or a password',
 });
 
 // ------------------------------------------------------------------ an OpenAI-compatible service
-const chat = (content) => ({ json: { choices: [{ message: { role: 'assistant', content } }] } });
+// a reply says how many tokens it used: few, unless a test is about the pace (0 = it does not say)
+const chat = (content, tokens = 10) => ({ json: { choices: [{ message: { role: 'assistant', content } }], ...(tokens ? { usage: { total_tokens: tokens } } : {}) } });
 const SCRIPT = { id: 'magma', insurer: 'Magma HDI' };
 const NOTE = { type: 'note', script: SCRIPT, payload: { text: 'grid note: Contest scheme runs till month end', gridNote: 'Contest scheme runs till month end', silenceable: true, rows: 12 } };
 const ALIAS = { type: 'alias', script: SCRIPT, payload: { kind: 'makes', name: 'TATA ACE GOLD CNG', rows: 7, hint: 'GCV 3W', closest: ['TATA_ACE', 'TATA_ACE_GOLD'] } };
@@ -90,9 +91,9 @@ test('an OpenAI-compatible service: /chat/completions with a Bearer key, for a q
   const api = await standIn((n) => chat(replies[n - 1]));
   t.after(api.close);
   const advisor = createAdvisor({ provider: 'openai', apiKey: 'free-key', baseUrl: `${api.url}/openai/v1/` });
-  assert.deepEqual(await advisor.suggest({ ...QUESTION, script: SCRIPT }), { answer: { pick: [1], labels: ['GRID NOV'] }, reason: 'It is the dated sheet.' });
-  assert.deepEqual(await advisor.suggest(NOTE), { action: 'ignore', reason: 'A contest changes no row of the upload.' });
-  assert.deepEqual(await advisor.suggest(ALIAS), { to: 'TATA_ACE_GOLD', reason: 'The same model.' });
+  assert.deepEqual(await advisor.suggest({ ...QUESTION, script: SCRIPT }), { answer: { pick: [1], labels: ['GRID NOV'] }, reason: 'It is the dated sheet.', confidence: 0 });
+  assert.deepEqual(await advisor.suggest(NOTE), { action: 'ignore', reason: 'A contest changes no row of the upload.', confidence: 0 });
+  assert.deepEqual(await advisor.suggest(ALIAS), { to: 'TATA_ACE_GOLD', reason: 'The same model.', confidence: 0 });
   assert.equal(api.seen.length, 3);
   for (const { url, headers, body } of api.seen) {
     assert.equal(url, '/openai/v1/chat/completions');
@@ -186,7 +187,7 @@ test('when the first service answers 429 the fallback is asked, in its own forma
   t.after(first.close);
   t.after(second.close);
   const advisor = createAdvisor({ provider: 'openai', apiKey: 'k1', baseUrl: first.url, fallback: { provider: 'anthropic', apiKey: 'k2', model: 'second-model', baseUrl: second.url } });
-  assert.deepEqual(await advisor.suggest(NOTE), { action: 'leave', reason: 'Unsure.' });
+  assert.deepEqual(await advisor.suggest(NOTE), { action: 'leave', reason: 'Unsure.', confidence: 0 });
   assert.deepEqual([first.seen.length, second.seen.length], [1, 1]);
   assert.equal(first.seen[0].headers.authorization, 'Bearer k1');
   assert.equal(second.seen[0].url, '/v1/messages');
@@ -207,10 +208,96 @@ test('the fallback is not asked when the first service answers, even with nonsen
   assert.equal(await createAdvisor({ provider: 'openai', apiKey: 'k1', baseUrl: first.url, fallback }).suggest(ALIAS), null);
   assert.equal(second.seen.length, 0);
   const unreachable = createAdvisor({ provider: 'openai', apiKey: 'k1', baseUrl: gone.url, fallback });
-  assert.deepEqual(await unreachable.suggest(ALIAS), { to: 'TATA_ACE', reason: '' });
+  assert.deepEqual(await unreachable.suggest(ALIAS), { to: 'TATA_ACE', reason: '', confidence: 0 });
   assert.equal(second.seen[0].url, '/chat/completions');
   assert.equal(second.seen[0].headers.authorization, 'Bearer k2');
   await assert.rejects(() => unreachable.suggest(ALIAS), /fallback: the advisor service answered 503/);
+});
+
+// ------------------------------------------------------------------ the pace of an OpenAI-compatible service, on a made-up clock: nothing waits
+function fakeClock() {
+  const clock = { at: 0, now: () => 1_000_000 + clock.at, sleep: async (ms) => { clock.at += ms; } };
+  return clock;
+}
+const seconds = (sent) => sent.map((at) => at / 1000);
+
+/** An advisor on the made-up clock, a service that notes when each request came, and the fallback when one is given. */
+async function paced(t, reply, fallbackReply = null, over = {}) {
+  const clock = fakeClock();
+  const sent = [];
+  const first = await standIn((n) => { sent.push(clock.at); return typeof reply === 'function' ? reply(n) : reply; });
+  t.after(first.close);
+  const second = fallbackReply && await standIn(fallbackReply);
+  if (second) t.after(second.close);
+  const advisor = createAdvisor({ provider: 'openai', apiKey: 'k1', baseUrl: first.url, fallback: second && { apiKey: 'k2', baseUrl: second.url }, now: clock.now, sleep: clock.sleep, ...over });
+  return { advisor, clock, sent, first, second };
+}
+const LONG = { ...NOTE, payload: { ...NOTE.payload, text: 'x'.repeat(1200) } };
+
+test('fifteen cards asked all at once never take more than 8,000 tokens of a rolling minute', async (t) => {
+  const { advisor, sent } = await paced(t, chat('{"action": "leave"}', 900));
+  const answers = await Promise.all(Array.from({ length: 15 }, () => advisor.suggest(NOTE)));
+  assert.equal(answers.filter(Boolean).length, 15);
+  for (const end of sent) assert.ok(sent.filter((at) => at > end - 60000 && at <= end).length * 900 <= 8000, `the minute up to ${end}`);
+  assert.deepEqual(seconds(sent), [...Array(7).fill(0), ...Array(7).fill(60), 120]);
+});
+
+test('a reply that does not say what it used counts as the estimate: fifteen long notes take three minutes', async (t) => {
+  const { advisor, sent } = await paced(t, chat('{"action": "leave"}', 0));
+  for (let i = 0; i < 15; i += 1) assert.ok(await advisor.suggest(LONG));
+  assert.deepEqual(seconds(sent), [0, 0, 0, 0, 60, 60, 60, 60, 120, 120, 120, 120, 180, 180, 180]);
+});
+
+test('the minute rolls: a call goes as soon as an earlier one is 60 seconds old', async (t) => {
+  const { advisor, clock, sent } = await paced(t, chat('{"action": "leave"}', 3000));
+  for (const at of [0, 20000, 30000, 30000]) {
+    clock.at = Math.max(clock.at, at);
+    await advisor.suggest(NOTE);
+  }
+  assert.deepEqual(seconds(sent), [0, 20, 60, 80]);
+});
+
+test('a refused or undelivered call counts nothing; a broken reply counts', async (t) => {
+  const refused = await paced(t, { status: 503 }, chat('{"action": "leave"}'));
+  for (let i = 0; i < 15; i += 1) assert.ok(await refused.advisor.suggest(LONG));
+  assert.deepEqual([refused.first.seen.length, refused.second.seen.length, refused.clock.at], [15, 15, 0]);
+  const broken = await paced(t, { raw: 'not json' });
+  for (let i = 0; i < 5; i += 1) await assert.rejects(() => broken.advisor.suggest(LONG));
+  assert.deepEqual(seconds(broken.sent), [0, 0, 0, 0, 60]);
+});
+
+test('after a "retry-after" the service is left alone until it has passed, and the fallback answers at once meanwhile', async (t) => {
+  const { advisor, clock, first } = await paced(t,
+    (n) => (n === 1 ? { status: 429, headers: { 'retry-after': '30' } } : chat('{"action": "leave", "reason": "first"}')),
+    chat('{"action": "leave", "reason": "second"}'));
+  assert.equal((await advisor.suggest(NOTE)).reason, 'second');
+  clock.at = 29000;
+  assert.equal((await advisor.suggest(NOTE)).reason, 'second');
+  assert.equal(first.seen.length, 1);
+  clock.at = 30000;
+  assert.equal((await advisor.suggest(NOTE)).reason, 'first');
+  assert.equal(clock.at, 30000, 'nothing was waited for');
+});
+
+test('without a fallback a "retry-after" is waited out before the next call; one longer than 90 seconds is not', async (t) => {
+  const limit = (value) => ({ status: 429, headers: { 'retry-after': value } });
+  const replies = [limit(new Date(1_000_000 + 12000).toUTCString()), chat('{"action": "leave"}'), limit('3600'), chat('{"action": "leave"}')];
+  const { advisor, clock, sent } = await paced(t, (n) => replies[n - 1]);
+  await assert.rejects(() => advisor.suggest(NOTE), /answered 429/);
+  assert.ok(await advisor.suggest(NOTE));
+  await assert.rejects(() => advisor.suggest(NOTE), /answered 429/);
+  await assert.rejects(() => advisor.suggest(NOTE), /asked to wait 3600 seconds/);
+  assert.deepEqual(seconds(sent), [0, 12, 12], 'the held call was never sent');
+  assert.equal(clock.at, 12000);
+  clock.at += 3600 * 1000;
+  assert.ok(await advisor.suggest(NOTE));
+});
+
+test('calls to Anthropic are not paced', async (t) => {
+  const { advisor, clock } = await paced(t, (n) => (n === 1 ? { status: 429, headers: { 'retry-after': '30' } } : say('{"action": "leave"}')), null, { provider: 'anthropic' });
+  await assert.rejects(() => advisor.suggest(LONG), /429/);
+  for (let i = 0; i < 20; i += 1) assert.ok(await advisor.suggest(LONG));
+  assert.equal(clock.at, 0);
 });
 
 // ------------------------------------------------------------------ the settings
@@ -286,7 +373,7 @@ test('the agent asks about the new name and note cards with no memory suggestion
   assert.equal(rules(env), 1, 'a suggestion is not a rule');
   assert.equal(cards.filter((c) => c.suggestion?.source === 'advisor').length, 15);
   const by = (name) => cards.find((c) => c.payload.name === name).suggestion;
-  assert.deepEqual(by('MAKE_BIG'), { to: 'BIG_ONE', reason: 'nearest', source: 'advisor' });
+  assert.deepEqual(by('MAKE_BIG'), { to: 'BIG_ONE', reason: 'nearest', confidence: 0, source: 'advisor' });
   assert.equal(by('MAKE_ALONE'), null);
   assert.equal(by('MAKE_KNOWN').source, 'memory');
   await runJob(env, id);

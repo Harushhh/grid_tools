@@ -159,13 +159,16 @@ function ruleLine(c) {
   return h('p', { class: 'small muted' }, `Rule #${r.id} - ${scopeLabel(r.scope)} - used ${r.uses}x${r.enabled ? '' : ' - switched off'}`, r.explanation ? ` - "${r.explanation}"` : '');
 }
 
+/** A card auto-apply answered (ADVISOR_AUTO_APPLY): the advisor's decision, for this job only. */
+const aiApplied = (c) => c.status === 'auto' && c.answer?.source === 'advisor';
+
 function describeCard(c) {
   const p = c.payload;
   const a = c.answer || {};
   if (c.type === 'question') return [h('strong', null, clip(p.short || p.problem, 130)), ' -> ', clip(a.labels ? a.labels.join('; ') : a.text || '', 160)];
   if (c.type === 'alias') return [h('strong', null, `${KIND[p.kind]} ${p.name}`), a.skip ? ' left as it is' : ` -> ${a.to}`];
   if (c.type === 'note') {
-    const verdict = { ignore: 'needs no action - not flagged again', explain: `explained - not flagged again: ${a.explanation || ''}${a.similarTo ? ' (from a note that differed only in numbers)' : ''}`, leave: 'left flagged' }[a.action] || '';
+    const verdict = { ignore: aiApplied(c) ? 'needs no action - not flagged in this job' : 'needs no action - not flagged again', explain: `explained - not flagged again: ${a.explanation || ''}${a.similarTo ? ' (from a note that differed only in numbers)' : ''}`, leave: 'left flagged' }[a.action] || '';
     return [h('strong', null, p.text.length > 140 ? `${p.text.slice(0, 140)}...` : p.text), ` - ${verdict}`];
   }
   if (c.type === 'failure') return [h('strong', null, 'The converter stopped'), a.action === 'save' ? ` - you noted: ${clip(a.note || '', 160)}` : ' - dismissed'];
@@ -173,8 +176,9 @@ function describeCard(c) {
 }
 
 function doneCard(job, c, refresh) {
-  const fromMemory = c.status === 'auto';
-  const change = h('button', { type: 'button', class: 'small' }, fromMemory ? 'Ask me instead' : 'Change');
+  const ai = aiApplied(c);
+  const fromMemory = c.status === 'auto' && !ai;
+  const change = h('button', { type: 'button', class: 'small' }, ai ? 'Take back' : fromMemory ? 'Ask me instead' : 'Change');
   change.addEventListener('click', () => busy(change, async () => {
     const r = await api(`/jobs/${job.id}/cards/${c.id}/reopen`, { method: 'POST', body: {} });
     refresh(r.job);
@@ -189,10 +193,14 @@ function doneCard(job, c, refresh) {
     }));
     buttons.push(off);
   }
-  return h('div', { class: `panel ${fromMemory ? 'auto' : 'done'}` },
+  let who = chip(c.status === 'answered' ? 'You answered' : c.status, 'ok');
+  if (ai) who = chip(`Auto-applied by AI (${pct(c.suggestion?.confidence ?? 0)})`, 'mem');
+  else if (fromMemory) who = chip('From memory', 'mem');
+  return h('div', { class: `panel ${c.status === 'auto' ? 'auto' : 'done'}` },
     h('div', { class: 'row spread' },
-      h('div', { class: 'grow' }, fromMemory ? chip('From memory', 'mem') : chip(c.status === 'answered' ? 'You answered' : c.status, 'ok'), ' ', describeCard(c)),
+      h('div', { class: 'grow' }, who, ' ', describeCard(c)),
       h('div', { class: 'row' }, buttons)),
+    ai && c.suggestion?.reason ? h('p', { class: 'small muted' }, `The AI's reason: ${c.suggestion.reason}`) : null,
     ruleLine(c));
 }
 
@@ -766,7 +774,7 @@ function paintEmpty() {
 }
 
 function timeline(events) {
-  const names = { run: 'Run', memory: 'Memory', ask: 'You', info: 'Info', error: 'Problem' };
+  const names = { run: 'Run', memory: 'Memory', advisor: 'AI', ask: 'You', info: 'Info', error: 'Problem' };
   return h('ul', { class: 'timeline' }, events.map((e) => h('li', null, h('span', { class: 'muted' }, clock(e.at)), h('span', { class: `k ${e.kind}` }, names[e.kind] || e.kind), h('span', null, e.text))));
 }
 
@@ -774,8 +782,10 @@ function banner(job) {
   const open = job.cards.filter((c) => c.status === 'open');
   if (BUSY.has(job.status)) return h('div', { class: 'banner info' }, h('div', { class: 'spinner' }), h('div', null, h('strong', null, job.status === 'queued' ? 'Waiting for a free slot' : `The converter is running (run ${job.run_count})`), 'This page updates by itself.'));
   if (job.status === 'needs_input') return h('div', { class: 'banner warn' }, h('div', null, h('strong', null, 'I need an answer from you to go on'), 'Answer below. The job continues by itself, and what you answer is remembered.'));
-  if (job.status === 'review') return h('div', { class: 'banner warn' }, h('div', null, h('strong', null, `The upload is ready - ${open.length} thing${open.length === 1 ? '' : 's'} to look at`), 'You can download it now. Answer the cards below and press "Apply and run again" to write it again with your answers.'));
-  if (job.status === 'done') return h('div', { class: 'banner ok' }, h('div', null, h('strong', null, 'Done'), 'Nothing needs your attention.'));
+  const ai = job.cards.filter(aiApplied).length;
+  const check = ai ? ` The AI answered ${ai} card${ai === 1 ? '' : 's'} by itself: check ${ai === 1 ? 'it' : 'them'} under Handled before you upload.` : '';
+  if (job.status === 'review') return h('div', { class: 'banner warn' }, h('div', null, h('strong', null, `The upload is ready - ${open.length} thing${open.length === 1 ? '' : 's'} to look at`), `You can download it now. Answer the cards below and press "Apply and run again" to write it again with your answers.${check}`));
+  if (job.status === 'done') return h('div', { class: ai ? 'banner warn' : 'banner ok' }, h('div', null, h('strong', null, 'Done'), ai ? check.trim() : 'Nothing needs your attention.'));
   return h('div', { class: 'banner bad' }, h('div', null, h('strong', null, 'The job stopped'), job.error || 'Something went wrong.'));
 }
 

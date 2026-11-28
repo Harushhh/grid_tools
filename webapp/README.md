@@ -169,9 +169,27 @@ Off by default, and nothing depends on it. With `ADVISOR=1` and a key, a card th
 | A note the converter could not apply | the insurer's name, the note, whether it can be silenced | `explain`, `leave` or (only for a note that can be silenced) `ignore`, with a short reason |
 | A name the master lacks | the kind of name, the name, the converter's hint, the closest master names | exactly one of those names |
 
-Anything else is no suggestion. A suggestion is labelled as such and is never applied or remembered by itself: the person picks it up on the card and presses the button
-(an explanation of a note is always typed by the person). Nothing else is sent: no grid file, no password, no upload CSV. A typed answer (a folder, a name) is never guessed.
+Anything else is no suggestion. A suggestion is labelled as such and is never remembered by itself. Unless auto-apply is on (below), it is never applied by itself either:
+the person picks it up on the card and presses the button (an explanation of a note is always typed by the person). *No action needed* is only offered for a note that
+is plainly administrative (the note limit below); for any other note that suggestion is hidden. Nothing else is sent: no grid file, no password, no upload CSV. A typed answer (a folder, a name) is never guessed.
 Name and note cards are asked about when they first appear, those with the most rows first, at most 15 per run; after two failures in a row the others of that run get none.
+
+Calls to an OpenAI-compatible service are paced to stay under 8,000 tokens a minute (Groq's free limit): one request at a time, counting what each reply says it used (else an
+estimate), waiting when the next one would not fit, and leaving the service alone for as long as its `retry-after` asks (the second service, when there is one, answers meanwhile;
+without one a wait of up to 90 seconds is sat out). Fifteen cards therefore usually take one to three minutes, and until they are done the job shows *Running*, so its cards cannot
+be answered. Anthropic calls are not paced.
+
+**Auto-apply (opt-in).** With `ADVISOR_AUTO_APPLY=1` a new card's suggestion answers it by itself when the model's confidence is at least `ADVISOR_AUTO_THRESHOLD`
+(0.9 unless set; never below 0.8), and the converter runs again. This holds for that job only: no rule is written to the memory. The card shows *Auto-applied by AI*, with
+the confidence, the model's reason and *Take back*; a card you took back, or whose answer the converter refused, is never auto-applied again. A model can be confident and
+wrong, so check the upload before you use it. No confidence lifts these limits (`src/autopilot.js`):
+
+* a question: only an option that neither stops the run nor leaves data out, and never a question about numbers (a rate, a slab, which column, row or cell, last month's data);
+* a name: only one of the closest master names, with the same numbers as the missing name;
+* a note: only *No action needed*, only for a note that can be silenced and is plainly administrative (a disclaimer, documents, whom to contact). A note that names a number,
+  money, a vehicle or make, a place, or who is allowed or declined stays flagged. Explanations are never written by the model.
+
+The last allowed round of a job never auto-applies.
 
 Set it up in `webapp\.env` (examples in `.env.example`):
 

@@ -29,7 +29,12 @@ for (const warning of wanted.warnings) console.warn(warning);
 const advisor = wanted.options ? createAdvisor(wanted.options) : null;
 if (advisor) {
   const { provider, fallback } = wanted.options;
-  console.log(`Advisor on (${provider}${fallback ? `, with a ${fallback.provider} fallback` : ''}): cards memory cannot answer may carry a suggestion (never applied by itself).`);
+  console.log(`Advisor on (${provider}${fallback ? `, with a ${fallback.provider} fallback` : ''}): cards memory cannot answer may carry a suggestion${config.advisorAutoApply ? '.' : ' (never applied by itself).'}`);
+}
+if (config.advisorAutoApply) {
+  console.log(advisor
+    ? `Auto-apply on: a suggestion with ${Math.round(config.advisorAutoThreshold * 100)}% confidence or more, within the safety limits, answers its card for that job only. Check the upload before using it.`
+    : 'ADVISOR_AUTO_APPLY=1 does nothing while the advisor is off.');
 }
 const { app, agent, masters } = createApp({ config, advisor });
 const host = process.env.HOST || (config.insecure ? '127.0.0.1' : '0.0.0.0');
