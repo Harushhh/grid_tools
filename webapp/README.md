@@ -161,8 +161,25 @@ Mount a volume at `/data`, and the master exports at `/app/master` so a new expo
 
 ## Optional: a language-model advisor
 
-Off by default, and nothing depends on it. With `ADVISOR=1` and `ANTHROPIC_API_KEY` set, a card that memory knows nothing about may carry a *suggested* answer from a model.
-It uses the paid API (billed per call). **Put the key only in `webapp\.env`** (read by `npm start` for that one process), never in the PC's environment variables: with
-`ANTHROPIC_API_KEY` set system-wide, Claude Code bills that key instead of the subscription.
-It is labelled as such, is never applied by itself, and is never given a password or the grid file - only the question text and its options. (Written against the public Messages API and
-tested with a stand-in server only; it has not been run against the real API.)
+Off by default, and nothing depends on it. With `ADVISOR=1` and a key, a card that memory knows nothing about may carry a *suggestion* from a model:
+
+| Card | What is sent | What is accepted back |
+|---|---|---|
+| A multiple-choice question | the problem, the question, the numbered options | the number of one of those options |
+| A note the converter could not apply | the insurer's name, the note, whether it can be silenced | `explain`, `leave` or (only for a note that can be silenced) `ignore`, with a short reason |
+| A name the master lacks | the kind of name, the name, the converter's hint, the closest master names | exactly one of those names |
+
+Anything else is no suggestion. A suggestion is labelled as such and is never applied or remembered by itself: the person picks it up on the card and presses the button
+(an explanation of a note is always typed by the person). Nothing else is sent: no grid file, no password, no upload CSV. A typed answer (a folder, a name) is never guessed.
+Name and note cards are asked about when they first appear, those with the most rows first, at most 15 per run; after two failures in a row the others of that run get none.
+
+Set it up in `webapp\.env` (examples in `.env.example`):
+
+* **An OpenAI-compatible service** (Groq, OpenRouter and others): `ADVISOR_API_KEY`. The default is Groq (`ADVISOR_BASE_URL=https://api.groq.com/openai/v1`, `ADVISOR_MODEL=openai/gpt-oss-120b`).
+* **Anthropic** (paid, billed per call): used when `ANTHROPIC_API_KEY` is set and `ADVISOR_API_KEY` is not (`ADVISOR_PROVIDER` overrides this choice).
+* **A second service** (`ADVISOR_FALLBACK_API_KEY`, optionally `ADVISOR_FALLBACK_PROVIDER`, `ADVISOR_FALLBACK_BASE_URL`, `ADVISOR_FALLBACK_MODEL`): asked only when the first one cannot be
+  reached or answers with an error (`429`, too many requests, included).
+
+**Put the keys only in `webapp\.env`** (read by `npm start` for that one process), never in the PC's environment variables: with `ANTHROPIC_API_KEY` set system-wide, Claude Code bills
+that key instead of the subscription. The converters are never given any of these keys. (Written against the public request formats and tested with stand-in servers only: it has not
+been run against Groq, OpenRouter or Anthropic.)

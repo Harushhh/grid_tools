@@ -43,7 +43,7 @@ test('a started script sees the service variables, its own working folder and on
     'out = sys.argv[sys.argv.index("--out") + 1]',
     'os.makedirs(os.path.dirname(out), exist_ok=True)',
     'open(out, "w").write("a,b\\n1,2\\n")',
-    'keys = ["GRID_APP_PASSWORD", "SESSION_SECRET", "ANTHROPIC_API_KEY", "GRID_PASSWORD"]',
+    'keys = ["GRID_APP_PASSWORD", "SESSION_SECRET", "ANTHROPIC_API_KEY", "ADVISOR_API_KEY", "ADVISOR_FALLBACK_API_KEY", "GRID_PASSWORD"]',
     'rep = dict(csv=os.path.basename(out), review="", rows=1, flagged=0, seen={k: os.environ.get(k) for k in keys}, service=os.environ.get("GRID_SERVICE"),',
     '           cwd=os.getcwd(), argv=sys.argv[1:], files={k: bool(os.environ.get(k)) for k in ["GRID_QUESTIONS_FILE", "GRID_ANSWERS_FILE", "GRID_ALIASES_FILE", "GRID_STANDING_NOTES_FILE"]},',
     '           answers=json.load(open(os.environ["GRID_ANSWERS_FILE"])), aliases=json.load(open(os.environ["GRID_ALIASES_FILE"])), standing=json.load(open(os.environ["GRID_STANDING_NOTES_FILE"])))',
@@ -52,7 +52,7 @@ test('a started script sees the service variables, its own working folder and on
   const script = { id: 'fake', file: 'fake_to_config.py', outPrefix: 'FAKE', inputs: [{ role: 'grid', flag: '--grid' }], options: [], secrets: [{ name: 'password', env: 'GRID_PASSWORD' }] };
   const config = { ...base, gridTools: tools, runTimeoutMs: 60000 };
   const saved = { ...process.env };
-  Object.assign(process.env, { GRID_APP_PASSWORD: 'app-pw', SESSION_SECRET: 'sess', ANTHROPIC_API_KEY: 'api-key', GRID_PASSWORD: 'inherited-from-the-server-environment' });
+  Object.assign(process.env, { GRID_APP_PASSWORD: 'app-pw', SESSION_SECRET: 'sess', ANTHROPIC_API_KEY: 'api-key', ADVISOR_API_KEY: 'advisor-key', ADVISOR_FALLBACK_API_KEY: 'fallback-key', GRID_PASSWORD: 'inherited-from-the-server-environment' });
   try {
     const params = { fromDate: '01/10/2026', toDate: '31/03/2030', options: {} };
     const common = { script, params, fileMap: { grid: 'g.xlsx' }, answers: [{ id: 'q1', pick: [2] }], aliases: { rto: { A: 'B' }, makes: {} }, standing: ['a note'], config };
@@ -65,6 +65,8 @@ test('a started script sees the service variables, its own working folder and on
     assert.equal(r.seen.GRID_APP_PASSWORD, null, 'the app\'s own secrets never reach a converter');
     assert.equal(r.seen.SESSION_SECRET, null);
     assert.equal(r.seen.ANTHROPIC_API_KEY, null);
+    assert.equal(r.seen.ADVISOR_API_KEY, null);
+    assert.equal(r.seen.ADVISOR_FALLBACK_API_KEY, null);
     assert.equal(path.resolve(r.cwd), path.resolve(dirA), 'a converter works in the run\'s own folder');
     assert.deepEqual(r.files, { GRID_QUESTIONS_FILE: true, GRID_ANSWERS_FILE: true, GRID_ALIASES_FILE: true, GRID_STANDING_NOTES_FILE: true });
     assert.deepEqual(r.answers, { answers: [{ id: 'q1', pick: [2] }] });

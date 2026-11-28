@@ -39,8 +39,35 @@ export const config = {
   suggest: Number(process.env.MEMORY_SUGGEST || 0.65),
 };
 
+const PROVIDERS = ['openai', 'anthropic'];
+
+/**
+ * The advisor the settings ask for: { options, warnings } - `options` goes to createAdvisor; null = the advisor stays off. server.js reads the variables and passes them in.
+ * A key only ever goes to its own service: ANTHROPIC_API_KEY is used with Anthropic (or ANTHROPIC_BASE_URL) and nowhere else, whatever ADVISOR_BASE_URL says.
+ */
+export function advisorSettings({ on, provider, apiKey, baseUrl, model, anthropicKey, anthropicBaseUrl, fallback = {} }) {
+  const warnings = [];
+  const off = (why) => ({ options: null, warnings: [`ADVISOR=1 but ${why}: the advisor is off.`] });
+  if (!on) return { options: null, warnings };
+  // without ADVISOR_PROVIDER an Anthropic set-up keeps working as before
+  const name = String(provider || (anthropicKey && !apiKey ? 'anthropic' : 'openai')).trim().toLowerCase();
+  if (!PROVIDERS.includes(name)) return off(`ADVISOR_PROVIDER is "${provider}" (use openai or anthropic)`);
+  const key = apiKey || (name === 'anthropic' ? anthropicKey : '');
+  if (!key) return off(name === 'anthropic' ? 'neither ADVISOR_API_KEY nor ANTHROPIC_API_KEY is set' : 'ADVISOR_API_KEY is not set');
+  const options = { provider: name, apiKey: key, model: model || undefined, baseUrl: (apiKey ? baseUrl : anthropicBaseUrl) || undefined };
+  if (!apiKey && baseUrl) warnings.push('ADVISOR_BASE_URL is ignored: without ADVISOR_API_KEY the Anthropic key is used, and it only goes to Anthropic.');
+  if (fallback.apiKey) {
+    const second = String(fallback.provider || 'openai').trim().toLowerCase();
+    if (PROVIDERS.includes(second)) options.fallback = { provider: second, apiKey: fallback.apiKey, model: fallback.model || undefined, baseUrl: fallback.baseUrl || undefined };
+    else warnings.push(`ADVISOR_FALLBACK_PROVIDER is "${fallback.provider}" (use openai or anthropic): there is no fallback.`);
+  } else if (fallback.provider || fallback.baseUrl || fallback.model) {
+    warnings.push('ADVISOR_FALLBACK_API_KEY is not set: there is no fallback.');
+  }
+  return { options, warnings };
+}
+
 /** Variables of this app that must never reach the converter scripts. */
-export const SECRET_ENV = ['GRID_APP_PASSWORD', 'SESSION_SECRET', 'ANTHROPIC_API_KEY'];
+export const SECRET_ENV = ['GRID_APP_PASSWORD', 'SESSION_SECRET', 'ANTHROPIC_API_KEY', 'ADVISOR_API_KEY', 'ADVISOR_FALLBACK_API_KEY'];
 
 /**
  * The Django insurance portal's own settings (the keys of its .env). This app is a separate project: it never reads them and never hands them on, even if they happen to be in

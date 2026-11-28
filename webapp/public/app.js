@@ -386,8 +386,11 @@ function aliasCard(job, c, refresh) {
   };
   const sg = c.suggestion;
   if (sg) {
-    const box = h('div', { class: 'suggest' }, chip(`${pct(sg.score)} similar`, 'mem'), `Last time (rule #${sg.ruleId}) this name stood for: ${sg.to} `);
-    box.append(h('button', { type: 'button', class: 'small', onclick: () => { chosen.length = 0; sg.to.split(',').forEach((n) => add(n.trim())); } }, 'Use it'));
+    const advised = sg.source === 'advisor';
+    const box = h('div', { class: 'suggest' }, advised
+      ? [chip('Advisor', 'mem'), `Suggestion (not checked against your past answers): ${sg.to}${sg.reason ? ` - ${sg.reason}` : ''} `]
+      : [chip(`${pct(sg.score)} similar`, 'mem'), `Last time (rule #${sg.ruleId}) this name stood for: ${sg.to} `]);
+    box.append(h('button', { type: 'button', class: 'small', onclick: () => { chosen.length = 0; (advised ? [sg.to] : sg.to.split(',')).forEach((n) => add(n.trim())); } }, 'Use it'));
     form.append(box);
   }
   if (p.closest && p.closest.length) {
@@ -514,6 +517,18 @@ function noteCard(job, c, refresh) {
     input.addEventListener('change', () => form.querySelectorAll('.opt').forEach((l) => l.classList.toggle('pick', l.querySelector('input').checked)));
     return h('label', { class: `opt${disabled ? ' off' : ''}` }, input, h('span', null, label, extra));
   };
+  const sg = c.suggestion;
+  if (sg && sg.source === 'advisor') {            // it only ticks a choice: the person reads it and presses Save (an explanation is written by the person)
+    const use = () => {
+      const input = form.querySelector(`input[name=action][value=${sg.action}]`);
+      input.checked = true;
+      input.dispatchEvent(new Event('change'));
+      if (sg.action === 'explain') why.focus();
+    };
+    const says = { explain: 'Explain it', ignore: 'No action needed', leave: 'Leave it flagged' }[sg.action];
+    form.append(h('div', { class: 'suggest' }, chip('Advisor', 'mem'), `Suggestion (not checked against your past answers): ${says}${sg.reason ? ` - ${sg.reason}` : ''} `,
+      h('button', { type: 'button', class: 'small', onclick: use }, 'Use this choice')));
+  }
   form.append(
     choice('explain', 'Explained - remember what it means and do not flag it again'),
     choice('ignore', 'No action needed - do not flag this note again'),

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createAdvisor } from './src/advisor.js';
 import { createApp } from './src/app.js';
-import { config } from './src/config.js';
+import { advisorSettings, config } from './src/config.js';
 
 function die(message) {
   console.error(`\nCannot start: ${message}\n`);
@@ -16,11 +16,21 @@ if (config.appPassword && config.appPassword.length < 8) die('GRID_APP_PASSWORD 
 if (!fs.existsSync(path.join(config.gridTools, 'liberty_grid_to_config.py'))) die(`the converter scripts were not found in ${config.gridTools} (set GRID_TOOLS_DIR).`);
 if (path.isAbsolute(config.python) && !fs.existsSync(config.python)) die(`the Python interpreter ${config.python} does not exist (set PYTHON).`);
 
-const advisor = process.env.ADVISOR === '1' && process.env.ANTHROPIC_API_KEY
-  ? createAdvisor({ apiKey: process.env.ANTHROPIC_API_KEY, model: process.env.ADVISOR_MODEL || undefined, baseUrl: process.env.ANTHROPIC_BASE_URL || undefined })
-  : null;
-if (process.env.ADVISOR === '1' && !advisor) console.warn('ADVISOR=1 but ANTHROPIC_API_KEY is not set: the advisor is off.');
-if (advisor) console.log('Advisor on: cards memory cannot answer may carry a suggested answer (never applied by itself).');
+const wanted = advisorSettings({
+  on: process.env.ADVISOR === '1',
+  provider: process.env.ADVISOR_PROVIDER, apiKey: process.env.ADVISOR_API_KEY, baseUrl: process.env.ADVISOR_BASE_URL, model: process.env.ADVISOR_MODEL,
+  anthropicKey: process.env.ANTHROPIC_API_KEY, anthropicBaseUrl: process.env.ANTHROPIC_BASE_URL,
+  fallback: {
+    provider: process.env.ADVISOR_FALLBACK_PROVIDER, apiKey: process.env.ADVISOR_FALLBACK_API_KEY,
+    baseUrl: process.env.ADVISOR_FALLBACK_BASE_URL, model: process.env.ADVISOR_FALLBACK_MODEL,
+  },
+});
+for (const warning of wanted.warnings) console.warn(warning);
+const advisor = wanted.options ? createAdvisor(wanted.options) : null;
+if (advisor) {
+  const { provider, fallback } = wanted.options;
+  console.log(`Advisor on (${provider}${fallback ? `, with a ${fallback.provider} fallback` : ''}): cards memory cannot answer may carry a suggestion (never applied by itself).`);
+}
 const { app, agent, masters } = createApp({ config, advisor });
 const host = process.env.HOST || (config.insecure ? '127.0.0.1' : '0.0.0.0');
 const server = app.listen(config.port, host, () => {

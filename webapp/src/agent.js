@@ -7,6 +7,7 @@
  *   3. It finished                 -> the names the master lacks and the notes it could not apply become review cards. Memory first again: a mapping made before is
  *                                     applied by itself (the run is repeated), a note explained before is shown with the explanation.
  * What the person answers is stored as rules, so the next job needs fewer answers. Everything applied by itself is listed with the rule behind it and can be taken back.
+ * An optional advisor (advisor.js) may attach a suggestion to a new card memory has nothing for. It never answers a card and never becomes a rule by itself.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -25,6 +26,7 @@ const nameKinds = (config) => (config.rtoNames === 'group' ? ['rto', 'makes'] : 
 const KIND_LABEL = { rto: 'RTO group', makes: 'make / model group' };
 const BLOCKING = new Set(['question', 'password']);   // cards without which the converter cannot run
 const MAX_BULK = 500;                                  // notes answered together in one request
+const MAX_ADVICE = 15;                                 // name and note cards of one run the advisor is asked about (the free services allow few requests and tokens a minute)
 const NAME_FLAG = /^(new_rto_list|new_vehicle_makes)\b.*\bnot in the\b/i;      // the converter's flag for a group name the master lacks
 
 export const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -320,7 +322,7 @@ export class Agent {
         outputs: { run, upload: path.basename(res.upload), review: res.review ? path.basename(res.review) : null, rows: report.rows, flagged: report.flagged, at: now() },
       });
       store.addEvent(jobId, 'run', `Run ${run} finished: ${count(report.rows)} rows, ${count(report.flagged)} flagged for manual review.`);
-      const { rerun } = this.#review(job, script, report, masters, run);
+      const { rerun } = await this.#review(job, script, report, masters, run);
       if (rerun) continue;                                 // names mapped from memory: write the upload again with them
       this.#settle(jobId);
       this.#cleanRuns(jobId, run);
@@ -409,14 +411,33 @@ export class Agent {
     return open;
   }
 
-  /** The optional advisor (a language model) may propose an answer for something memory knows nothing about. It only proposes: the person decides. */
+  /** The optional advisor (a language model) may propose an answer for something memory knows nothing about. It only proposes: the person decides. false = it could not be asked. */
   async #advise(job, script, card) {
-    if (!this.advisor) return;
+    if (!this.advisor) return true;
     try {
       const s = await this.advisor.suggest({ script, type: card.type, payload: card.payload });
       if (s) this.store.updateCard(card.id, { suggestion: { ...s, source: 'advisor' } });
+      return true;
     } catch (e) {
       this.store.addEvent(job.id, 'info', `The advisor could not help: ${String(e.message).slice(0, 200)}`);
+      return false;
+    }
+  }
+
+  /** The new name and note cards memory had nothing for: the ones with the most rows first, one after another (never a burst), at most MAX_ADVICE. Two failures in a row end it for this run. */
+  async #adviseNew(job, script, ids) {
+    if (!this.advisor) return;
+    const cards = ids.map((id) => this.store.getCardById(id))
+      .filter((c) => c.type !== 'alias' || c.payload.closest.length)          // a name with no master name to choose from: nothing to ask
+      .sort((a, b) => b.payload.rows - a.payload.rows)
+      .slice(0, MAX_ADVICE);
+    let failures = 0;
+    for (const card of cards) {
+      failures = (await this.#advise(job, script, card)) ? 0 : failures + 1;
+      if (failures === 2) {
+        this.store.addEvent(job.id, 'info', 'The advisor is not answering: the other cards of this run get no suggestion.');
+        return;
+      }
     }
   }
 
@@ -434,10 +455,11 @@ export class Agent {
 
   // ------------------------------------------------------------------ after a successful run
   /** Names the master lacks and notes that need a decision become cards; mappings made before are applied by themselves. Returns { rerun } when the upload must be written again. */
-  #review(job, script, report, masters, run) {
+  async #review(job, script, report, masters, run) {
     const { store, memory } = this;
     let rerun = false;
     const sheet = (name) => report.sheets?.[name] || [];
+    const unknown = [];                                      // the new open cards memory has no suggestion for: the advisor may have one
 
     for (const u of report.aliases_used || []) {                  // mappings this run applied: keep the trail
       const key = aliasKey(u.kind, u.name);
@@ -477,7 +499,8 @@ export class Agent {
           continue;
         }
         const suggestion = m.suggestion ? { ruleId: m.suggestion.rule.id, score: m.suggestion.score, to: m.suggestion.to, source: 'memory' } : null;
-        store.addCard(job.id, { type: 'alias', key, payload, status: 'open', suggestion });
+        const id = store.addCard(job.id, { type: 'alias', key, payload, status: 'open', suggestion });
+        if (!suggestion) unknown.push(id);
         store.addEvent(job.id, 'ask', `The ${KIND_LABEL[kind]} "${name}" is not in the master (${count(payload.rows)} rows).`);
       }
     }
@@ -511,7 +534,7 @@ export class Agent {
           : `A note you explained before is still flagged (rule #${known.id}).`);
         continue;
       }
-      store.addCard(job.id, { type: 'note', key, payload, status: 'open' });
+      unknown.push(store.addCard(job.id, { type: 'note', key, payload, status: 'open' }));
       store.addEvent(job.id, 'ask', `A note the converter could not apply (${count(payload.rows)} rows): ${payload.text.slice(0, 120)}`);
     }
     for (const text of report.notes_silenced || []) {                    // notes the person resolved: the converter did not flag them (one card per issue, whatever number it carries)
@@ -533,6 +556,7 @@ export class Agent {
       if (c.status !== 'open') continue;
       if ((c.type === 'alias' && !wanted.has(c.key)) || (c.type === 'note' && !noted.has(c.key)) || c.type === 'failure') store.deleteCard(c.id);
     }
+    await this.#adviseNew(job, script, unknown);
     return { rerun };
   }
 
