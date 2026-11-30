@@ -41,6 +41,13 @@ def wrapper(profile):
 
 
 def main(argv):
+    if any(a in ("-h", "--help") for a in argv):
+        print(__doc__)
+        return 0
+    unknown = [a for a in argv if a != "--check"]
+    if unknown:                                         # like make_profiles.py: anything but --check used to write every flow
+        print(f"unknown option(s) {' '.join(unknown)}: run with no option to write the flows, or --check to compare them. Nothing was written.", file=sys.stderr)
+        return 2
     os.makedirs(FLOWS, exist_ok=True)
     stale = 0
     for key in ps.INSURERS:

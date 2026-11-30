@@ -1,13 +1,11 @@
-# AI edge-case resolver: audit and proposal (30 Nov 2026, revision 2)
+# AI edge-case resolver: audit and proposal (30 Nov 2026, revision 3)
 
-**Status: waiting for your approval.** No converter, script, test, baseline, setting or upload has been changed. This revision adds your [master playbook](MASTER_PLAYBOOK.md) and your five decisions, and checks the playbook against today's outputs.
+**Status: Stage 0 approved and built** (results in section 10). No converter was changed. This revision adds your second answers to your [master playbook](MASTER_PLAYBOOK.md) and the decisions.
 
-## 0. Act on this first: the web app still sends notes to a hosted model
+## 0. The hosted advisor: switched off
 
-- The web app is running (started 28 Nov) with its AI advisor on and auto-apply on: model `openai/gpt-oss-120b` at `api.groq.com`.
-- That conflicts with decision 1. Each card the web memory cannot answer is sent to Groq, and a confident answer can apply by itself.
-- Recommended: `ADVISOR=0` and `ADVISOR_AUTO_APPLY=0` in `webapp\.env`, then restart the app. **Not changed: it needs your yes.**
-- Development sessions are hosted too. The 30 Nov audit read flagged note texts and grid labels in this hosted Claude session, before decision 1. The checks for this revision printed counts and portal values; they used code and project documents, which quote some grid wording. The claude-mem plugin also records what these sessions read (which model summarises it: not checked). Question 2 asks where the line is.
+- Switched off on 30 Nov: `ADVISOR=0` and `ADVISOR_AUTO_APPLY=0` in `webapp\.env`, and the app restarted through the project's preview configuration. Its start-up log shows no advisor, and it had no outbound connection when checked. `tools\preflight\local_only_check.py` checks this from now on.
+- Interactive Claude Code sessions, `/review-insurer` and `/fix-grid` included, are permitted (your answer). The 30 Nov audit had already read flagged note texts in this session.
 
 ## 1. Your decisions (30 Nov)
 
@@ -16,6 +14,14 @@
 3. Skip the Royal Sundaram pilot; build the shared architecture and pilot Shriram.
 4. Re-open the 28 Nov "keep flagged" notes for the resolver; every AI proposal goes to the "AI readings" sheet first, never straight into the upload.
 5. Do not touch the ICICI converter; never run `run_tests.py --all`; include the Liberty green highlight and the SBI list as standalone code fixes.
+
+Second round (30 Nov):
+
+6. "Local only" covers automated scripts, batch runs and the web app; interactive Claude Code sessions are permitted.
+7. Two playbook rules added: an IRDA payout is On OD at 15; the `>` symbol shifts each age boundary by .01.
+8. Liberty stays as it is: 43.5T on every GEO.
+9. Skill observations 3 and 9 to 18 applied; 2 and 4 parked; 1, 5, 6, 7 and 8 left open.
+10. Stage 0 approved: commit the non-ICICI work, build the tools and tests, change no converter, bless nothing.
 
 ## 2. Audit, refreshed on today's outputs
 
@@ -74,7 +80,7 @@ What holds the notes back (the first audit's grouping; a row with two kinds coun
 
 **SBI school-bus decline list (600 rows).** The note names 25 clusters. All 25 match grid clusters, and all already pay 0, in our output and in your accepted November upload. The fix adds the list to the existing declined-cluster cross-check and removes the flag from all 600 rows. **No rate changes.** If a named cluster pays in a later month, or the list cannot be matched, the rows are flagged again. It replaces your earlier rule that this list stays flagged.
 
-**Liberty green highlight (5,880 rows).** The note allows HCV3 up to 43.5T for the GEOs highlighted in green. Today every GEO's 20T-and-above rows run to 43.5T, and your September upload does the same. Applying the note: the 17 green GEOs keep 43.5T (680 rows), the other 25 stop at 40T (**1,000 rows change**, against 920 rows of your upload), and the flag leaves all 5,880 rows. If the note is present but no green GEO is found, the rows stay flagged. The July grid is checked as well before any bless. **Question 3.**
+**Liberty 43.5T note (5,880 rows): decided.** The note names the GEOs highlighted in green (17 of 42); you decided to keep 43.5T on every GEO, as the converter and your September upload write it. No colour rule is built. What remains is removing the note's flag from the 5,880 rows (a small converter change, no rate changes), checked on the July grid too before any bless.
 
 ## 5. Architecture (local only)
 
@@ -100,29 +106,31 @@ proposal -> code validators -> "AI readings" sheet -> your approval -> (Stage 3)
 3. **Your approval**, one decision per group of changes. Nothing applies by itself.
 4. **Three stores:** a typed rule file (code changes only for new structure), a local correction memory used as examples for the model, and a regression case from the approved rows (blessed only on your yes).
 
-No Claude agents run in this loop. The existing `/review-insurer` flows use Claude agents (question 2).
+No Claude agents run in this automated loop. The `/review-insurer` flows use Claude agents in interactive sessions, which you permit.
 
 ## 7. Stages
 
-**Before any code**
+**Before any code (done)**
 
-- Today's uncommitted work (ICICI, SBI, web app, skills and shared documents) is committed by you, or by me on your yes, so Stage 0 stays separate. Local commits only; no push.
-- The regression is not green today. Of 26 cases, 3 differ from their recorded counts: United April (flagged 471, now 451), Go Digit October (flagged 10, now 90), Go Digit November (rows 134,179, now 134,310; flagged 436, now 828 - the 18 Nov work you never approved). Stage 0 therefore compares with a frozen copy of today's outputs.
+- The non-ICICI work is committed as `9b72187` on the new local branch `stage0-foundations` (not pushed). The ICICI session's work stays uncommitted.
+- The regression is not green: 2 of 26 cases differ, Go Digit October (flagged 10, now 90) and November (rows 134,179, now 134,310; flagged 436, now 828 - the 18 Nov work you never approved). An earlier version of this line also named United April; that was my counting mistake.
 
-**Stage 0: foundations, no model, no existing converter edited**
+**Stage 0: foundations, no model, no existing converter edited (built; section 10)**
 
 | New file | Does |
 |---|---|
-| `docs\master-playbook.md` | the playbook, moved from `reviews\` |
+| `docs\master-playbook.md` | the playbook; `reviews\MASTER_PLAYBOOK.md` keeps the same rules |
+| `tools\preflight\local_only_check.py` | is any automated part sending data to a hosted model |
+| `tools\preflight\standing_notes.py`, `standing_reviewed.json` | a "no action" note that holds a number needs a reason |
 | `tools\edge_cases\capture.py` | runs a converter through a wrapper that records each flag, its rows and grid row; the upload must be byte-identical to a plain run |
 | `tools\edge_cases\triage.py`, `blockers.json` | blocker and earlier decision per note; re-opened ones marked |
 | `tools\preflight\preflight_check.py` | range, verbatim-name, combined-value, routing and age report on any upload; never edits a file |
 | `tools\preflight\mom_diff.py` | this month's raw grid against last month's: sheets, headings, row labels, notes, make conditions, RTO cluster mappings; hidden content ignored; labels only; Excel first, PDF later |
 | `tools\edge_cases\README.md`, `tests\edge_cases_tests.py`, `tests\preflight_tests.py` | usage and tests, including refusal cases |
 
-Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md` (the tools), `CLAUDE.md` (one index line). Not touched: converters, the shared block (the regression check requires it identical in every script, so a change there would change ICICI), baselines, `output\`, `master\`, the web app. Shriram first, then the rest. Exit: byte-identical uploads; the new tests pass.
+Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md`, `CLAUDE.md` (an index line and the local-only guardrail); your decisions in the decision log, the Liberty and Magma skills and references; the approved observations (review tooling, skill and documents). Not touched: converters, the shared block (the regression check requires it identical in every script, so a change there would change ICICI), baselines, `output\`, `master\`, web app code.
 
-**Stage 0b: the two code fixes**, each on its own: backup, smallest change, test, row diff shown to you, the insurer's regression cases, an earlier month checked, bless only on your yes. Liberty waits for question 3.
+**Stage 0b: small code changes, each on its own** (backup, smallest change, test, row diff shown to you, the insurer's regression cases, an earlier month checked, bless only on your yes): the SBI school-bus list (600 flags, no rate change) and removing the Liberty 43.5T flag (5,880 flags, no rate change). Not started.
 
 **Stage 1: feedback loop, then playbook rules.** Rules are switched on insurer by insurer as you answer questions 4 to 9, each with its row diff first. Anything needing the shared block waits until the ICICI work is committed.
 
@@ -141,14 +149,26 @@ Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md` (the 
 
 | # | Needed before | Question | My recommendation |
 |---|---|---|---|
-| 1 | now | Switch the hosted web advisor and auto-apply off? | yes |
-| 2 | now | Does "local only" also cover development sessions (reading grid labels and notes to write converters) and the `/review-insurer`, `/fix-grid` flows? | your call; if yes, say how converter work should be done |
-| 3 | Stage 0b | Liberty: 43.5T only on green GEOs, or keep it everywhere and just clear the flag? | as the note says: green only |
-| 4 | Stage 1 | Routing table or the grid's own basis (IRDA = On OD 15, "OD + TP" cells) when they differ? | the grid's basis; your table when the grid is silent |
+| 1 | now | Switch the hosted web advisor and auto-apply off? | **done** |
+| 2 | now | Does "local only" also cover development sessions and the review flows? | **answered:** no, interactive sessions are permitted |
+| 3 | Stage 0b | Liberty: 43.5T only on green GEOs, or everywhere? | **answered:** everywhere; removing its flag needs a small converter change |
+| 4 | Stage 1 | Routing table or the grid's own basis when they differ? | **half answered:** IRDA is On OD 15. Still open: "OD + TP" cells and other stated bases (recommended: the grid's basis) |
 | 5 | Stage 1 | Add 0% rows for declined and blank cells to Shriram too, unlike your accepted upload? | yes from the next month, after you see the added rows |
 | 6 | Stage 1 | ICICI Council Call rows: stay in the upload or move to the review sheet? | keep rows code can write; review sheet for those it cannot |
-| 7 | Stage 1 | Liberty ages: keep 0-1.01 or move to 0-1? | keep, matching your uploads |
+| 7 | Stage 1 | Liberty ages: keep 0-1.01 or move to 0-1? | **answered** by the `>` rule: 0-1.01 stays |
 | 8 | Stage 1 | Exact decimals for Royal Sundaram Private Car too? | yes, your newer rule |
 | 9 | Stage 1 | "Hard" name check: block the file or flag the rows? Please also export a fresh make/model master. | flag and list loudly; never upload a flagged row |
 | 10 | Stage 2 | Re-open IndusInd's 20 to 26 Nov decisions too? | no: they need portal fields or groups |
 | 11 | Stage 2 | Measure the 95% as rows unflagged and left unchanged by the testing team, per upload? | yes |
+| 12 | Stage 1 | Oldest age band: the `>` example ends at 99; Liberty ends at 15.01 (comprehensive) and 20.01 or 25.01 (SATP), as your upload does. Change? | keep the grid's limits |
+| 13 | Stage 1 | IRDA "always 15%": should Magma's two-wheeler rows with CPA stay 13 (15 less the CPA cut, 1,970 rows)? | keep 13: your playbook says it matches Magma today |
+
+## 10. Stage 0 as built: results (30 Nov)
+
+- Verified in a disposable copy without the output folder. Your uploads in `output` are identical before and after (23 files, same checksums). No `--all`; nothing blessed.
+- Regression: 24 of 26 cases match their baselines; the two Go Digit cases differ as above.
+- Quick test suites: 34 of 36 pass, the two new ones included (23 and 40 checks). `rsa_tests_notes.py` fails the same way on the commit made before Stage 0 (the "valid till" date wording). `llm_proposer_tests.py` needed git, which the copy lacked, and passes with it.
+- Capture: all 12 current uploads are byte-identical to plain runs; grid rows are traced in the Shriram broker, Shriram two-wheeler and Go Digit converters.
+- Triage: 132 notes, none unsorted; 36 re-opened for the resolver.
+- Upload checks on today's outputs: hard findings only about make names (the master export is dated 25 Oct; some Shriram cells hold the "new mapping" warning). Worth a look: age bands of one card with gaps or overlaps (Go Digit, ICICI commercial vehicle, Shriram), and Magma's 1,970 two-wheeler rows on OD 13.
+- Standing notes holding a number: 27; 11 have no checked reason yet.

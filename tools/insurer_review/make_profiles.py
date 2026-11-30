@@ -88,8 +88,12 @@ def script_profile(key, file, facts, all_cases, subjects, web, tests):
     last = mine[-1]
     folder = re.search(r'(?m)^OUTPUT_FOLDER\s*=\s*"([^"]+)"', read(file))
     subject = next((subjects[c["name"]] for c in mine if c["name"] in subjects), None)
+    args, answers = last["args"], last["answers"]
+    if facts.get("recipe_named"):                       # the tested answers passed as named options, so the rebuild never depends on the order of questions
+        args = [*args, *facts["recipe_named"], "--no-prompt"]
+        answers = []
     return dict(file=file, product=facts["product"], inputs=inputs, dates=dates, ref_option="--ref", out_option="--out", no_prompt_option="--no-prompt",
-                recipe=dict(case=last["name"], args=last["args"], answers=last["answers"], how=HOW), default_output_folder=("output\\" + folder.group(1)) if folder else "output",
+                recipe=dict(case=last["name"], args=args, answers=answers, how=HOW), default_output_folder=("output\\" + folder.group(1)) if folder else "output",
                 regression_cases=[c["name"] for c in mine], tests=tests, structure_shift_subject=subject, web_app_id=web.get(file))
 
 
@@ -135,6 +139,13 @@ def dumps(profile):
 
 
 def main(argv):
+    if any(a in ("-h", "--help") for a in argv):
+        print(__doc__)
+        return 0
+    unknown = [a for a in argv if a != "--check"]
+    if unknown:                                         # any other call used to WRITE every profile (30 Nov 2026): refuse, write nothing
+        print(f"unknown option(s) {' '.join(unknown)}: run with no option to write the profiles, or --check to compare them. Nothing was written.", file=sys.stderr)
+        return 2
     os.makedirs(ps.PROFILES, exist_ok=True)
     stale = 0
     for key in ps.INSURERS:

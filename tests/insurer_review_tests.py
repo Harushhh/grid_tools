@@ -239,6 +239,13 @@ import make_flows  # noqa: E402
 import re  # noqa: E402
 
 check("the nine per-insurer flows are exactly what make_flows.py writes from the profiles (nothing stale, none edited by hand)", make_flows.main(["--check"]) == 0)
+generated = glob.glob(os.path.join(ps.PROFILES, "*.json")) + glob.glob(os.path.join(make_flows.FLOWS, "*-review.js"))
+stamps = {p_: os.path.getmtime(p_) for p_ in generated}
+codes = [make_profiles.main(["--bogus"]), make_profiles.main(["--help"]), make_flows.main(["--bogus"]), make_flows.main(["-h"])]
+check("the generators refuse an option they do not know and write nothing (only no option writes; --check compares)", codes == [2, 0, 2, 0] and stamps == {p_: os.path.getmtime(p_) for p_ in generated}, codes)
+sbi_recipe = json.load(open(os.path.join(ps.PROFILES, "sbi.json"), encoding="utf-8"))["scripts"][0]["recipe"]
+check("the SBI rebuild passes the premium slabs by name and asks nothing, so a run with other questions cannot swallow an answer",
+      sbi_recipe["answers"] == [] and {"--pc-slab", "--cv-slab", "--no-prompt"} <= set(sbi_recipe["args"]), sbi_recipe["args"])
 engine = open(os.path.join(ROOT, ".claude", "workflows", "insurer-review-engine.js"), encoding="utf-8").read()
 meta_titles = re.findall(r"\{\s*title:\s*'([^']+)'", engine.split("// ----", 1)[0])
 called = re.findall(r"phase\('([^']+)'\)", engine)

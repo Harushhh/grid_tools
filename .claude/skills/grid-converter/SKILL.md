@@ -48,6 +48,9 @@ Known scripts: Liberty, Magma, RSA GCV 4W comprehensive, RSA Private Car, United
    With a keyboard it asks numbered questions about the GRID; without one use `--no-prompt` and the question becomes the error message.
    Never overwrite a file in `output\` the user may have uploaded.
 4. Read the summary: rows per product, `MANUAL REVIEW` flags, every `WARNING` (a warning is a table or payout the file does not contain), duplicate keys.
+   Before deciding anything about the flags, sort the distinct NOTES by what holds each back and by your earlier answers (`tools/edge_cases/capture.py`, then `triage.py`): the unit of work is the note, never the row count.
+   Check the new grid against last month's with `tools/preflight/mom_diff.py`, and the upload with `tools/preflight/preflight_check.py` (the playbook, `docs/master-playbook.md`).
+   Before answering or closing a web job's open cards, convert its stored grid with the current converter: if the rows differ from the job's upload, re-run the job instead of closing it (closing does not refresh an old upload).
 5. Verify independently of the script: pick 3-5 cells in the source and confirm the matching output rows (Liberty x100, Magma already percent, PO = PI - 7).
 6. If the circular carries group names that change per month (United), check `CIRCULAR_GROUPS` has the new circular's entry.
 7. Report (section 6), then **learn** (section 7).
@@ -58,6 +61,7 @@ Follow `/fix-grid` (`.claude/commands/fix-grid.md`): reproduce with `--no-prompt
 back up the script to `backups\`, make the smallest edit, prove it (re-run, spot-check, `check_regressions.py` = `ALL OK`), report, then learn.
 Prefer making the script ask a question over hard-coding this month's answer; a note that cannot be turned into logic needs no code - it is flagged in `remarks`.
 If you edit the shared block (between `# %% ---- QUESTIONS` and `# %% ---- READING THE ...`), edit it in ONE script and run `sync_shared.py`.
+Checklist for any NEW reader, or a rule that reads a note or a column: it finds them by their words (never by a sheet's name alone), takes the LOWEST of twin columns (a heading written twice, never the first), and passes the structure-shift suite for that script (`SHIFT_ONLY=<subject>`) before the other tests.
 
 ## 4. Job C - a new insurer or product
 
@@ -89,11 +93,13 @@ rules shown instead of said - this is where the system learns most (Shriram, 4 N
 3. **Trace each difference to its grid row.** Keep the grid row number on every output row (a throw-away tracer in the scratchpad that wraps `settle_duplicates`), group the differences by grid row and read that row's text
    (UW remarks, REMARKS 1, the notes beside it). The cause is nearly always a sentence the script flagged, or read differently from the user.
 4. **Fate table of the flags.** For every `Manual Review Required` note: was its row kept as written, edited, or removed in their file? Kept = a standing note or a rule that changes nothing; edited / removed = a rule to build.
+   A standing (no action) note has no flag, so test the list against the differences too: search the words of every changed value in it (`tools/preflight/standing_notes.py` lists the numeric ones). A standing note that explains a difference is a rule to build and an entry to remove (twice it was: SBI, ICICI).
 5. **Classify every difference**: (a) a note I flagged and they resolved -> a RULE; (b) a note I read wrongly -> fix the rule; (c) a choice the grid does not show (their group name, their working column) -> use the group they chose when it is in the master, else ask;
    (d) their mistake, or something the document contradicts -> the document wins: list it and ask once (their answer is then a decision row). Build each rule from the WORDS of the note (patterns that use up the words they understand;
    leftover words or numbers stay flagged) - never from this month's row numbers, so next month's rewording is caught too.
 6. `grid_doctor.py check` lists new and edited notes: resolve EVERY one, including those on sheets the script never reads.
 7. **Prove it**: the rebuilt output equals their file except what is listed as theirs or as the document's; a test for every rule (change the code and watch the test fail); after the user accepts, the month becomes a regression case (`learn.py case`, `--bless` only on their yes) and `grid_doctor.py snapshot`.
+   **On data the rules did not come from:** run the old and the new converter on the most recent EARLIER month's grid against its answer key and report the cards gained and lost, each loss explained. And before scoring anything against a verified export, check that it differs from the do-nothing output on exactly the disputed rows: where it is equal it cannot judge a reading - ask the person.
 8. Report the differences by cause, say plainly which are the document's against theirs, ask the ONE question you need - then learn (section 7).
 
 ## 6. The rules that decide most cases (why they exist is in AGENT_CONTEXT.md)

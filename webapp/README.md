@@ -149,6 +149,8 @@ Mount a volume at `/data`, and the master exports at `/app/master` so a new expo
 
 ## Known limits
 
+* A job's upload does not refresh when a converter's rules change: before answering or closing a job's open cards, convert its stored grid with the current converter and re-run the job if the
+  rows differ (closing it would mark an old upload done).
 * One shared password, not user accounts: the timeline says what the agent did, not who clicked. One server process (SQLite, jobs run on the same machine; `MAX_PARALLEL_RUNS` at a time).
 * The database is Node's built-in `node:sqlite`, which Node 24 still calls experimental (the app uses only prepared statements; `db.js` is the one place to swap in another driver).
 * The master lists are the two workbooks in `master/` (the portal's exports), read at start and whenever they change on disk; the app does not fetch them from the portal. Update them
@@ -164,6 +166,9 @@ Mount a volume at `/data`, and the master exports at `/app/master` so a new expo
 3. Run `python check_regressions.py` and `python tests/service_tests.py`.
 
 ## Optional: a language-model advisor
+
+**Local only (the user, 30 Nov 2026):** this app sends no insurer note or label to a hosted model. `ADVISOR=0` in `webapp\.env` since that day; only a model on this machine (a loopback
+`ADVISOR_BASE_URL`) may be switched on. Check with `tools\preflight\local_only_check.py`, and restart the app after changing `.env`. The text below describes how the advisor works.
 
 Off by default, and nothing depends on it. With `ADVISOR=1` and a key, a card that memory knows nothing about may carry a *suggestion* from a model:
 
@@ -197,6 +202,9 @@ wrong, so check the upload before you use it. No confidence lifts these limits (
   money, a vehicle or make, a place, or who is allowed or declined stays flagged. Explanations are never written by the model.
 
 The last allowed round of a job never auto-applies.
+
+**Before any new path that fills in a name or a rate by itself** (an auto-apply, a fallback, a replayed answer): write its refusal tests first, from near-miss pairs (a word more, a changed
+sign, another order), and say what MAY differ, never only what must not. A limit that compared one attribute let a look-alike group through on 6,480 rows (28 Nov 2026).
 
 Set it up in `webapp\.env` (examples in `.env.example`):
 

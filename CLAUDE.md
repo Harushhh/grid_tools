@@ -18,6 +18,7 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 10. **Never touch `C:\Users\Harsj\insurance-broker-portal1`.** The web app and the portal stay separate projects. A password is never stored.
 11. **Insurer work:** load the skills `grid-converter` AND `<insurer>-grid` before you ask the user anything. After every grid run the learning protocol (`AGENT_CONTEXT.md` section 12) and keep that insurer's `.md` and skill true in the same job (`learn.py skill`; a rule the user gives also goes into the decision log). A new script gets its skill and its `.md` in the same job.
 12. **Token hygiene** (this runs on a Pro plan): do not read a 1,400-line script top to bottom - `grep` for the function named in the error and read just that function. Do not dump whole sheets - use `grid_doctor.py dump` and read specific cells with openpyxl. Run `check_regressions.py` once at the end, not after every edit (`--only <case>` while iterating).
+13. **Local models only** in every automated script, batch run and the web app (no insurer note or label goes to a hosted model on its own); interactive Claude Code sessions are permitted (the user, 30 Nov 2026). Check: `tools/preflight/local_only_check.py`.
 
 ## Main commands
 
@@ -39,6 +40,7 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 
 | Section | When to read it |
 |---|---|
+| [Master grid-converter playbook](docs/master-playbook.md) | The user's conversion rules for every insurer (the target, switched on rule by rule) and the open points; checked by `tools/preflight/`, flagged notes captured by `tools/edge_cases/`. |
 | [Project conventions](docs/project-conventions.md) | Insurer work or a new script: skills, one reference per insurer, rule-based docs, the Job E review flows, behaviour every script shares. |
 | [When a grid's format changes](docs/fixing-a-grid.md) | A grid stopped converting or converts differently: the self-healing job behind `/fix-grid`. |
 | [Rules for any fix](docs/fixing-a-grid.md) | Before editing any converter: the full rules for any fix. |

@@ -45,7 +45,9 @@ FACTS = {
     "sbi": dict(
         display_name="SBI General",
         scripts={"sbi_grid_to_config.py": dict(product="the broker grid: one wide rate sheet plus the high-end enabler and the declined lists",
-            inputs={"--grid": dict(name="grid", kind="xlsx", required=True, notes="the broker grid workbook; the two premium-slab questions are answered with --pc-slab and --cv-slab (asked every month by decision)")})},
+            inputs={"--grid": dict(name="grid", kind="xlsx", required=True, notes="the broker grid workbook; the two premium-slab questions are answered with --pc-slab and --cv-slab (asked every month by decision)")},
+            # the rebuild passes the slabs by NAME and asks nothing: positional answers stopped a user's run that asked other questions (30 Nov 2026); another month's slabs: --set pc-slab=... --set cv-slab=...
+            recipe_named=["--pc-slab", "1L-3L", "--cv-slab", "3L-4.99L"])},
         user_managed_columns=["id", "remarks", "user_id"],
         naming="new_rto_list = the cluster name of the grid (cluster mode: 'MH - M'); in group mode SBI_OCT26_<cluster>; two-wheeler rows always carry user_id 2966 by decision, the user's own export may carry another id on them",
         where_logic_lives=[

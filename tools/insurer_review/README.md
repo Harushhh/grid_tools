@@ -62,3 +62,5 @@ per-insurer flow only adds `insurer`). After any change run `tests/insurer_revie
 - No cell address, row number, column letter, fixed index or month in code or documents. Places are found by labels and by a rule that finds them.
 - Nothing is written under `output\`, nothing is pushed, no baseline is blessed by a flow.
 - A check that was already red before the change (for example the two Go Digit cases whose baselines hold the 11 Nov state) is not blamed on the change: bytes are compared with the committed script.
+- A new rule is proved on data it did not come from: the old and the new converter on the most recent EARLIER answer key, with the cards gained and lost and each loss explained, before it is reported.
+- A verified export can judge a reading only where it differs from the do-nothing output on the disputed rows; where it is equal, you say what is right.

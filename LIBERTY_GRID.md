@@ -65,6 +65,8 @@ Payout = payin - 7, floor 0 (the standing rule). Every cell is a fraction: payin
 
 Text above or beside a table that is not in `STANDING_NOTES` is flagged `Manual Review Required: [text]` on the rows of that sheet, never guessed, never asked about, never a stop. Example: the grid note `HCV3 upto 43.5T for the GEOs highlighted in green` is a colour rule the script cannot see - it is flagged on the rows of the CV above-7.5-T sheet (5,880 and 5,600 flagged rows in the two regression cases). A note the person resolved in the web app is never flagged again.
 
+**Decided 30 Nov 2026:** HCV3 stays up to 43.5T on EVERY GEO (as written now and in the September upload), not only on the GEOs highlighted in green; no colour rule is built. The note's flag stays until a converter change removes it.
+
 ## 7. Edge cases and what the script does
 
 | Situation | What happens |

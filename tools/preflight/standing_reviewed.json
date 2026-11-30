@@ -1,0 +1,38 @@
+{
+ "about": "Standing notes that hold a number: why each needs no action. 'not yet reviewed' = listed, not judged.",
+ "notes": {
+  "magma_grid_to_config.py": {
+   "Mentioned grid is on overall motor buisness volume of 1st year earned premium": "not yet reviewed (listed 30 Nov 2026)",
+   "CPA Premium will not be considered for outgo if less than Rs 450": "not yet reviewed (listed 30 Nov 2026)",
+   "For 2W, outgo will reduce by 2%, if CPA taken": "applied by the converter's two-wheeler CPA cut (MAGMA_GRID.md): CPA rows carry 2 points less",
+   "The following make and model combinations will be considered under GCV 20 to 40": "not yet reviewed (listed 30 Nov 2026)",
+   "Each slab will be reduced by 1%": "not yet reviewed (listed 30 Nov 2026)",
+   "Top 4 Slab will be same & last slab will be -1": "not yet reviewed (listed 30 Nov 2026)"
+  },
+  "rsa_pvtcar_to_config.py": {
+   "25% business share from Top variant models": "not yet reviewed (listed 30 Nov 2026)",
+   "50% business share from Top variant models": "not yet reviewed (listed 30 Nov 2026)"
+  },
+  "sbi_grid_to_config.py": {
+   "All imported makes & Volvo, MAN, AMW, Mercedes, Eicher (above 3.5T), Isuzu, Bharat Benz, Hyundai, SCANIA": "not yet reviewed (listed 30 Nov 2026)",
+   "For above 12 T allowed make are Tata, AL & Mahindra only": "not yet reviewed (listed 30 Nov 2026)",
+   "1+5 Tw not allowed": "not yet reviewed (listed 30 Nov 2026)",
+   "Payout of 2% to be deducted on 12+1 seater, full payout to be applied for 18+1-seater and above": "checked 30 Nov 2026 on the November upload: every paying school-bus card pays 2 points more at 18+ seats than at 12-17, so the deduction is already in the grid's cells",
+   "Seating capacity 12+1 and above": "checked 30 Nov 2026 on the November upload: school-bus rows exist only from 12 seats up, as the header bands say",
+   "Below 12 seating capacity school bus is not allowed": "checked 30 Nov 2026 on the November upload: no school-bus row below 12 seats is written"
+  },
+  "shriram_2w_to_config.py": {
+   "Less than or equal to 180CC Vehicle only": "not yet reviewed (listed 30 Nov 2026)"
+  },
+  "icici_grid_to_config.py": {
+   "Wherever the commission is mentioned as 0%/Decline, there would be no amount released": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "Short period tractor policy will be at 0% commission": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "Any segment not mentioned in the grid will be at 0% commission": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "TW Grid for 1+1,2+2,3+3, SAOD, AOTP is applicable for all makes and all fuel types": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "For EV New (1+5) grid, there is no differentiation in bikes and scooters": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "Scooter discount upto 30%. For deviation, please check with RUW": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "Min expceted CPA attachment is 80%": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)",
+   "For 1+5 & 5+5 TW, New TW grid will be applicable": "not yet reviewed (listed 30 Nov 2026; the reason is in the ICICI work that is not committed yet: STANDING_WHY)"
+  }
+ }
+}

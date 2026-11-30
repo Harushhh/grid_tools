@@ -1,0 +1,35 @@
+{
+ "about": "What holds each flagged note back, and what the person already decided. First matching rule wins; patterns are searched in the note's words, ignoring case. insurer '*' = every insurer. Labels and words only: never a cell address, row number or column letter.",
+ "categories": {
+  "missing_group": {"label": "A portal group or master name is missing", "next": "Create the group in the portal and export a fresh master; a rule then applies it", "resolver": "attempt: draft the rows for once the group exists"},
+  "no_column": {"label": "No upload column can express it", "next": "Stays flagged unless the portal gets a field", "resolver": "attempt: expected answer is that it cannot be expressed"},
+  "not_in_document": {"label": "Not in the document, or the grid and the note disagree", "next": "Ask the insurer", "resolver": "attempt: expected answer is that information is missing"},
+  "needs_rule": {"label": "Needs an encoding rule from you", "next": "Your Royal Sundaram discount rule (skipped for now)", "resolver": "skip: Royal Sundaram is skipped by your decision"},
+  "confirm": {"label": "The row is written; the flag asks you to check it", "next": "Check the written row", "resolver": "attempt: a second reading that reports disagreements"},
+  "code_fix": {"label": "A converter change settles it", "next": "Change the converter (Stage 0b)", "resolver": "skip: code, not the model"},
+  "unsorted": {"label": "Not sorted yet", "next": "Add a rule to tools\\edge_cases\\blockers.json", "resolver": "attempt"}
+ },
+ "rules": [
+  {"insurer": "*", "category": "missing_group", "pattern": "not in the (make / model|RTO) master|no RTO group in the master|new mapping needs to be created"},
+  {"insurer": "liberty", "category": "code_fix", "pattern": "highlighted in green"},
+  {"insurer": "rsa", "category": "needs_rule", "pattern": "^\\d+\\. (Discounts?|The discounts?|Additional 2% payout)"},
+  {"insurer": "united", "category": "no_column", "pattern": "no sub_product|no class for it"},
+  {"insurer": "united", "category": "not_in_document", "pattern": "annexure"},
+  {"insurer": "shriram", "category": "confirm", "pattern": "fixed rupee payout"},
+  {"insurer": "godigit", "category": "no_column", "pattern": "Consider all RTOs as Good UK' for E-Rickshaw': the sentence|is not applied \\(which RTOs|horsepower|TPPD reduction"},
+  {"insurer": "godigit", "category": "not_in_document", "pattern": "not a discount text this script knows|does not name the age group|Few RTOs"},
+  {"insurer": "sbi", "category": "missing_group", "pattern": "UP78 rto|models 3718|TN.C \\(TAMIL NADU|Rest of TN Grid|^J&K for GCV|WB - K \\(Kolkatta\\)"},
+  {"insurer": "sbi", "category": "code_fix", "pattern": "^Decline Cluster"},
+  {"insurer": "sbi", "category": "not_in_document", "pattern": "the grid pays nothing for|the note allows only the listed clusters"},
+  {"insurer": "icici", "category": "missing_group", "pattern": "Maruti in SCV|^Garbage van"},
+  {"insurer": "icici", "category": "no_column", "pattern": "^For Cranes|^OLA & UBER|private carrier at 0%"},
+  {"insurer": "icici", "category": "confirm", "pattern": "^Council call|^Written from the Council Call"},
+  {"insurer": "indusind", "category": "missing_group", "pattern": "Jeeto"},
+  {"insurer": "indusind", "category": "no_column", "pattern": "Hygiene|Specific Deals|Contest|Volume Grid|Payout applicability|Kaali Pili"}
+ ],
+ "decisions": [
+  {"insurer": "indusind", "pattern": "Hygiene|Specific Deals|Contest|Volume Grid|Payout applicability|Kaali Pili|Indore|Jeeto|Taxi_all_Ex_Maruti", "date": "20-26 Nov 2026", "ruling": "keep flagged", "resolver": "skip: your 20-26 Nov decision (re-opening it is an open question)"},
+  {"insurer": "liberty", "pattern": "highlighted in green", "date": "30 Nov 2026", "ruling": "keep 43.5T on every GEO; removing the flag needs a converter change, not yet made", "resolver": "skip: decided"},
+  {"insurer": "sbi", "pattern": "^Decline Cluster", "date": "30 Nov 2026", "ruling": "asked as a code fix; it changes no rate; not yet made", "resolver": "skip: code, not the model"}
+ ]
+}

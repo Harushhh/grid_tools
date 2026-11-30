@@ -28,6 +28,7 @@ Output `output\liberty\LIBERTY_UPLOAD_<yyyy-mm>.csv` (+ review workbook).
 - A missing column is a question, never a guess and never a silent 0: when the PC SATP sheet has no EV column the person chooses ("Electric same as Petrol" = the three Petrol cc columns, each keeping its cc band).
 - Text above the tables that is not in `STANDING_NOTES` is flagged on that sheet's rows (e.g. "HCV3 upto 43.5T for the GEOs highlighted in green" - a colour rule - on the CV >7.5T rows).
 - (28 Nov 2026) Standard RTO workflow (all insurers): an unchanged RTO cluster reuses last month's portal group name; a changed or new one is flagged for the user to create, upload and name. Not built yet - see docs/names-and-masters.md; do not switch the naming mode without their go-ahead.
+- (30 Nov 2026) Keep HCV3 up to 43.5T on every GEO although the note names the green-highlighted GEOs; do not build a colour rule. The flag stays until a converter change removes it. Open: the playbook's '>' age example ends at 99, Liberty's oldest bands end at the limits it writes today (15.01; 20.01 or 25.01) - ask before changing.
 
 ## Monthly procedure (on top of grid-converter section 2)
 `grid_doctor.py check` first (columns move: the slab column moved in July). Run with `--ref`. Spot-check 3-5 cells **x100** (e.g. GOA 7.5-12T bands). Read the geos the master lacks.
