@@ -27,6 +27,7 @@ Output `output\liberty\LIBERTY_UPLOAD_<yyyy-mm>.csv` (+ review workbook).
 - **Pan India Private Car comprehensive / SAOD = 27 / 25 on `ALLINDIA`** (a setting, 10 rows, not in the grid; must never be dropped). Liberty `id` = 1 on every row. Liberty slabs: `50k-1.5L` for PC / TW, `< 1.5L` for CV.
 - A missing column is a question, never a guess and never a silent 0: when the PC SATP sheet has no EV column the person chooses ("Electric same as Petrol" = the three Petrol cc columns, each keeping its cc band).
 - Text above the tables that is not in `STANDING_NOTES` is flagged on that sheet's rows (e.g. "HCV3 upto 43.5T for the GEOs highlighted in green" - a colour rule - on the CV >7.5T rows).
+- (28 Nov 2026) Standard RTO workflow (all insurers): an unchanged RTO cluster reuses last month's portal group name; a changed or new one is flagged for the user to create, upload and name. Not built yet - see docs/names-and-masters.md; do not switch the naming mode without their go-ahead.
 
 ## Monthly procedure (on top of grid-converter section 2)
 `grid_doctor.py check` first (columns move: the slab column moved in July). Run with `--ref`. Spot-check 3-5 cells **x100** (e.g. GOA 7.5-12T bands). Read the geos the master lacks.

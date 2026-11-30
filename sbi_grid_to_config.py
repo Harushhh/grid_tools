@@ -28,7 +28,9 @@ The notes under the rate table are read by a TEXT SCANNER (`read_rules`): every 
 words it understood are used up.  Rules read: the premium slabs (below), vehicle age limits per product (comp / SAOD and SATP), Private Car non-NCB cut (-5 on non-High-End comp and SAOD), High-End non-NCB = 0,
 taxi non-NCB / new cut (-3), Private Car SATP cut (-3 for ages 1-10, zero below 1 year), TW cc limit and make list, the fuels a note declines ('Fuel type Electric declined for all GCV', 'In PCV 3W EV Decline':
 one reader for every product and fuel, `read_fuel_declines`; no row is written for a declined fuel), 'additional 2% - DL Registration Vehicle 2.5 to 3.5 Segment Only' (`read_uplifts`: N extra points on the
-GCV 4W weight bands inside that tonnage, Comp and SATP, in the clusters that hold that state's RTOs - the whole cluster), the grid's validity dates, the non-doable AP RTOs.
+GCV 4W weight bands inside that tonnage, Comp and SATP, in the clusters that hold that state's RTOs - the whole cluster), the grid's validity dates, the non-doable AP RTOs, a model a GCV note adds to the
+Tata makes of a weight band ('Mahindra Supro is added ... 2.0-2.5T Tata makes', `read_model_additions`: that band's Tata rows take TATA,Mahindra_Supro and its other-makes rows the ..._EX_TATA_SUPRO group)
+and the RTOs a tractor / harvester note declines ("Decline Rto's :- MH20,...", `read_rto_declines`: the cluster is written without them, in the portal group ..._MISD_EX_<codes>).
 Any other text is checked against STANDING_NOTES; what remains is flagged  Manual Review Required: [text]  in `remarks` on the rows it may affect (scoped by the segment / state it names, else every row).
 The 'Declined cluster' notes are CROSS-CHECKED with the grid (a cluster the note declines must have no payout; a cluster with no payout that the note does not decline is flagged).
 
@@ -122,6 +124,13 @@ LAST_KNOWN = {"age.gcv": (20, 25), "age.pc.comp": 15, "age.pc.satp": 25, "age.pc
 LAST_FUEL_DECLINES = {"pcv3w": ("Electric",)}
 # the extra points the last grid gave to a state's registrations in a tonnage range ('additional 2% - DL Registration Vehicle 2.5 to 3.5 Segment Only'): (state, from t, to t) -> points; the run WARNS when one is gone
 LAST_UPLIFTS = {("DL", 2.5, 3.5): 2.0}
+# a make / model a GCV note counts under a make's weight band ('Mahindra Supro is added and considered under the Grid of Upto 2.0 T-All makes & 2.0-2.5T Tata makes'): the model -> (the master's group
+# that holds it, the tail of the portal's other-makes group that leaves it out).  The user's corrected export (28 Nov 2026) writes the band's Tata rows as 'TATA,Mahindra_Supro' and its other-makes
+# rows as 'SBI_Below_3.5T_GCV4W_MAKES_EX_TATA_SUPRO' (both confirmed by the user).  A model not listed here is not guessed: the note stays flagged.
+ADDED_MODELS = {"mahindra supro": ("Mahindra_Supro", "SUPRO")}
+# the same for the last grid, and the products it declined RTOs for: the run WARNS when such a note is gone, because the rows are then written without it
+LAST_MODEL_ADDS = {("Mahindra Supro", 2.0, 2.5)}
+LAST_RTO_DECLINES = {"miscd": "MH20/MH21/MH22/MH23/MH24/MH25/MH26/MH38/MH44/MH55"}
 
 # the declined make / model lists ('PV SATP Decline make and Model', 'Car, Taxi Declined list') as the SBI make groups were built from them (October 2026); a change is flagged
 DECLINE_FINGERPRINT = "0f1c7aa6adb9"
@@ -136,7 +145,6 @@ STANDING_NOTES = [                               # texts that need no action (th
     # declined makes: the SBI make groups of the portal already leave them out (a changed list is a NEW text and is flagged)
     "All imported makes & Volvo, MAN, AMW, Mercedes, Eicher (above 3.5T), Isuzu, Bharat Benz, Hyundai, SCANIA",
     "For above 12 T allowed make are Tata, AL & Mahindra only",
-    "Mahindra Supro is added and considered under the Grid of Upto 2.0 T-All makes & 2.0-2.5T Tata makes",
     "Pan India decline all cluster all make model",
     "Decline Make and model and U/W guidline also attached",
     "PVT CAR SATP Declined Make & Model list attached",
@@ -1958,6 +1966,9 @@ def collect_notes(table):
         if not long_:
             continue
         body = max(long_, key=lambda x: len(x[1]))
+        right = [x for x in long_ if x[0] >= table.c_state]
+        if right and body[0] < table.c_state and len(body[1]) <= 60 and fuel_product(body[1]):
+            body = max(right, key=lambda x: len(x[1]))     # a SHORT rule beside a long product label ('Tractor & Harvester (excluding Trailer)' | "Decline Rto's :- MH20"): the label is not the note
         label = " ".join(t for c, t in cells if c != body[0] and c <= table.c_state).strip(" *")      # the product word in the cluster column ('Tw', 'Pvt Car'); a bare '*' is no label
         notes.append(Note(r, label, body[1]))
     return notes
@@ -2099,6 +2110,42 @@ def read_uplifts(notes):
     return out
 
 
+# ---- a make / model that joins a make's weight band: 'For "Upto 2.5 T GCV" Mahindra Supro is added and considered under the Grid of Upto 2.0 T-All makes & 2.0-2.5T Tata makes.' (label GCV).  The
+# all-makes band already holds it; the Tata rows of the second band take its group too and the band's other-makes rows use the group without it (emit_gcv applies it and uses the note up).
+MODEL_ADD_RX = re.compile(r"for\W+upto\s*2\.5\s*t\s*gcv\W+(?P<model>[a-z][a-z ]*?)\s+is\s+added\s+and\s+considered\s+under\s+the\s+grid\s+of\s+upto\s*(?P<all>\d+(?:\.\d+)?)\s*t\s*-?\s*all\s*makes\s*(?:&|and)\s*"
+                          r"(?P<lo>\d+(?:\.\d+)?)\s*t?\s*(?:-|to)\s*(?P<hi>\d+(?:\.\d+)?)\s*t\s*tata\s+makes", re.I)
+
+
+def read_model_additions(notes):
+    """-> [{model, group, tail, lo, hi, cc, applied, _note}] the make / models a GCV note counts with the Tata makes between `lo` and `hi` tonnes.  The WHOLE note must be that sentence, the all-makes band
+    must end where the Tata band starts and the model must be one the script knows (ADDED_MODELS): anything else stays an unread note and is flagged."""
+    out = []
+    for n in notes:
+        m = MODEL_ADD_RX.fullmatch(n.rest.strip(" *.:-")) if re.search(r"\bgcv\b", n.label, re.I) else None
+        model = re.sub(r"\s+", " ", m.group("model")).strip() if m else ""
+        if model.lower() in ADDED_MODELS and float(m.group("all")) == float(m.group("lo")) < float(m.group("hi")):
+            lo, hi, (group, tail) = float(m.group("lo")), float(m.group("hi")), ADDED_MODELS[model.lower()]
+            out.append(dict(model=model, group=group, tail=tail, lo=lo, hi=hi, cc=(round(lo * 1000 + 0.01, 2), round(hi * 1000 + 0.01, 2)), applied=False, _note=n))
+    return out
+
+
+# ---- the RTOs a note declines for the tractors / harvesters: 'Decline Rto's :- MH20,MH22,...,MH21,' under the label 'Tractor & Harvester (excluding Trailer)'.  The rows of the cluster that holds them go
+# to the portal group of the cluster without them (the user's corrected exports of November and December 2026).  The GCV Tractor column is a GCV product: this label does not name it.
+_RTO_CODE = r"[a-z]{2}\s?\d{1,2}(?!\d)"
+RTO_DECLINE_RX = re.compile(rf"declin\w*\s+rto\W?s?\s*:?\s*-?\s*(?P<codes>{_RTO_CODE}(?:\s*(?:[,&/]|\band\b)\s*{_RTO_CODE})*)", re.I)     # a separator between two codes: a range ('MH20 to 26') is not read
+
+
+def read_rto_declines(notes):
+    """-> [{seg, codes (in the note's order), _note}] for the product the note's label names.  The WHOLE note must be the heading and a list of RTO codes; a qualifier ('... above 5 years') leaves it unread."""
+    out = []
+    for n in notes:
+        m = RTO_DECLINE_RX.fullmatch(n.rest.strip(" *.:-,")) if re.search(r"tractor|harvester", n.label, re.I) else None
+        if m:
+            codes = [f"{s.upper()}{int(d):02d}" for s, d in re.findall(r"([a-z]{2})\s?(\d{1,2})", m.group("codes"), re.I)]
+            out.append(dict(seg="miscd", codes=list(dict.fromkeys(codes)), _note=n))
+    return out
+
+
 def read_rules(notes, ask, warnings, log=say):
     """-> dict of the rules the notes state (see RULE_TABLE and below); every note a rule understood is marked used and its words taken out."""
     R = {}
@@ -2118,6 +2165,8 @@ def read_rules(notes, ask, warnings, log=say):
         if R["gcv.no_electric"]:
             R["fuel_declines"].setdefault("gcv", set()).add("Electric")
     R["uplifts"] = read_uplifts(notes)
+    R["model_adds"] = read_model_additions(notes)
+    R["rto_declines"] = read_rto_declines(notes)
     # the validity period of the grid: the title and the first note say 'from 3rd Oct 26 to 31st Oct 26'
     R["period"] = None
     for n in notes:
@@ -2393,11 +2442,38 @@ class Ctx:
                 continue
             u["_note"].used, u["_note"].rest = True, ""
             self.uplifts.append(dict(u, clusters=hit, cc=(round(u["lo"] * 1000 + 0.01, 2), round(u["hi"] * 1000 + 0.01, 2))))
+        self.model_adds = rules.get("model_adds", [])
+        # the RTOs a note declines for one product: the clusters that hold them are written without them (see group). The note is used up only when the mapping knows every code it lists.
+        self.tags = {}                     # (segment, cluster) -> the tail of the portal's group name: 'MISD_EX_' and the declined RTOs in the note's order (the user's group names)
+        self.declined = []                 # (segment, cluster, [codes]) for the run's decisions
+        for d in rules.get("rto_declines", []):
+            held = {}
+            for code in d["codes"]:
+                cl = self.by_code.get(code)
+                if cl in self.clusters:
+                    held.setdefault(cl, []).append(code)
+            for cl, codes in held.items():
+                self.excl.setdefault(d["seg"], {}).setdefault(cl, set()).update(codes)
+                self.tags[(d["seg"], cl)] = "MISD_EX_" + "_".join(c[2:] if c.startswith(cluster_prefix(cl)) else c for c in codes)
+                self.declined.append((d["seg"], cl, codes))
+            unknown = [c for c in d["codes"] if not any(c in codes for codes in held.values())]
+            if unknown:
+                warnings.append(f"{SEG_NAMES[d['seg']]}: the note declines {'/'.join(unknown)} but no cluster of the rate sheet holds them: the other RTOs of the note are applied, the note is flagged")
+            else:
+                d["_note"].used, d["_note"].rest = True, ""
 
     # ---- numbers
     def uplift(self, cluster, ccmin, ccmax):
         """the extra points the notes give a GCV 4W weight band in a cluster: the band must lie inside the note's tonnage (2.5 to 3.5 = 2500.01-3500.01, 2500.01-3000.01 or 3000.01-3500.01)"""
         return sum(u["pts"] for u in self.uplifts if cluster in u["clusters"] and ccmin >= u["cc"][0] - 0.005 and ccmax <= u["cc"][1] + 0.005)
+
+    def make_group(self, seg, makes, ccmin, ccmax):
+        """the make group of an up-to-2.5 t GCV weight band: a model a note adds to the Tata makes of its band joins the Tata group and leaves the band's other-makes group"""
+        for a in self.model_adds:
+            if seg == "gcv_u25" and makes in (MK_TATA, MK_BELOW35_EX_TATA) and ccmin >= a["cc"][0] - 0.005 and ccmax <= a["cc"][1] + 0.005:
+                a["applied"], a["_note"].used, a["_note"].rest = True, True, ""
+                return f"{makes},{a['group']}" if makes == MK_TATA else f"{makes}_{a['tail']}"
+        return makes
 
     def cap(self, key, which):
         """the maximum vehicle age (+0.01) of a rule: key 'age.xxx', which = 0 (comprehensive) / 1 (SATP)"""
@@ -2435,7 +2511,7 @@ class Ctx:
             return self.plain.get(cluster) or self.plain.setdefault(cluster, rto_cluster(group_name(cluster), cluster))
         want = frozenset(c.upper() for c in self.by_cluster.get(cluster, ())) - frozenset(out)
         hits = sorted(n for n in self.by_content.get(want, []) if n.startswith(GROUP_PREFIX)) if want else []
-        name = hits[0] if hits else f"{group_name(cluster)}_{SEG_TAG.get(seg, seg)}"
+        name = hits[0] if hits else f"{group_name(cluster)}_{self.tags.get((seg, cluster)) or SEG_TAG.get(seg, seg)}"
         if not hits:
             self.gaps[name] = sorted(want)
         SPECIAL_GROUPS[name] = (f"{'/'.join(sorted(out))} are not allowed RTOs for {SEG_NAMES.get(seg, seg)}", f"{cluster} without {'/'.join(sorted(out))}")
@@ -2498,8 +2574,9 @@ def emit_gcv(ctx):
                 for r, cl, _ in ctx.t.rows:
                     v, fl = ctx.cell(r, col)
                     ctx.mark(seg, agekey, cl, v)
-                    for makes, ccmin, ccmax in bands:
+                    for base, ccmin, ccmax in bands:
                         rate = ctx.rate(v, "cv", -ctx.uplift(cl, ccmin, ccmax))             # the CV slab off, the note's extra points (DL 2.5-3.5 t) on; a blank / zero cell stays a zero card
+                        makes = ctx.make_group(seg, base, ccmin, ccmax)                     # a model a note adds to the band's Tata makes (Mahindra Supro 2.0-2.5 t)
                         for klass in GCV_CLASSES:
                             ctx.add(seg, cl, product="GCV 4W", sub=sub_p, klass=klass, makes=makes, fuels=fuels, amin=amin, amax=amax0 if amax0 is not None else cap, pit=pit, rate=rate,
                                     ccmin=ccmin, ccmax=ccmax, tnc=tnc, agekey=agekey, flags=fl)
@@ -2947,6 +3024,11 @@ def build(grid_path, from_date, to_date, log=say, ask=None, wb=None):
     for (state, lo, hi), pts in LAST_UPLIFTS.items():
         if (state, lo, hi) not in have:
             warnings.append(f"{state} registrations: the last grid gave {pts:g} extra points on GCV 4W {lo:g}-{hi:g} t but this grid has no such note - those rows are written without them; check with SBI")
+    for seg, cl, codes in ctx.declined:
+        ask.decide(f"Per the grid's notes: {SEG_NAMES[seg]} is declined for {'/'.join(codes)} - the {cl} rows are written for the cluster without them (portal group {ctx.group(cl, seg)})")
+    for seg, codes in LAST_RTO_DECLINES.items():
+        if seg not in {d["seg"] for d in rules["rto_declines"]}:
+            warnings.append(f"{SEG_NAMES[seg]}: the last grid declined the RTOs {codes} but this grid has no such note - those rows are written for the whole cluster; check with SBI")
     emit_gcv(ctx)
     emit_pc(ctx)
     emit_high_end(ctx, he_rows)
@@ -2956,6 +3038,12 @@ def build(grid_path, from_date, to_date, log=say, ask=None, wb=None):
     emit_miscd(ctx)
     emit_pc_satp(ctx)
     emit_school(ctx)
+    for a in ctx.model_adds:
+        if a["applied"]:
+            ask.decide(f"Per the grid's notes: {a['model']} counts with the Tata makes for GCV {a['lo']:g}-{a['hi']:g} t - the Tata rows are '{MK_TATA},{a['group']}', the other-makes rows '{MK_BELOW35_EX_TATA}_{a['tail']}'")
+    for model, lo, hi in sorted(LAST_MODEL_ADDS):
+        if not any(a["applied"] and (a["model"].lower(), a["lo"], a["hi"]) == (model.lower(), lo, hi) for a in ctx.model_adds):
+            warnings.append(f"GCV {lo:g}-{hi:g} t: the last grid counted {model} with the Tata makes but this grid has no such note - those rows are written with '{MK_TATA}' and '{MK_BELOW35_EX_TATA}'; check with SBI")
     if any(r["_seg"] == "tw" for r in ctx.rows):
         ask.decide("Per the grid: no premium slab for two-wheelers (the slab notes are 'Pvt Car Slab' and 'CV Slab') - the two-wheeler payouts are written as printed")
     holds = set(table.numeric_columns())

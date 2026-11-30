@@ -51,7 +51,7 @@ CREATE INDEX IF NOT EXISTS events_job ON events (job_id, id);
 -- The memory ("brain"): what the person explained, to be applied the next time the same or a similar thing comes up.
 CREATE TABLE IF NOT EXISTS rules (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  kind TEXT NOT NULL,                  -- answer | alias | standing_note | note_explanation
+  kind TEXT NOT NULL,                  -- answer | alias | standing_note | note_explanation | failure_note | kept_note | kept_name
   scope TEXT NOT NULL,                 -- global | insurer:<name> | script:<id>
   fp TEXT,
   match_text TEXT NOT NULL,

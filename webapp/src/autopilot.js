@@ -3,7 +3,8 @@
  * only - no rule is written, because only a person's answer is remembered. These limits hold whatever confidence the model gives: a card that fails one stays open.
  *
  *   question  one existing option that neither stops the run nor leaves data out, of a question that decides no number
- *   alias     one of the card's closest names, still in the master, with the same numbers as the missing name
+ *   alias     one of the card's closest names, still in the master, that is the missing name written differently (sameName): another word, order, number or sign
+ *             is another group. An answer saved earlier is held to this again before a run uses it (isLookalike)
  *   note      only "ignore", only for a note that can be silenced and is plainly administrative; never "explain" or "leave"
  *
  * The note limits (mayIgnore) also hold without auto-apply: the page never offers "No action needed" for a note that fails them.
@@ -24,7 +25,12 @@ const LONGEST_NOTE = 300;                       // a longer note says more than 
 
 /** A note without a "grid note:" label or its list number. */
 const bare = (text) => String(text ?? '').replace(/^\s*grid note:\s*/i, '').replace(/^\s*\(?(\d{1,2}|[a-z])[.)]\s+/i, '');
-const numbersIn = (name) => (String(name).match(/\d+(\.\d+)?/g) || []).sort().join(' ');
+// a name as its words, numbers and signs, in order: a second spelling of it may change capitals and separators (space _ - . brackets) and nothing else
+const spelling = (name) => (String(name).toLowerCase().match(/\d+(?:\.\d+)?|\p{L}+|[^\s_.()[\]-]/gu) || []).join(' ');
+const sameName = (a, b) => spelling(a) === spelling(b);
+
+/** An alias card auto-apply answered with another name (its limit once compared only the numbers): that answer is not applied any more. */
+export const isLookalike = (card) => card.answer?.source === 'advisor' && !!card.answer.to && !sameName(card.payload.name, card.answer.to);
 
 function pickFor(payload, s) {
   if (payload.kind !== 'choose' || payload.multi) return null;
@@ -35,7 +41,7 @@ function pickFor(payload, s) {
 }
 
 function nameFor(payload, s, masters) {
-  const fits = payload.closest.includes(s.to) && masters.has(payload.kind, s.to) && numbersIn(payload.name) === numbersIn(s.to);
+  const fits = payload.closest.includes(s.to) && masters.has(payload.kind, s.to) && sameName(payload.name, s.to);
   return fits ? { to: s.to } : null;
 }
 

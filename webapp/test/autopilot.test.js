@@ -60,7 +60,7 @@ os.makedirs(os.path.dirname(out), exist_ok=True)
 open(out, "w").write("a\\n1\\n")
 aliases, standing = read("GRID_ALIASES_FILE")["makes"], read("GRID_STANDING_NOTES_FILE")
 report = dict(csv=os.path.basename(out), review="", rows=1, flagged=0, answers=answers, standing=standing,
-    sheets={"Make groups to create": [dict(group_needed=n, rows_flagged=5, suggestions=n + "_MASTER") for n in spec["names"] if n not in aliases]},
+    sheets={"Make groups to create": [dict(group_needed=n, rows_flagged=5, suggestions=n.lower().replace("_", "-")) for n in spec["names"] if n not in aliases]},
     aliases_used=[dict(kind="makes", name=n, written=t, rows=5) for n, t in aliases.items()],
     notes=[dict(note=n, grid_note=n, rows_flagged=7) for n in spec["notes"] if n not in standing],
     notes_silenced=[n for n in spec["notes"] if n in standing])
@@ -73,7 +73,7 @@ function autoJob(advisor, { questions = [], names = [], notes = [], ...over } = 
   spec({ questions, names, notes });
   fs.writeFileSync(path.join(tools, 'liberty_grid_to_config.py'), CONVERTER);
   const env = setup({ gridTools: tools, advisor, advisorAutoApply: true, advisorAutoThreshold: 0.9, ...over });
-  const master = new Set(names.map((n) => `${n}_MASTER`));
+  const master = new Set(names.map((n) => n.toLowerCase().replace(/_/g, '-')));          // the same name, spelled the master's way
   env.agent.masters = { ensure: async () => env.agent.masters, search: () => [], has: (kind, n) => master.has(n), set: () => master, loaded: () => true };
   const grid = path.join(tools, 'grid.xlsx');
   fs.writeFileSync(grid, 'not read by the stand-in converter');
@@ -102,10 +102,10 @@ test('on: a question, a name and an administrative note are answered for this jo
   assert.deepEqual(cards.map((c) => [c.type, c.status, c.rule_id, c.payload.autoSource, c.suggestion.autoApplied]),
     ['question', 'alias', 'note'].map((type) => [type, 'auto', null, 'advisor', true]));
   assert.deepEqual(cards.map((c) => c.answer), [
-    { pick: [1], labels: ['GRID NOV'], source: 'advisor' }, { to: 'TATA_ACE_MASTER', source: 'advisor' }, { action: 'ignore', explanation: 'a disclaimer', source: 'advisor' },
+    { pick: [1], labels: ['GRID NOV'], source: 'advisor' }, { to: 'tata-ace', source: 'advisor' }, { action: 'ignore', explanation: 'a disclaimer', source: 'advisor' },
   ]);
   assert.deepEqual(job.report.answers, [{ id: 'q1', pick: [1] }]);
-  assert.deepEqual(job.report.aliases_used.map((a) => a.written), ['TATA_ACE_MASTER']);
+  assert.deepEqual(job.report.aliases_used.map((a) => a.written), ['tata-ace']);
   assert.deepEqual(job.report.standing, [NOTE]);
   assert.equal(rules(env), 0, 'nothing is remembered');
   assert.deepEqual(env.memory.resolved('liberty'), []);
@@ -183,7 +183,29 @@ test('a question is never answered by stopping, leaving data out, or choosing nu
   assert.equal(answers('question', asks(['a', 'b']), picks(3)), null);
 });
 
-test('a name is only mapped to one of the closest names that is in the master and has the same numbers', () => {
+test('a name is never swapped for a lookalike: a word more or less, another order, another sign or decimal stays open', () => {
+  const lookalikes = [
+    ['SBI_Below_3.5T_GCV4W_MAKES_EX_TATA_SUPRO', 'SBI_Below_3.5T_GCV4W_MAKES_EX_TATA'],     // 28 Nov 2026: applied by itself at 95%, undoing a converter rule
+    ['TATA ACE', 'TATA_ACE_GOLD'], ['ROM_>40T', 'ROM_<40T'], ['TATA_3.5T', 'TATA_35T'], ['TATA_MAHINDRA', 'MAHINDRA_TATA'], ['AP_&_TS', 'AP_TS'],
+  ];
+  for (const [name, to] of lookalikes) assert.equal(answers('alias', { kind: 'makes', name, closest: [to] }, { to }), null, `${name} -> ${to}`);
+  for (const [name, to] of [['SBI_Below_3.5T_GCV4W', 'sbi below 3.5t gcv_4w'], ['GO-DIGIT_OCT26_HCV', 'Go_Digit OCT26 HCV']]) {
+    assert.deepEqual(answers('alias', { kind: 'makes', name, closest: [to] }, { to }), { to, source: 'advisor' }, `${name} -> ${to}`);
+  }
+});
+
+test('a lookalike applied by itself before is not applied again: the next run asks', noPython, async () => {
+  const { env, id } = autoJob(null, { names: ['TATA_ACE'], advisorAutoApply: false });
+  env.agent.masters.has = (kind, n) => n === 'TATA_ACE_GOLD';
+  env.store.addCard(id, { type: 'alias', key: 'makes:tata_ace', payload: { kind: 'makes', name: 'TATA_ACE', rows: 5, hint: '', closest: ['TATA_ACE_GOLD'] }, status: 'auto', answer: { to: 'TATA_ACE_GOLD', source: 'advisor' } });
+  const job = await runJob(env, id);
+  assert.deepEqual([job.status, job.report.aliases_used], ['review', []], job.error);
+  const [card] = env.store.cards(id);
+  assert.deepEqual([card.status, card.answer, card.payload.noAuto], ['open', null, true]);
+  assert.ok(env.store.events(id).some((e) => /not applied any more/.test(e.text)));
+});
+
+test('a name is only mapped to one of the closest names that is in the master and is spelled the same', () => {
   const p = { kind: 'makes', name: 'TATA ACE 1.5T', closest: ['TATA_ACE_1.5T', 'TATA_ACE_2T'] };
   assert.deepEqual(answers('alias', p, { to: 'TATA_ACE_1.5T' }), { to: 'TATA_ACE_1.5T', source: 'advisor' });
   assert.equal(answers('alias', p, { to: 'TATA_ACE_2T' }), null, 'other numbers');

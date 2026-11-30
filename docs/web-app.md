@@ -5,6 +5,7 @@
 ## Service mode and the web application (`webapp\`, 29 Oct 2026)
 `webapp\` is a Node.js app (Express + SQLite, no build step; `webapp\README.md`) around these converters: upload a grid, run its script, download the CSV; a question the script cannot ask
 becomes a **card**; every answer is stored as a **rule** (the memory); the next time the same or a very similar situation comes up the agent uses the rule by itself and says so.
+"Leave it flagged, and stop asking" (28 Nov 2026) keeps a note or a missing name flagged and closes its card next time (`webapp\README.md`, "The memory, precisely").
 The scripts stay the engine - the app runs them as child processes (`python -I -X utf8 <script> --no-prompt ...`), so the web path and the command line write the same bytes
 (`webapp\test\*.e2e.test.js` compare the download with `regression\baseline.json`).
 - **Service mode** is in the shared block (P-41 in AGENT_CONTEXT.md): `GRID_SERVICE=1` + `GRID_QUESTIONS_FILE` / `GRID_ANSWERS_FILE` / `GRID_ALIASES_FILE` / `GRID_STANDING_NOTES_FILE` / `GRID_REPORT_FILE`.

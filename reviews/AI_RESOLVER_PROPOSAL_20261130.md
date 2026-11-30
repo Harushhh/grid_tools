@@ -1,0 +1,154 @@
+# AI edge-case resolver: audit and proposal (30 Nov 2026, revision 2)
+
+**Status: waiting for your approval.** No converter, script, test, baseline, setting or upload has been changed. This revision adds your [master playbook](MASTER_PLAYBOOK.md) and your five decisions, and checks the playbook against today's outputs.
+
+## 0. Act on this first: the web app still sends notes to a hosted model
+
+- The web app is running (started 28 Nov) with its AI advisor on and auto-apply on: model `openai/gpt-oss-120b` at `api.groq.com`.
+- That conflicts with decision 1. Each card the web memory cannot answer is sent to Groq, and a confident answer can apply by itself.
+- Recommended: `ADVISOR=0` and `ADVISOR_AUTO_APPLY=0` in `webapp\.env`, then restart the app. **Not changed: it needs your yes.**
+- Development sessions are hosted too. The 30 Nov audit read flagged note texts and grid labels in this hosted Claude session, before decision 1. The checks for this revision printed counts and portal values; they used code and project documents, which quote some grid wording. The claude-mem plugin also records what these sessions read (which model summarises it: not checked). Question 2 asks where the line is.
+
+## 1. Your decisions (30 Nov)
+
+1. Local and offline model only (the 25 Nov rule stays); no insurer notes or labels to hosted Claude.
+2. Testing-team feedback loop: diff their corrected CSV, check it against the raw grid, your approval, then rules, local correction memory and regression tests.
+3. Skip the Royal Sundaram pilot; build the shared architecture and pilot Shriram.
+4. Re-open the 28 Nov "keep flagged" notes for the resolver; every AI proposal goes to the "AI readings" sheet first, never straight into the upload.
+5. Do not touch the ICICI converter; never run `run_tests.py --all`; include the Liberty green highlight and the SBI list as standalone code fixes.
+
+## 2. Audit, refreshed on today's outputs
+
+**434,333 upload rows, 63,998 flagged (14.7%).** ICICI commercial vehicle changed after the first audit (its session's work). One current upload per insurer and product, regression outputs of about 12:15 today.
+
+| Upload | Rows | Flagged | Share |
+|---|---:|---:|---:|
+| Liberty (September) | 23,690 | 5,880 | 24.8% |
+| Magma (October) | 39,102 | 0 | 0% |
+| Royal Sundaram GCV (grid of 22 Oct) | 67,392 | 21,168 | 31.4% |
+| Royal Sundaram Private Car (October) | 19,620 | 0 | 0% |
+| United India (October) | 496 | 168 | 33.9% |
+| Shriram broker (November) | 6,397 | 15 | 0.2% |
+| Shriram two-wheeler (October) | 543 | 229 | 42.2% |
+| Go Digit (November) | 134,310 | 828 | 0.6% |
+| SBI (November) | 106,428 | 15,428 | 14.5% |
+| ICICI commercial vehicle (November) | 21,552 | 8,821 | 40.9% |
+| ICICI car and two-wheeler (November) | 3,342 | 0 | 0% |
+| IndusInd (November) | 11,461 | 11,461 | 100% |
+
+What holds the notes back (the first audit's grouping; a row with two kinds counts twice):
+
+| Blocker | Notes | Flagged rows |
+|---|---:|---:|
+| A portal group or master name is missing | 22 | 19,774 |
+| No upload column can express it | 25 | 16,509 |
+| Not in the document, or grid and note disagree | 27 | 1,251 |
+| Royal Sundaram discounts need an encoding rule | 6 | 21,168 |
+| Row written, flag asks you to confirm | 50 | 1,339 |
+| Fixable in code | 2 | 6,480 |
+
+**The 95% target.** 85.3% of rows are clean today. 37,677 rows (8.7%) carry a note that needs a new portal field or the Royal Sundaram rule, so across all uploads clean cannot pass 91.3% until those exist. Uploads already above 95% clean: Magma, Royal Sundaram Private Car, Shriram broker, Go Digit, ICICI car and two-wheeler, and Liberty after its fix.
+
+**Re-opened notes (decision 4).** 23,286 flagged rows are held only by earlier web-app answers (28 Nov; three rows by older ones): missing group 16,881; no upload column 4,666; not in the document 1,059; code fix 600; mixed 80. The resolver cannot create a group or a column, so for most of these its useful output is "what the rows become once group X exists". Playbook rule "All except X" (a comma-separated list of names) may unblock some missing-group rows without a new group, where the base list is in the master; Stage 0 counts them. IndusInd's 11,461 rows were decided 20 to 26 Nov, not 28 Nov (question 10).
+
+## 3. The playbook against today's behaviour
+
+| Rule | Today | Result |
+|---|---|---|
+| Month-over-month diff | `grid_doctor.py check` compares with a stored layout summary: capped rows, words and notes per sheet; no PDF; no mapping or make-condition diff; reports positions, not labels | new tool |
+| Ignore hidden content | no converter skips hidden rows or columns; IndusInd reads them on purpose and warns. Hidden content holding data: Go Digit (14 columns on 5 sheets), ICICI Private Car (28 rows), Magma and SBI (1 column each), IndusInd (1 row). Magma and Shriram do not check for hidden sheets | change needed; effect on rows not yet measured |
+| Ignore colours | no converter reads colours | already true; Liberty becomes the one approved colour rule |
+| Footnote scope from the note's words | not measured (Royal Sundaram takes scope from the sheet a note sits under) | checked per insurer in Stage 0 |
+| Blank and declined cells as 0% rows | most converters write many 0% rows; the Shriram broker converter writes none (nor does your accepted November upload) and omits declined RTOs and car or taxi EV rows; United omits rows that exist only through a missing annexure | **question 5** |
+| Special text to the review sheet | the ICICI converter writes Council Call entries into the upload (decided in today's ICICI session) | **question 6** |
+| Rate column routing | no difference: Liberty, both Royal Sundaram, SBI, both ICICI, IndusInd. Differences: Magma 13,049 rows (your upload has the same; all at payin 15, or 13 for two-wheelers with CPA, which is your "IRDA = On OD 15" rule), Go Digit 564, United 62, Shriram broker 67 (your accepted upload has the same; 50 are "OD + TP" cells), Shriram two-wheeler 11 | **question 4** |
+| Lower rate, floor 0 | in force | no change |
+| Exact decimals | at most 2 decimals written, except 53 ICICI rows (as in your upload). Of the percentage-fraction cells in the grids checked, only Royal Sundaram Private Car has more than 2 decimals (7 cells) | **question 8** |
+| "All except X"; split combined values | the master check already reads comma lists name by name; no upload row carries a combined product, policy, fuel or class value | list building is new; splitting already holds |
+| Age defaults and `.01` bands | Liberty writes 0-1.01 and 1.01-5.01 (10,640 rows), as your September upload does; others follow grid limits | **question 7** |
+| `min < max` | no violation in any of the 12 uploads | can be switched on at once |
+| Make group verbatim in the master | flagged today, not blocking. Rows with a name the 25 Oct master lacks: SBI 6,820 (a make group you confirmed on 28 Nov, and the High-End MB rows), IndusInd 730, Shriram two-wheeler 214 and broker 15 (they hold the "new mapping" warning), Go Digit 192, ICICI 10 | **question 9** |
+| Review-sheet audit columns | new | in the resolver |
+
+## 4. The two code fixes
+
+**SBI school-bus decline list (600 rows).** The note names 25 clusters. All 25 match grid clusters, and all already pay 0, in our output and in your accepted November upload. The fix adds the list to the existing declined-cluster cross-check and removes the flag from all 600 rows. **No rate changes.** If a named cluster pays in a later month, or the list cannot be matched, the rows are flagged again. It replaces your earlier rule that this list stays flagged.
+
+**Liberty green highlight (5,880 rows).** The note allows HCV3 up to 43.5T for the GEOs highlighted in green. Today every GEO's 20T-and-above rows run to 43.5T, and your September upload does the same. Applying the note: the 17 green GEOs keep 43.5T (680 rows), the other 25 stop at 40T (**1,000 rows change**, against 920 rows of your upload), and the flag leaves all 5,880 rows. If the note is present but no green GEO is found, the rows stay flagged. The July grid is checked as well before any bless. **Question 3.**
+
+## 5. Architecture (local only)
+
+```
+raw grid -> month-over-month diff (new tool, labels only)
+raw grid -> converter (parsing unchanged) -> upload CSV -> pre-upload checks (new tool, report only)
+            converter run through a wrapper -> case file (flag, rows, grid row)
+case file -> triage, no model -> local model on this machine + context pack -> typed rule proposal
+proposal -> code validators -> "AI readings" sheet -> your approval -> (Stage 3) typed rules applied by code
+```
+
+- **Context pack and system prompt:** the master playbook, the insurer skill's rules, the matching part of its reference file, allowed column values, related master names, and local correction examples.
+- **Proposal, not rows:** the model names an action, the filters and numbers, each number with a quote, and any words it did not understand. Code builds the rows, splits combined values and computes payout.
+- **Validators** (any failure keeps the flag with a one-line reason): shape; every number and condition quoted from the source; no meaningful word left unexplained; names verbatim in the master; may only narrow the flagged rows; rate bounds; the playbook's range, split and age checks; two independent readings agree.
+- **"AI readings" sheet:** the upload columns plus `raw_note_text`, `confidence_and_reason`, `exact_rule_applied`, the validator results and your decision. Confidence is computed by code from the validators and agreement; the model supplies only the reason, because a small model's own confidence is not evidence.
+- **Model:** `Qwen3-4B-Instruct`, already on this machine with its offline server (`tools\wording_proposer`). On 25 Nov it read 40 of 44 Go Digit wordings against 43 for the rules, at 6 to 10 seconds each. Free-text remarks are harder and untested: the Shriram backtest decides. This machine has 15.6 GB of memory (about 2 GB free at my check) and no separate graphics card; the model server needs 4 to 5 GB.
+- Accuracy will come mostly from the feedback loop's rules, not from the model.
+
+## 6. Testing-team feedback loop
+
+1. **Diff** their corrected CSV against the generated one (the existing deterministic key diff in `review_tool.py`).
+2. **Raw-grid conflict check:** each changed row is traced to its grid row (the review profile names the hook) and the corrected value compared with that row's numbers, words and notes: supported by the grid, contradicts the grid (likely a slip), or not in the grid (a choice).
+3. **Your approval**, one decision per group of changes. Nothing applies by itself.
+4. **Three stores:** a typed rule file (code changes only for new structure), a local correction memory used as examples for the model, and a regression case from the approved rows (blessed only on your yes).
+
+No Claude agents run in this loop. The existing `/review-insurer` flows use Claude agents (question 2).
+
+## 7. Stages
+
+**Before any code**
+
+- Today's uncommitted work (ICICI, SBI, web app, skills and shared documents) is committed by you, or by me on your yes, so Stage 0 stays separate. Local commits only; no push.
+- The regression is not green today. Of 26 cases, 3 differ from their recorded counts: United April (flagged 471, now 451), Go Digit October (flagged 10, now 90), Go Digit November (rows 134,179, now 134,310; flagged 436, now 828 - the 18 Nov work you never approved). Stage 0 therefore compares with a frozen copy of today's outputs.
+
+**Stage 0: foundations, no model, no existing converter edited**
+
+| New file | Does |
+|---|---|
+| `docs\master-playbook.md` | the playbook, moved from `reviews\` |
+| `tools\edge_cases\capture.py` | runs a converter through a wrapper that records each flag, its rows and grid row; the upload must be byte-identical to a plain run |
+| `tools\edge_cases\triage.py`, `blockers.json` | blocker and earlier decision per note; re-opened ones marked |
+| `tools\preflight\preflight_check.py` | range, verbatim-name, combined-value, routing and age report on any upload; never edits a file |
+| `tools\preflight\mom_diff.py` | this month's raw grid against last month's: sheets, headings, row labels, notes, make conditions, RTO cluster mappings; hidden content ignored; labels only; Excel first, PDF later |
+| `tools\edge_cases\README.md`, `tests\edge_cases_tests.py`, `tests\preflight_tests.py` | usage and tests, including refusal cases |
+
+Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md` (the tools), `CLAUDE.md` (one index line). Not touched: converters, the shared block (the regression check requires it identical in every script, so a change there would change ICICI), baselines, `output\`, `master\`, the web app. Shriram first, then the rest. Exit: byte-identical uploads; the new tests pass.
+
+**Stage 0b: the two code fixes**, each on its own: backup, smallest change, test, row diff shown to you, the insurer's regression cases, an earlier month checked, bless only on your yes. Liberty waits for question 3.
+
+**Stage 1: feedback loop, then playbook rules.** Rules are switched on insurer by insurer as you answer questions 4 to 9, each with its row diff first. Anything needing the shared block waits until the ICICI work is committed.
+
+**Stage 2: Shriram pilot, shadow only.** Backtest on your accepted November export: flags re-created with the 4 Nov backup (first confirmed to predate the learned rules), those rules left out of the context, and only rows that differ from "do nothing" counted. Exit: no wrong row among accepted proposals; refusals listed.
+
+**Stage 3:** approved readings apply by code (Shriram). **Stage 4:** other insurers one at a time; Royal Sundaram when you say.
+
+## 8. Non-destructive testing
+
+- Tests run in a disposable copy of the project without `output\`, so nothing can reach your files.
+- `output\` is listed with sizes and checksums before and after, as proof.
+- Never `run_tests.py --all`; single suites by name; `check_regressions.py --only <case>`; never `--bless` without your yes.
+- No web app job, master file or portal action.
+
+## 9. Questions for you
+
+| # | Needed before | Question | My recommendation |
+|---|---|---|---|
+| 1 | now | Switch the hosted web advisor and auto-apply off? | yes |
+| 2 | now | Does "local only" also cover development sessions (reading grid labels and notes to write converters) and the `/review-insurer`, `/fix-grid` flows? | your call; if yes, say how converter work should be done |
+| 3 | Stage 0b | Liberty: 43.5T only on green GEOs, or keep it everywhere and just clear the flag? | as the note says: green only |
+| 4 | Stage 1 | Routing table or the grid's own basis (IRDA = On OD 15, "OD + TP" cells) when they differ? | the grid's basis; your table when the grid is silent |
+| 5 | Stage 1 | Add 0% rows for declined and blank cells to Shriram too, unlike your accepted upload? | yes from the next month, after you see the added rows |
+| 6 | Stage 1 | ICICI Council Call rows: stay in the upload or move to the review sheet? | keep rows code can write; review sheet for those it cannot |
+| 7 | Stage 1 | Liberty ages: keep 0-1.01 or move to 0-1? | keep, matching your uploads |
+| 8 | Stage 1 | Exact decimals for Royal Sundaram Private Car too? | yes, your newer rule |
+| 9 | Stage 1 | "Hard" name check: block the file or flag the rows? Please also export a fresh make/model master. | flag and list loudly; never upload a flagged row |
+| 10 | Stage 2 | Re-open IndusInd's 20 to 26 Nov decisions too? | no: they need portal fields or groups |
+| 11 | Stage 2 | Measure the 95% as rows unflagged and left unchanged by the testing team, per upload? | yes |

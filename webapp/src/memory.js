@@ -8,10 +8,13 @@
  *   standing_note    a note of the grid that needs no action (the converter stops flagging it)
  *   note_explanation what the person said about a note that stays flagged (shown, never changes a run; found again for the same note, or for the same issue with other numbers in it)
  *   failure_note     what the person said about a grid the converter stopped on (shown the next time it stops the same way, never changes a run)
+ *   kept_note        a note the person said to leave flagged without being asked again (the card closes itself; the converter still flags it)
+ *   kept_name        a name the master lacks that the person said to leave as it is without being asked again (the card closes itself; nothing is mapped)
  *
  * Safety: an answer is applied by itself only when the question is the same (fingerprint) or very similar AND the option that was chosen is in the new
  * question under the same label (or the same apart from a month written in it); a name mapping only when the name is the same apart from capitals / underscores / the month in it and the target exists in the master; a standing
  * note only when the note is the same text apart from spaces, capitals, punctuation and the numbers in it (so a reworded rule is never waved through; an RTO code or a list of codes still has to match).
+ * A kept note matches only the same text apart from capitals and spaces (every number counts), a kept name only the same name (capitals and stray '_' ignored): neither changes a run.
  */
 import { fromJson, now, toJson } from './db.js';
 import { getScript } from './registry.js';
@@ -74,6 +77,10 @@ export const foldName = (s) => String(s ?? '').trim().replace(/^[ _]+|[ _]+$/g, 
 const alnum = (s) => String(s ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '');
 /** A note without spaces, punctuation and capitals - the converters compare notes this way. */
 export const noteKey = (s) => alnum(s);
+/** A kept note's text: only capitals and runs of spaces ignored, so a changed number, sign or word is another note and is asked again. */
+export const keepKey = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+/** A kept name's key: its kind (RTO or make / model group) and the name as the master compares names. */
+export const keptNameKey = (kind, name) => `${kind}:${foldName(name)}`;
 /** The issue a note is about: the same wording with the numbers folded away ('Few RTOs for 1000-1500CC are declined' and '... 1000-1250CC ...' are one issue). Groups notes, never silences one. */
 export const issueKey = (s) => normText(s);
 
@@ -182,7 +189,9 @@ export class Memory {
       case 'answer': return (d.kind === 'text' && typeof d.text === 'string') || (d.kind === 'choose' && Array.isArray(d.labels) && d.labels.length > 0 && d.labels.every(text));
       case 'alias': return ['rto', 'makes'].includes(d.kind) && text(d.from) && text(d.to);
       case 'standing_note':
-      case 'note_explanation': return text(d.text);
+      case 'note_explanation':
+      case 'kept_note': return text(d.text);
+      case 'kept_name': return ['rto', 'makes'].includes(d.kind) && text(d.name);
       case 'failure_note': return text(d.error);
       default: return false;
     }
@@ -351,6 +360,18 @@ export class Memory {
   resolvedFor(scriptId, text) {
     const k = foldKey(text);
     return this.resolved(scriptId).find((x) => foldKey(x.text) === k) || null;
+  }
+
+  /** The rule that says to leave this very note flagged without asking, or null. */
+  keptNote(scriptId, text) {
+    const k = keepKey(text);
+    return this.#candidates('kept_note', scriptId).find((r) => keepKey(r.data.text) === k) || null;
+  }
+
+  /** The rule that says to leave this missing name as it is without asking, or null. */
+  keptName(scriptId, kind, name) {
+    const k = keptNameKey(kind, name);
+    return this.#candidates('kept_name', scriptId).find((r) => keptNameKey(r.data.kind, r.data.name) === k) || null;
   }
 
   noteExplanation(scriptId, text) {

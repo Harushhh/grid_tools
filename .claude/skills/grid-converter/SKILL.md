@@ -103,6 +103,8 @@ rules shown instead of said - this is where the system learns most (Shriram, 4 N
   The user maps those by hand after clarifying with the insurer. No fallback logic for combinations a note does not mention.
 - **The two master workbooks (`master\`) are the authority for RTO group and make/model group names.** A name not in them is flagged with the master's spelling as a hint; never mapped to a lookalike.
   If a master group is incomplete or wrong, flag it; do not work around it.
+- **Standard RTO workflow, every insurer** (the user, 28 Nov 2026): compare the month's RTO list with the last one used; an unchanged cluster reuses last month's portal group name, a changed or new one is flagged for the user to create,
+  upload and name. Not built yet (design in `docs/names-and-masters.md`): until it is, the converters keep their naming modes and no script is switched without the user's go-ahead.
 - **An annexure or exception list that is not in the document is not applied** - never carried over from an earlier circular. The payout it qualifies is written for the whole state(s) and flagged; rows that exist only through the missing annexure are not written.
 - `po_* = max(pi_* - 7, 0)`; dates `DD/MM/YYYY`; `+0.01` band convention; `IRDA` = On OD 15.
 - **Document problems become numbered questions; document rules you cannot read become flags.** Stop and ask the user (one question) when a column's meaning is unclear,

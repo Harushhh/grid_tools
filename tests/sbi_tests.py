@@ -1,6 +1,6 @@
 """Deterministic checks of sbi_grid_to_config.py: the text scanner (every rule found by its words, reworded notes, a note that has gone), the header-driven reading (the same file shifted /
 renamed / with a new column), the slab (none for two-wheelers), the fuels a note declines ('In PCV 3W EV Decline'), the NCB rules, High-End, the AP 'non doable RTOs' group, the declined-cluster
-cross-check, the notes that are flagged (short ones too), and the real October grid against the user's own upload.
+cross-check, the notes that are flagged (short ones too), the Mahindra Supro make groups, the declined tractor RTOs, and the real October grid against the user's own upload.
 Run:  .venv\\Scripts\\python.exe tests\\sbi_tests.py"""
 import datetime as dt
 import os
@@ -552,6 +552,102 @@ check("cluster mode (the default): new_rto_list is the cluster as the grid write
 check("every row has the constants of the portal's export (id 1, company, Not Applicable, user_id 2966, tariff 0-100.01, dates DD/MM/YYYY)", set(df.id) == {1} and set(df.insurance_company) == {"SBI GENERAL INSURANCE COMPANY LIMITED"} and set(df.insurer_vertical) == {"Not Applicable"}
       and set(df.user_id) == {2966} and set(df.tariff_max) == {100.01} and set(df.from_date) == {"03/10/2026"} and set(df.to_date) == {"31/03/2030"} and set(df.policy_type) == {"Renew"})
 
+# ================================================================ 'Mahindra Supro is added ... 2.0-2.5T Tata makes' (28 Nov 2026: the user's corrected export writes TATA,Mahindra_Supro / ..._EX_TATA_SUPRO)
+SUPRO_NOTE = '* For "Upto 2.5 T GCV" Mahindra Supro is added and considered under the Grid of Upto 2.0 T-All makes & 2.0-2.5T Tata makes.*'
+EX_SUPRO, TATA_SUPRO = "SBI_Below_3.5T_GCV4W_MAKES_EX_TATA_SUPRO", "TATA,Mahindra_Supro"
+adds = lambda label, text: mod.read_model_additions([_N(label, text)])
+got = adds("GCV", SUPRO_NOTE)
+check("the reader: Mahindra Supro joins the Tata makes of 2.0-2.5 t (master group Mahindra_Supro, the other-makes tail SUPRO); the note is used up only when a band takes it",
+      [(a["model"], a["group"], a["tail"], a["lo"], a["hi"], a["applied"]) for a in got] == [("Mahindra Supro", "Mahindra_Supro", "SUPRO", 2.0, 2.5, False)] and got[0]["cc"] == (2000.01, 2500.01) and not got[0]["_note"].used, got)
+refused = [("GCV", SUPRO_NOTE.replace("Mahindra Supro", "Ashok Leyland Dost")), ("GCV", SUPRO_NOTE.replace("Tata makes.*", "Tata makes except diesel.*")), ("PCV Taxi", SUPRO_NOTE),
+           ("GCV", SUPRO_NOTE.replace("2.0-2.5T Tata", "2.5-3.0T Tata"))]
+leaked = [(lab, txt) for lab, txt in refused if adds(lab, txt)]
+check("... and never guesses: another model, a qualifier after the sentence, another product's label, or bands that do not join stay unread", not leaked and len(refused) == 4, leaked)
+u25 = sel(df, product="GCV 4W")
+by_band = lambda f, lo, hi: set(f[(f.cc_min == lo) & (f.cc_max == hi)].new_vehicle_makes)
+check("built rows: 2.0-2.5 t = TATA,Mahindra_Supro and ..._EX_TATA_SUPRO; up to 2.0 t keeps the all-makes group; the 2.5-3.5 t Tata rows keep TATA",
+      by_band(u25, 2000.01, 2500.01) == {TATA_SUPRO, EX_SUPRO} and by_band(u25, 0.0, 2000.01) == {mod.MK_BELOW35} and "TATA" in by_band(u25, 2500.01, 3000.01) and TATA_SUPRO not in by_band(u25, 2500.01, 3000.01),
+      (by_band(u25, 2000.01, 2500.01), by_band(u25, 2500.01, 3000.01)))
+build(mini())
+check("... the run says so, no remark repeats the applied note, and the other-makes group that the master lacks is flagged (never swapped for a lookalike)",
+      any("Mahindra Supro counts with the Tata makes for GCV 2-2.5 t" in d for d in LAST_ASK.decisions) and not df.remarks.str.contains("Mahindra Supro is added", regex=False).any()
+      and df[df.new_vehicle_makes == EX_SUPRO].remarks.str.contains("not in the make / model master").all() and not df[df.new_vehicle_makes == TATA_SUPRO].remarks.str.contains("not in the make / model master").any(), LAST_ASK.decisions)
+d_nos, w_nos = build(mini(tweak=reword(r"Mahindra Supro", NO_NOTE)))
+same_rates = lambda a, b: a.drop(columns=["new_vehicle_makes", "remarks"]).reset_index(drop=True).equals(b.drop(columns=["new_vehicle_makes", "remarks"]).reset_index(drop=True))
+check("a grid without the note writes TATA and ..._EX_TATA again at the same rates, and warns that the last grid counted Supro with Tata (the grid with it does not warn)",
+      by_band(sel(d_nos, product="GCV 4W"), 2000.01, 2500.01) == {"TATA", mod.MK_BELOW35_EX_TATA} and same_rates(df, d_nos) and any("counted Mahindra Supro" in x for x in w_nos) and not any("counted Mahindra Supro" in x for x in warns),
+      (w_nos[:2],))
+d_dost, _ = build(mini(tweak=reword(r"Mahindra Supro", ("Mahindra Supro", "Ashok Leyland Dost"))))
+fl_ = d_dost[d_dost.remarks.str.contains("Ashok Leyland Dost is added", regex=False)]
+check("an added model the script does not know: the old groups, and the note flagged on the GCV rows it may affect",
+      by_band(sel(d_dost, product="GCV 4W"), 2000.01, 2500.01) == {"TATA", mod.MK_BELOW35_EX_TATA} and len(fl_) > 0 and set(fl_["product"]) <= {"GCV 4W", "GCV 3W"}, (len(fl_), set(fl_["product"])))
+
+# ================================================================ "Decline Rto's :- MH20,..." under 'Tractor & Harvester' (28 Nov 2026: the user's exports write MH - Rest tractors without those RTOs)
+RTO_NOTE = "Decline Rto's :- MH20,MH22,MH23,MH24,MH25,MH26,MH38,MH44,MH55,MH21,"
+TH = "Tractor & Harvester\n(excluding Trailer)"
+CODES = ["MH20", "MH22", "MH23", "MH24", "MH25", "MH26", "MH38", "MH44", "MH55", "MH21"]
+MISD_GROUP = "SBI_OCT26_MH_-_Rest_MISD_EX_20_22_23_24_25_26_38_44_55_21"
+rtos = lambda label, text: mod.read_rto_declines([_N(" ".join(label.split()), text)])
+check("the reader: the ten RTOs of the tractor note in the note's order (also with 'and' between two codes)",
+      [(d["seg"], d["codes"]) for d in rtos(TH, RTO_NOTE)] == [("miscd", CODES)] and rtos(TH, "Declined RTOs: MH 20 and MH22")[0]["codes"] == ["MH20", "MH22"], rtos(TH, RTO_NOTE))
+refused = [("GCV", RTO_NOTE), (TH, RTO_NOTE + " above 5 years"), (TH, "Decline Rto's :- MH20 to 26"), (TH, "Declin Cluster :- AS,CH - R,CH - Rest"), (TH, "Decline Rto's :- all of Marathwada")]
+leaked = [(lab, txt) for lab, txt in refused if rtos(lab, txt)]
+check("... never guesses: another product's label, a qualifier, a range, a cluster list or words instead of codes are not read", not leaked and len(refused) == 5, leaked)
+
+
+def rto_note(text):
+    def tweak(w):
+        sh = w.worksheets[0]
+        sh.cell(sh.max_row + 1, 3, TH)
+        sh.cell(sh.max_row, 4, text)
+    return tweak
+
+
+MHR = CLUSTERS + ("MH - Rest",)
+d_rt0, w_rt0 = build(mini(clusters=MHR))
+d_rt, w_rt = build(mini(clusters=MHR, tweak=rto_note(RTO_NOTE)))             # built last: the cluster-mode conditions are those of the latest build
+decided = list(LAST_ASK.decisions)
+gaps = dict(mod.LAST_GAPS)
+mh_rest = lambda f, **kw: set(sel(f, **kw)[sel(f, **kw).new_rto_list.str.contains("MH_-_Rest")].new_rto_list)
+check("the MISCD rows (tractor AND harvester, 1+1 and STP) of MH - Rest go to the group without the declined RTOs, named as the user names it",
+      mh_rest(d_rt, product="MISCD", make_model_class="MISCD-Tractor") == {MISD_GROUP} and mh_rest(d_rt, product="MISCD", make_model_class="MISCD-Others") == {MISD_GROUP}
+      and set(sel(d_rt, new_rto_list=MISD_GROUP).sub_product) == {"1+1", "STP"} and set(sel(d_rt, new_rto_list=MISD_GROUP)["product"]) == {"MISCD"}, mh_rest(d_rt, product="MISCD"))
+check("... nothing else moves: the GCV Tractor column, every other product of MH - Rest and the other clusters keep their groups, and no rate changes",
+      mh_rest(d_rt, product="GCV 4W") == {G("MH - Rest")} and mh_rest(d_rt, product="Private Car") == {G("MH - Rest")} and set(sel(d_rt, product="MISCD").new_rto_list) - {MISD_GROUP} == set(sel(d_rt0, product="MISCD").new_rto_list) - {G("MH - Rest")}
+      and d_rt.drop(columns=["new_rto_list", "remarks"]).reset_index(drop=True).equals(d_rt0.drop(columns=["new_rto_list", "remarks"]).reset_index(drop=True)))
+check("... the note is applied (not flagged), the run says which group it used, and the group to create lists exactly the cluster's other RTOs",
+      not d_rt.remarks.str.contains("Decline Rto", regex=False).any() and any(MISD_GROUP in d for d in decided) and MISD_GROUP in gaps and not set(gaps[MISD_GROUP]) & set(CODES) and len(gaps[MISD_GROUP]) > 20
+      and sel(d_rt, new_rto_list=MISD_GROUP).remarks.str.contains("not in the RTO master", regex=False).all(), (decided, gaps.get(MISD_GROUP)))
+txt_rt = to_cluster(d_rt)
+cond = txt_rt[txt_rt.new_rto_list.str.startswith("MH - Rest - Condition: ")]
+check("cluster mode: those rows carry 'MH - Rest' with the condition in plain English and the part, as the AP rows do",
+      len(cond) == len(sel(d_rt, new_rto_list=MISD_GROUP)) and cond.new_rto_list.str.startswith("MH - Rest - Condition: MH20/MH21/MH22/MH23/MH24/MH25/MH26/MH38/MH44/MH55 are not allowed RTOs for tractor / harvester - Part: MH - Rest without").all(),
+      cond.new_rto_list.head(1).tolist())
+check("a grid without the note keeps the plain group and warns that the last grid declined those RTOs; the grid with it does not warn",
+      mh_rest(d_rt0, product="MISCD") == {G("MH - Rest")} and any("declined the RTOs" in x and "tractor / harvester" in x for x in w_rt0) and not any("declined the RTOs" in x for x in w_rt), (w_rt0[:2], w_rt[:2]))
+d_sh, _ = build(mini(clusters=MHR, tweak=rto_note("Decline Rto's :- MH20")))
+check("a SHORT list (shorter than the product label beside it) is still read as the note under that label, not the other way round",
+      "SBI_OCT26_MH_-_Rest_MISD_EX_20" in set(sel(d_sh, product="MISCD").new_rto_list) and not d_sh.remarks.str.contains(r"Decline Rto|excluding Trailer", regex=True).any(), sorted(set(d_sh.remarks[d_sh.remarks != ""]))[:3])
+d_u, w_u = build(mini(clusters=MHR, tweak=rto_note("Decline Rto's :- MH20,MH99")))
+check("a code no cluster holds: warned about, the note stays flagged, and the codes the mapping knows are still left out",
+      any("MH99" in x and "no cluster of the rate sheet holds them" in x for x in w_u) and d_u.remarks.str.contains("Decline Rto", regex=False).any() and "SBI_OCT26_MH_-_Rest_MISD_EX_20" in set(sel(d_u, product="MISCD").new_rto_list), w_u[:3])
+_load = mod.load_masters
+
+
+def _with_group(ask, folder=None):
+    m = _load(ask, folder)
+    m.rto["SBI_OCT26_MH_Rest_tractor"] = sorted(gaps[MISD_GROUP])
+    return m
+
+
+mod.load_masters = _with_group
+try:
+    d_m, _ = build(mini(clusters=MHR, tweak=rto_note(RTO_NOTE)))
+finally:
+    mod.load_masters = _load
+check("a refreshed master that holds a group with exactly those RTOs: its name is used (the master is the authority) and nothing is flagged for it",
+      "SBI_OCT26_MH_Rest_tractor" in set(sel(d_m, product="MISCD").new_rto_list) and MISD_GROUP not in set(d_m.new_rto_list) and not sel(d_m, new_rto_list="SBI_OCT26_MH_Rest_tractor").remarks.str.contains("not in the RTO master").any())
+
 # ================================================================ the real October grid against the user's own upload
 REF = os.path.join(helpers.REFS, "sbi_oct26_rates_export.csv")
 if os.path.exists(REF):
@@ -559,6 +655,12 @@ if os.path.exists(REF):
     dr, wr = build(real)
     ref = pd.read_csv(REF, dtype=str, keep_default_na=False)
     mine = mod.to_csv_frame(dr)
+    # October carries the 'Mahindra Supro' note too, but their October upload predates the Supro groups (28 Nov 2026): put the old names back for the comparison, after checking which rows took the new ones
+    renamed = mine.new_vehicle_makes.isin([TATA_SUPRO, EX_SUPRO])
+    check("THE REAL GRID: the Supro groups are on exactly the 12,960 GCV 4W 2.0-2.5 t rows (6,480 Tata, 6,480 other makes) and nowhere else",
+          renamed.sum() == 12960 and mine[renamed].new_vehicle_makes.value_counts().to_dict() == {TATA_SUPRO: 6480, EX_SUPRO: 6480} and set(mine[renamed]["product"]) == {"GCV 4W"}
+          and set(zip(mine[renamed].cc_min.astype(float), mine[renamed].cc_max.astype(float))) == {(2000.01, 2500.01)}, mine[renamed].new_vehicle_makes.value_counts().to_dict())
+    mine["new_vehicle_makes"] = mine.new_vehicle_makes.replace({TATA_SUPRO: "TATA", EX_SUPRO: mod.MK_BELOW35_EX_TATA})
     mine["_k"], ref["_k"] = mod.key_of(mine), mod.key_of(ref)
     mg = mine.merge(ref.drop_duplicates("_k"), on="_k", how="outer", suffixes=("", "_ref"), indicator=True)
     both = mg[mg["_merge"] == "both"]

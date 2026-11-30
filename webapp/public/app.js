@@ -166,9 +166,9 @@ function describeCard(c) {
   const p = c.payload;
   const a = c.answer || {};
   if (c.type === 'question') return [h('strong', null, clip(p.short || p.problem, 130)), ' -> ', clip(a.labels ? a.labels.join('; ') : a.text || '', 160)];
-  if (c.type === 'alias') return [h('strong', null, `${KIND[p.kind]} ${p.name}`), a.skip ? ' left as it is' : ` -> ${a.to}`];
+  if (c.type === 'alias') return [h('strong', null, `${KIND[p.kind]} ${p.name}`), a.skip ? ` left as it is${a.kept ? ' - not asked again' : ''}` : ` -> ${a.to}`];
   if (c.type === 'note') {
-    const verdict = { ignore: aiApplied(c) ? 'needs no action - not flagged in this job' : 'needs no action - not flagged again', explain: `explained - not flagged again: ${a.explanation || ''}${a.similarTo ? ' (from a note that differed only in numbers)' : ''}`, leave: 'left flagged' }[a.action] || '';
+    const verdict = { ignore: aiApplied(c) ? 'needs no action - not flagged in this job' : 'needs no action - not flagged again', explain: `explained - not flagged again: ${a.explanation || ''}${a.similarTo ? ' (from a note that differed only in numbers)' : ''}`, leave: a.kept ? 'left flagged - not asked again' : 'left flagged' }[a.action] || '';
     return [h('strong', null, p.text.length > 140 ? `${p.text.slice(0, 140)}...` : p.text), ` - ${verdict}`];
   }
   if (c.type === 'failure') return [h('strong', null, 'The converter stopped'), a.action === 'save' ? ` - you noted: ${clip(a.note || '', 160)}` : ' - dismissed'];
@@ -276,7 +276,8 @@ function aliasesTogether(job, aliases, refresh) {
 
   const action = h('select', { 'aria-label': 'What to do with the selected names' },
     h('option', { value: 'map' }, 'Map them all to one master group'),
-    h('option', { value: 'skip' }, 'Leave them all as they are'));
+    h('option', { value: 'skip' }, 'Leave them all as they are'),
+    h('option', { value: 'keep' }, 'Leave them all, and stop asking'));
   const filter = h('input', { type: 'search', placeholder: 'Select the names containing ... (for example HCV)', autocomplete: 'off', 'aria-label': 'Select the names containing' });
   const filterGo = h('button', { type: 'button' }, 'Select matching');
   const chosenBox = h('div', { class: 'pills' });
@@ -305,7 +306,7 @@ function aliasesTogether(job, aliases, refresh) {
     hint.textContent = map && kinds.size > 1 ? 'The selection holds RTO groups and make / model groups. A group can only stand for names of its own kind: select one kind.' : '';
     paintChosen();
     apply.disabled = !n || (map && (!chosen.length || kinds.size > 1));
-    apply.textContent = !n ? 'Apply to selected' : map ? `Map ${n} selected` : `Leave ${n} selected as they are`;
+    apply.textContent = !n ? 'Apply to selected' : map ? `Map ${n} selected` : action.value === 'keep' ? `Leave ${n} selected, stop asking` : `Leave ${n} selected as they are`;
     for (const [id, box] of boxes) box.checked = picked.has(id);
   };
   const set = (ids, on) => {
@@ -344,9 +345,9 @@ function aliasesTogether(job, aliases, refresh) {
   });
   apply.addEventListener('click', () => busy(apply, async () => {
     const cardIds = [...picked];
-    const body = action.value === 'skip' ? { cardIds, skip: true } : { cardIds, to: chosen.join(','), ...mem.value() };
+    const body = action.value === 'map' ? { cardIds, to: chosen.join(','), ...mem.value() } : { cardIds, skip: true, keep: action.value === 'keep' };
     const r = await api(`/jobs/${job.id}/aliases/answer`, { method: 'POST', body });
-    toast(`${r.answered} name${r.answered === 1 ? '' : 's'} ${body.skip ? 'left as they are' : 'mapped'}.`);
+    toast(`${r.answered} name${r.answered === 1 ? '' : 's'} ${body.skip ? (body.keep ? 'left as they are and not asked again' : 'left as they are') : 'mapped'}.`);
     refresh(r.job);
   }));
 
@@ -428,7 +429,12 @@ function aliasCard(job, c, refresh) {
     const r = await api(`/jobs/${job.id}/cards/${c.id}/answer`, { method: 'POST', body: { skip: true } });
     refresh(r.job);
   }));
-  form.append(h('div', { class: 'row' }, submit, skip));
+  const keep = h('button', { type: 'button', title: 'Close this card by itself next time; the rows stay flagged' }, 'Leave it, and stop asking');
+  keep.addEventListener('click', () => busy(keep, async () => {
+    const r = await api(`/jobs/${job.id}/cards/${c.id}/answer`, { method: 'POST', body: { ...mem.value(), skip: true, keep: true } });
+    refresh(r.job);
+  }));
+  form.append(h('div', { class: 'row' }, submit, skip, keep));
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     busy(submit, async () => {
@@ -448,6 +454,7 @@ const ACTIONS = [
   ['explain', 'Explained - remember what they mean and do not flag them again'],
   ['ignore', 'No action needed - do not flag them again'],
   ['leave', 'Leave them flagged for now'],
+  ['keep', 'Leave them flagged, and stop asking'],
 ];
 
 /** Notes that say the same apart from numbers share `issue`: they can be ticked together and cleared with one answer. */
@@ -491,7 +498,8 @@ function notesTogether(job, notes, refresh) {
     e.preventDefault();
     busy(submit, async () => {
       const r = await api(`/jobs/${job.id}/notes/answer`, { method: 'POST', body: { cardIds: [...picked], action: action.value, explanation: why.value, scope: scope.value } });
-      toast(`${r.answered} note${r.answered === 1 ? '' : 's'} saved.${action.value === 'leave' ? '' : ' The next run does not flag them (also when only a number in them changes).'}`);
+      const next = { leave: '', keep: ' They stay flagged, and the same notes close by themselves next time.' }[action.value] ?? ' The next run does not flag them (also when only a number in them changes).';
+      toast(`${r.answered} note${r.answered === 1 ? '' : 's'} saved.${next}`);
       refresh(r.job);
     });
   });
@@ -541,6 +549,7 @@ function noteCard(job, c, refresh) {
     choice('explain', 'Explained - remember what it means and do not flag it again'),
     choice('ignore', 'No action needed - do not flag this note again'),
     choice('leave', 'Leave it flagged for now'),
+    choice('keep', 'Leave it flagged, and stop asking (the same text only; a changed number asks again)'),
     why);
   const scope = scopeSelect(job.script);
   form.append(h('label', null, 'Remember it for'), scope);
@@ -549,10 +558,11 @@ function noteCard(job, c, refresh) {
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     const action = (form.querySelector('input[name=action]:checked') || {}).value;
-    if (!action) return toast('Please choose one of the three.', true);
+    if (!action) return toast('Please choose one of the options.', true);
     return busy(submit, async () => {
       const r = await api(`/jobs/${job.id}/cards/${c.id}/answer`, { method: 'POST', body: { action, explanation: why.value, scope: scope.value } });
-      if (action !== 'leave') toast('Saved. The next run does not flag this note (also when only a number in it changes).');
+      if (action === 'keep') toast('Saved. It stays flagged, and the same note closes by itself next time.');
+      else if (action !== 'leave') toast('Saved. The next run does not flag this note (also when only a number in it changes).');
       refresh(r.job);
     });
   });
@@ -997,6 +1007,8 @@ function ruleSummary(r) {
   if (r.kind === 'alias') return [h('strong', null, `${KIND[d.kind] || d.kind} ${d.from}`), ` -> ${d.to}`, d.template ? h('span', { class: 'small muted' }, '  (also with another month in the name)') : null];
   if (r.kind === 'standing_note') return [h('strong', null, 'No action needed - never flagged again: '), d.text];
   if (r.kind === 'failure_note') return [h('strong', null, 'When it stops with: '), d.error];
+  if (r.kind === 'kept_note') return [h('strong', null, 'Left flagged without asking: '), d.text];
+  if (r.kind === 'kept_name') return [h('strong', null, `${KIND[d.kind] || d.kind} ${d.name}`), ' left as it is without asking'];
   return [h('strong', null, 'Explained - never flagged again: '), d.text];
 }
 
@@ -1035,7 +1047,8 @@ function buildMemoryRail() {
   ui.memStats = h('p', { class: 'small muted rail-sub' }, ' ');
   ui.memKind = h('select', { 'aria-label': 'Kind' },
     h('option', { value: '' }, 'All kinds'), h('option', { value: 'answer' }, 'Answers to questions'), h('option', { value: 'alias' }, 'Name mappings'),
-    h('option', { value: 'standing_note' }, 'Notes needing no action'), h('option', { value: 'note_explanation' }, 'Explained notes'), h('option', { value: 'failure_note' }, 'Notes about stops'));
+    h('option', { value: 'standing_note' }, 'Notes needing no action'), h('option', { value: 'note_explanation' }, 'Explained notes'), h('option', { value: 'failure_note' }, 'Notes about stops'),
+    h('option', { value: 'kept_note' }, 'Notes kept flagged'), h('option', { value: 'kept_name' }, 'Names left as they are'));
   ui.memQ = h('input', { type: 'search', placeholder: 'Search the memory', 'aria-label': 'Search the memory', autocomplete: 'off' });
   ui.memList = h('div', { class: 'rail-body' }, h('div', { class: 'empty small' }, 'Loading...'));
   ui.memKind.addEventListener('change', () => loadMemory());

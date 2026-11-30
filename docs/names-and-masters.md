@@ -2,6 +2,23 @@
 
 > Moved from `CLAUDE.md` on 26 Nov 2026 (that file is now a lean index). **Read this when** a task touches `new_rto_list`, make / model names, the master lists, or where output files go.
 
+## The standard RTO workflow (the user, 28 Nov 2026) - every insurer
+The user's rule for all converters: (1) when an insurer sends a month's RTO file or sheet, compare it with the last one used; (2) where the list changed, the user creates the new grouping, uploads it to the portal and gives it a
+new name; (3) where it did not change, the previous month's portal group name is reused exactly. It replaces the cluster-name rule below as each converter is moved to it. **NOT BUILT YET: the modes below still apply**, and the
+user renames SBI's cluster names by hand meanwhile.
+
+**Proposed automation (waiting for the user's go-ahead):**
+- One **RTO register** per insurer: scope (a cluster, or a cluster minus the RTOs a note takes out) -> normalised RTO codes, portal group name, month used. Seeded once from the last accepted upload (names) and that month's RTO list (codes).
+- Every run: normalise this month's codes and compare scope by scope. Same codes -> the registered name. Changed or new -> a clear "new group needed" text in the RTO cell (never a guess, never an old name) and the sheet
+  `RTO groups to create` (codes, added, removed, suggested name). A scope that has gone is listed.
+- The user creates the group; a fresh portal export in `master\` (matched by identical codes) or a typed name goes into the register, and the next month reuses it.
+- A registered name whose codes in the master differ from the register is warned about.
+- Why a register and not only the master: the export holds several months' groups (on 28 Nov 2026, 61 SBI code sets carried two or more names), so codes alone can match more than one name.
+- Build on the Shriram master mode below (content match, the warning text, `master_builder.py` for the portal upload of the new groups).
+- Where codes come from: an RTO sheet in the grid (SBI, Shriram broker and, through it, Shriram two-wheeler, ICICI CV, Go Digit, Magma) and United's annexure lists. No codes in the grid: IndusInd, Liberty, RSA, ICICI Private Car and
+  Two-Wheeler - a change of membership is invisible there unless the user attaches the insurer's RTO file.
+- Checked on SBI (28 Nov 2026): October and November RTO lists identical (54 clusters); 51 clusters equal their `SBI_OCT26_` group exactly; 3 differ in unusual codes (letter suffixes, combined and slash forms) that need a rule or the user's confirmation.
+
 ## RTO names: the cluster name only (user's rule, 30 Oct 2026 - it supersedes the RTO half of the master rule below)
 `new_rto_list` carries only the cluster name as the grid writes it (`West UP Open`, `DL_Delhi`, `GJ_ABS`): no insurer / month / segment prefix, no single RTO codes. The user maps and groups the RTOs
 himself in the portal, so RTO names are NOT checked against `rto_master.xlsx` any more (make names still are) and the web app asks about no RTO name. It is the shared block's `RTO_NAMES = "cluster"`:

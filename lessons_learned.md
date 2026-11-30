@@ -8,6 +8,24 @@ broke, what the fix is, and the test that now covers it. The point is that the s
 
 ---
 
+## 2026-11  sbi  - The web advisor's name rule: only the same name written differently is applied
+**Cause:** autopilot compared only the sorted numbers of the missing and the suggested name, so a dropped word, a changed sign (above / below) or another order passed; a saved answer was replayed unchecked
+**Fix:** webapp autopilot: words, numbers and signs must match in order (capitals and separators may differ); a run drops an advisor answer that fails this and asks about the name again
+**Covered by:** webapp/test/autopilot.test.js: the Supro swap and five other lookalikes stay open, two respellings apply, a saved swap is not replayed
+**Rule:** An answer applied without a person must match on everything but spelling; list what may differ, never what must, and check saved answers again
+
+## 2026-11  sbi  - The web app advisor mapped the Supro group back to the old group in a real run
+**Cause:** autopilot name rule compares only the numbers of the missing and suggested names; auto-apply was on
+**Fix:** kept_name rule for the new group (comes before any suggestion); the name rule itself was fixed the same day (the entry above)
+**Covered by:** webapp/test/keep_flagged.test.js and keep_flagged.e2e.test.js; a rehearsal run with the saved memory ends done with the Supro groups kept
+**Rule:** A name the master lacks stays flagged: never accept a lookalike on numbers alone
+
+## 2026-11  sbi  - The user applied two SBI notes by hand: Mahindra Supro make groups and tractor RTO declines
+**Cause:** The Supro sentence was a standing note and the tractor 'Decline Rto's' line was only flagged; a short note beside a long product label would also have been read as the label
+**Fix:** read_model_additions and read_rto_declines (whole-sentence readers, applied only when every part is known), the standing entry removed, gone-note warnings, collect_notes keeps a short rule as the note
+**Covered by:** tests/sbi_tests.py (125 checks; both rules mutation-tested), the October and November grids compared old against new: only make groups, the 30 MH - Rest tractor cells and remarks move
+**Rule:** A text silenced as standing is a claim that nothing needs doing: every review tests it against the corrections
+
 ## 2026-11  godigit  - Unattended runs: a pandas-2.2-only argument and a monthly question for the car slab
 **Cause:** drop_d_placeholders passed include_groups to GroupBy.apply, which pandas below 2.2 hands to the function (a TypeError); every grid without the '1-3 Lac' volume slab stopped a --no-prompt run at a question the user had answered the same way before; volume_key dropped '<' and '>', so '< 5 Lacs' and '> 5 Lacs' were one slab
 **Fix:** the two columns are picked before apply (no include_groups); PC_VOLUME_SLABS preference order plus --pc-slab, an unknown slab is still asked about; volume_key keeps the comparison signs and treats Lacs / Lakh as Lac
@@ -433,4 +451,5 @@ was no longer the slab column.
 - A new or odd cell value (new text, negative CPA cut, unreadable cell) = a question with clear options, never a crash and never a guess.
 - STP rows: `is_ncb` and `is_zd` are ALWAYS `NA` on an STP row, in every script (27 Oct and 4 Nov 2026: "there should be always NA in NCB and ZD if it is STP"). `check_regressions.py` fails a case that breaks it (`stp_violations`).
 - A restriction written in a grid's remarks (a fuel, a make, a body type, an age) is APPLIED by the script when its scope is clear - "I want my agent to understand all this and automatically take such decisions" (4 Nov 2026). Flagging is for what cannot be read, not for what can.
+- Standard RTO workflow, every insurer (28 Nov 2026): compare each month's RTO list with the last one used; unchanged clusters reuse last month's portal group names; changed or new clusters are flagged for the user to create, upload and name. Not built yet (design: `docs/names-and-masters.md`).
 - After EVERY run the MD files and the insurer's own skill are brought up to date: `AGENT_CONTEXT.md` (playbook, patterns, failures, decision log, "Last updated"), `CLAUDE.md`, `README.md`, and `.claude/skills/<insurer>-grid/SKILL.md` through `learn.py skill` - one skill per insurance company, loaded together with `grid-converter` (4 Nov 2026: "make sure you are updating the MD file and creating a skill insurance company wise, for our agent to understand"). A new script gets its skill in the same job; `tests/skills_tests.py` and `check_regressions.py` fail without it. The user's corrected exports are reviewed the way `grid-converter` section 5b (Job E) says.

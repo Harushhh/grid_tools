@@ -94,6 +94,7 @@ Run WITHOUT `--no-prompt` to answer the questions (the first prompt asks for the
 6. Nothing about a condition may be silent (18 Nov 2026): read by a table or pattern, or FLAGGED on exactly its rows and listed.
 7. A `D` never beats a real rate of another row for the same card (18 Nov 2026, `drop_d_placeholders`).
 8. The RTO working-list column goes at the right edge of side-by-side blocks.
+9. (28 Nov 2026) Web app: the unread CD1 wordings of the November file, the "Few RTOs ... are declined" notes and the missing make group `TAXI_ALL_EX_HINDUSTAN` were left flagged and are remembered as "kept": their cards close themselves, the upload keeps the warnings, a changed text asks again.
 
 ## 10. Traps seen
 

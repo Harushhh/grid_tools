@@ -106,7 +106,7 @@ F-42 (`=#REF!` cells written as RTO names; a number dropped by a words-only chec
 
 ## 9. Open
 
-The `Conditions` general rules nobody applies (Private Car SAOD 15% where there is no SAOD row; SMP mandatory in Mumbai); the person's merged 1+3 RTO list is not built; ten STP rows typed with NCB YES in their portal (they correct them); the Two-Wheeler first build is not accepted.
+The `Conditions` general rules nobody applies (Private Car SAOD 15% where there is no SAOD row; SMP mandatory in Mumbai); the person's merged 1+3 RTO list is not built; ten STP rows typed with NCB YES in their portal (they correct them); the Two-Wheeler first build is not accepted. The web app's November broker job, re-run on 28 Nov 2026 (6,397 rows, 15 flagged), needs a new mapping for `SHRIRAM_PCV_4W_0-7_EX_MAHINDRA_JUNE26`, `SHRIRAM_PC_EX_Eecco_DECLINE_JUNE26` and `SHRIRAM_PC_EX_DECLINE_MARUTI_MAHINDRA`: left flagged on the user's choice; map them before that file is uploaded.
 
 ## 10. Files
 

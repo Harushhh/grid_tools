@@ -113,6 +113,10 @@ and forgotten 30 minutes after their last use or when the server stops; they are
   (`OCT26` -> `NOV26`), and only if every target group exists in the current master. A merely *similar* name is only suggested.
 * **"No action needed" notes** silence exactly that text (spaces, capitals and punctuation ignored) - never a longer rule that happens to contain it. Flags that a converter makes
   about its own checks cannot be silenced, only explained; the page does not offer a button that would do nothing.
+* **Kept flagged** (28 Nov 2026): *Leave it flagged, and stop asking* on a note, *Leave it, and stop asking* on a name (and the same choices for several at once) saves a `kept_note` / `kept_name` rule. Next
+  time the same note (capitals and spaces aside - every number and word counts) or the same name closes its card by itself and says so. Nothing is mapped, silenced or handed to the converter, so
+  the upload keeps its warning; a changed percentage or wording asks again. The plain *Leave it flagged for now* / *Leave it as it is* still remember nothing. A note whose text is the same
+  whatever it is about (a "new mapping needs to be created" check) should not be kept: it would close every later one.
 * **Stops**: when a converter stops on something it cannot decide (an unreadable file, a layout it does not know), the job still gives you a card: say what is different about this
   file. The note is kept and shown on the card the next time the converter stops the same way (>= 0.8 similar message). It never changes a run - nothing can get past such a stop
   except an updated converter - but it is exported with the memory for whoever updates it.
@@ -185,7 +189,10 @@ the confidence, the model's reason and *Take back*; a card you took back, or who
 wrong, so check the upload before you use it. No confidence lifts these limits (`src/autopilot.js`):
 
 * a question: only an option that neither stops the run nor leaves data out, and never a question about numbers (a rate, a slab, which column, row or cell, last month's data);
-* a name: only one of the closest master names, with the same numbers as the missing name;
+* a name: only one of the closest master names, and only when it is the missing name written differently: the same words, numbers and signs in the same order (capitals,
+  spaces, `_`, `-`, dots and brackets may differ). A word more or less, another number or another sign makes another group, so the card stays open for you; a typo the model
+  would correct is asked too. An answer saved earlier is held to the same test: a swap made while only the numbers were compared (28 Nov 2026: `..._EX_TATA_SUPRO` became
+  `..._EX_TATA`) is not used by a later run, which asks about the name instead. A *kept* rule on a new name closes its card before the advisor is asked;
 * a note: only *No action needed*, only for a note that can be silenced and is plainly administrative (a disclaimer, documents, whom to contact). A note that names a number,
   money, a vehicle or make, a place, or who is allowed or declined stays flagged. Explanations are never written by the model.
 

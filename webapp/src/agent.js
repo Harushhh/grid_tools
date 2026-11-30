@@ -13,9 +13,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { autoAnswer } from './autopilot.js';
+import { autoAnswer, isLookalike } from './autopilot.js';
 import { now } from './db.js';
-import { Memory, foldKey, foldName, foldNote, issueKey, noteKey, normText } from './memory.js';
+import { Memory, foldKey, foldName, foldNote, issueKey, keepKey, keptNameKey, noteKey, normText } from './memory.js';
 import { COMMON_INPUTS, getScript, validDate } from './registry.js';
 import { runConverter, tail } from './runner.js';
 
@@ -29,6 +29,9 @@ const KIND_LABEL = { rto: 'RTO group', makes: 'make / model group' };
 const BLOCKING = new Set(['question', 'password']);   // cards without which the converter cannot run
 const MAX_BULK = 500;                                  // notes answered together in one request
 const MAX_ADVICE = 15;                                 // name and note cards of one run the advisor is asked about (the free services allow few requests and tokens a minute)
+const NOTE_CHOICES = ['ignore', 'explain', 'leave', 'keep'];   // 'keep': left flagged, and the same note closes itself next time (a 'kept_note' rule)
+// what a note card stores for a choice: 'keep' is a 'leave' that is remembered, so everything that treats a note as left flagged covers it
+const noteAnswer = (action, explanation, extra = {}) => (action === 'keep' ? { action: 'leave', kept: true, explanation, ...extra } : { action, explanation, ...extra });
 const NAME_FLAG = /^(new_rto_list|new_vehicle_makes)\b.*\bnot in the\b/i;      // the converter's flag for a group name the master lacks
 
 export const httpError = (status, message) => Object.assign(new Error(message), { status });
@@ -354,7 +357,7 @@ export class Agent {
       const drop = () => {
         for (const k of Object.keys(out[kind])) if (foldName(k) === foldName(name)) delete out[kind][k];
       };
-      if (c.status === 'open' || c.answer?.skip) drop();
+      if (c.status === 'open' || c.answer?.skip || isLookalike(c)) drop();          // a lookalike: the name goes unmapped, so #review asks about it
       else if (c.answer?.to) {
         drop();
         out[kind][name] = c.answer.to;
@@ -368,9 +371,10 @@ export class Agent {
     return this.#standingFor(script, cards);
   }
 
-  /** The notes the converter must not flag: everything the person explained or said needs no action - except a note whose card is open (asked again) or was left flagged on purpose. */
+  /** The notes the converter must not flag: everything the person explained or said needs no action - except a note whose card is open (asked again) or was left flagged on purpose
+   *  (answered now, or closed by a 'kept_note' rule). */
   #standingFor(script, cards) {
-    const off = new Set(cards.filter((c) => c.type === 'note' && (c.status === 'open' || (c.status === 'answered' && c.answer?.action === 'leave'))).map((c) => foldKey(c.payload.gridNote || c.payload.text)));
+    const off = new Set(cards.filter((c) => c.type === 'note' && (c.status === 'open' || c.answer?.action === 'leave')).map((c) => foldKey(c.payload.gridNote || c.payload.text)));
     // notes auto-apply ignored in this job: for this job only, never written to the memory
     const forThisJob = cards.filter((c) => c.type === 'note' && c.status === 'auto' && c.answer?.source === 'advisor' && c.answer.action === 'ignore' && c.payload.silenceable)
       .map((c) => c.payload.gridNote || c.payload.text);
@@ -509,9 +513,12 @@ export class Agent {
         if (card) {
           if (card.status === 'open') {
             store.updateCard(card.id, { payload: { ...card.payload, ...payload } });
-          } else if (card.answer?.to) {                           // applied, and still unknown: look at it again
+          } else if (card.answer?.to) {                           // applied, and still unknown (or a lookalike, no longer applied): look at it again
+            const why = isLookalike(card)
+              ? `The advisor had mapped the ${KIND_LABEL[kind]} "${name}" to "${card.answer.to}". That is another name, so it is not applied any more. Please look at it.`
+              : `The ${KIND_LABEL[kind]} "${name}" is still not in the master after its mapping. Please look at it again.`;
             store.updateCard(card.id, { status: 'open', answer: null, rule_id: null, answered_at: null, payload: { ...payload, stale: true, noAuto: true }, ...unapplied(card) });
-            store.addEvent(job.id, 'info', `The ${KIND_LABEL[kind]} "${name}" is still not in the master after its mapping. Please look at it again.`);
+            store.addEvent(job.id, 'info', why);
           }
           continue;
         }
@@ -521,6 +528,13 @@ export class Agent {
           memory.recordUse(m.auto.rule.id, { jobId: job.id, key, mode: 'alias', score: m.auto.score, detail: `${name} -> ${m.auto.to}`, run });
           store.addEvent(job.id, 'memory', `Mapped the ${KIND_LABEL[kind]} "${name}" to "${m.auto.to}" from memory (rule #${m.auto.rule.id}, the same mapping with this month's name).`);
           rerun = true;
+          continue;
+        }
+        const kept = memory.keptName(script.id, kind, name);             // left as it is on purpose: closed by itself, nothing mapped, the rows stay flagged
+        if (kept) {
+          store.addCard(job.id, { type: 'alias', key, payload, status: 'auto', answer: { skip: true, kept: true }, ruleId: kept.id });
+          memory.recordUse(kept.id, { jobId: job.id, key, mode: 'alias', score: 1, detail: `${name} left as it is`, run });
+          store.addEvent(job.id, 'memory', `Left the ${KIND_LABEL[kind]} "${name}" as it is without asking, as you chose before (rule #${kept.id}).`);
           continue;
         }
         const suggestion = m.suggestion ? { ruleId: m.suggestion.rule.id, score: m.suggestion.score, to: m.suggestion.to, source: 'memory' } : null;
@@ -561,6 +575,13 @@ export class Agent {
         store.addEvent(job.id, 'memory', similar
           ? `A note like one you explained before (only the numbers differ) is still flagged (rule #${known.id}).`
           : `A note you explained before is still flagged (rule #${known.id}).`);
+        continue;
+      }
+      const kept = memory.keptNote(script.id, payload.text);             // left flagged on purpose: the card closes itself, the upload keeps its warning
+      if (kept) {
+        store.addCard(job.id, { type: 'note', key, payload, status: 'auto', answer: { action: 'leave', kept: true }, ruleId: kept.id });
+        memory.recordUse(kept.id, { jobId: job.id, key, mode: 'note', score: 1, detail: 'kept flagged', run });
+        store.addEvent(job.id, 'memory', `Left a note flagged without asking, as you chose before (rule #${kept.id}): ${payload.text.slice(0, 120)}`);
         continue;
       }
       unknown.push(store.addCard(job.id, { type: 'note', key, payload, status: 'open' }));
@@ -703,8 +724,9 @@ export class Agent {
   #answerAlias(job, script, card, body) {
     const { kind, name } = card.payload;
     if (body.skip) {
-      this.store.updateCard(card.id, { status: 'answered', answer: { skip: true }, rule_id: null, answered_at: now() });
-      this.store.addEvent(job.id, 'ask', `You left the ${KIND_LABEL[kind]} "${name}" as it is.`);
+      const ruleId = body.keep ? this.#keepName(job, script, card, body) : null;
+      this.store.updateCard(card.id, { status: 'answered', answer: body.keep ? { skip: true, kept: true } : { skip: true }, rule_id: ruleId, answered_at: now() });
+      this.store.addEvent(job.id, 'ask', `You left the ${KIND_LABEL[kind]} "${name}" as it is${ruleId ? `, not to be asked again (rule #${ruleId})` : ''}.`);
       return;
     }
     const names = splitNames(body.to);
@@ -728,7 +750,7 @@ export class Agent {
   #answerNote(job, script, card, body) {
     const { text, gridNote } = card.payload;
     const action = String(body.action ?? '');
-    if (!['ignore', 'explain', 'leave'].includes(action)) throw httpError(400, 'Choose what to do with this note.');
+    if (!NOTE_CHOICES.includes(action)) throw httpError(400, 'Choose what to do with this note.');
     const explanation = String(body.explanation ?? '').trim().slice(0, 2000);
     let ruleId = null;
     if (action === 'explain' && !explanation) throw httpError(400, 'Please write your explanation.');
@@ -736,10 +758,24 @@ export class Agent {
       ruleId = this.memory.addRule({ kind: 'standing_note', scope: this.#scope(script, body.scope), matchText: foldKey(gridNote || text), data: { text: gridNote || text }, explanation, sourceJob: job.id });
     } else if (action === 'explain') {
       ruleId = this.memory.addRule({ kind: 'note_explanation', scope: this.#scope(script, body.scope), matchText: foldKey(text), data: { text }, explanation, sourceJob: job.id });
+    } else if (action === 'keep') {                                  // left flagged and not asked again: the converters still flag it, the next card closes itself
+      ruleId = this.#keepNote(job, script, text, this.#scope(script, body.scope), explanation);
     }
-    this.store.updateCard(card.id, { status: 'answered', answer: { action, explanation }, rule_id: ruleId, answered_at: now() });
-    const said = { ignore: 'needs no action', explain: 'explained', leave: 'left flagged' }[action];
+    this.store.updateCard(card.id, { status: 'answered', answer: noteAnswer(action, explanation), rule_id: ruleId, answered_at: now() });
+    const said = { ignore: 'needs no action', explain: 'explained', leave: 'left flagged', keep: 'stays flagged and is not asked again' }[action];
     this.store.addEvent(job.id, 'ask', `You said a note ${said}${ruleId ? ` (rule #${ruleId})` : ''}: ${text.slice(0, 120)}`);
+  }
+
+  #keepNote(job, script, text, scope, explanation = '') {
+    return this.memory.addRule({ kind: 'kept_note', scope, matchText: keepKey(text), data: { text }, explanation, sourceJob: job.id });
+  }
+
+  #keepName(job, script, card, body) {
+    const { kind, name } = card.payload;
+    return this.memory.addRule({
+      kind: 'kept_name', scope: this.#scope(script, body.scope), matchText: keptNameKey(kind, name), data: { kind, name },
+      explanation: String(body.explanation ?? '').trim().slice(0, 1000), sourceJob: job.id,
+    });
   }
 
   /**
@@ -755,7 +791,7 @@ export class Agent {
     if (!ids.length) throw httpError(400, 'Select at least one note.');
     if (ids.length > MAX_BULK) throw httpError(400, `Too many notes at once (at most ${MAX_BULK}).`);
     const action = String(b.action ?? '');
-    if (!['ignore', 'explain', 'leave'].includes(action)) throw httpError(400, 'Choose what to do with these notes.');
+    if (!NOTE_CHOICES.includes(action)) throw httpError(400, 'Choose what to do with these notes.');
     const explanation = String(b.explanation ?? '').trim().slice(0, 2000);
     if (action === 'explain' && !explanation) throw httpError(400, 'Please write your explanation.');
     const cards = ids.map((id) => this.#card(job, id));
@@ -771,7 +807,10 @@ export class Agent {
       for (const c of cards) {
         const { text, gridNote } = c.payload;
         let ruleId = null;
-        if (action !== 'leave') {
+        if (action === 'keep') {                                 // each note by its exact text: a changed number is asked again
+          ruleId = this.#keepNote(job, script, text, scope, explanation);
+          ruleOf.set(keepKey(text), ruleId);
+        } else if (action !== 'leave') {
           const k = foldKey(gridNote || text);                   // one rule per issue: the notes that differ only in a number are one note
           if (!ruleOf.has(k)) {
             ruleOf.set(k, action === 'ignore'
@@ -780,9 +819,9 @@ export class Agent {
           }
           ruleId = ruleOf.get(k);
         }
-        this.store.updateCard(c.id, { status: 'answered', answer: { action, explanation, together: true }, rule_id: ruleId, answered_at: now() });
+        this.store.updateCard(c.id, { status: 'answered', answer: noteAnswer(action, explanation, { together: true }), rule_id: ruleId, answered_at: now() });
       }
-      const said = { ignore: 'need no action', explain: 'explained', leave: 'left flagged' }[action];
+      const said = { ignore: 'need no action', explain: 'explained', leave: 'left flagged', keep: 'stay flagged and are not asked again' }[action];
       const rules = [...new Set(ruleOf.values())];
       this.store.addEvent(job.id, 'ask', `You said ${cards.length} note${cards.length === 1 ? '' : 's'} ${said}, all at once${rules.length ? ` (rule${rules.length === 1 ? '' : 's'} ${rules.map((r) => `#${r}`).join(', ')})` : ''}.`);
       db.exec('COMMIT');
@@ -826,16 +865,20 @@ export class Agent {
     const scope = this.#scope(script, b.scope);
     const explanation = String(b.explanation ?? '').trim().slice(0, 1000);
     const remember = !skip && b.remember !== false;
+    const keep = skip && !!b.keep;
+    const left = keep ? { skip: true, kept: true, together: true } : { skip: true, together: true };
     const db = this.store.db;
     db.exec('BEGIN');
     try {
       for (const c of cards) {
         const { kind, name } = c.payload;
-        const ruleId = remember ? this.memory.addRule({ kind: 'alias', scope, matchText: foldName(name), data: Memory.aliasData(kind, name, to), explanation, sourceJob: job.id }) : null;
-        this.store.updateCard(c.id, { status: 'answered', answer: skip ? { skip: true, together: true } : { to, together: true }, rule_id: ruleId, answered_at: now() });
+        let ruleId = null;
+        if (keep) ruleId = this.#keepName(job, script, c, b);
+        else if (remember) ruleId = this.memory.addRule({ kind: 'alias', scope, matchText: foldName(name), data: Memory.aliasData(kind, name, to), explanation, sourceJob: job.id });
+        this.store.updateCard(c.id, { status: 'answered', answer: skip ? left : { to, together: true }, rule_id: ruleId, answered_at: now() });
       }
       this.store.addEvent(job.id, 'ask', skip
-        ? `You left ${cards.length} name${cards.length === 1 ? '' : 's'} as they are, all at once.`
+        ? `You left ${cards.length} name${cards.length === 1 ? '' : 's'} as they are, all at once${keep ? ', not to be asked again' : ''}.`
         : `You mapped ${cards.length} name${cards.length === 1 ? '' : 's'} to "${clip(to, 100)}", all at once${remember ? '. Each one is remembered.' : ' (for this job only).'}`);
       db.exec('COMMIT');
     } catch (e) {

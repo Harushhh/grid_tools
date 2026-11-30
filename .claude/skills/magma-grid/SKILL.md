@@ -27,6 +27,7 @@ Two input files: the comprehensive workbook and the SATP workbook (`.xlsb` needs
 ## Rules the user has set (do not re-ask)
 - Clusters added or removed between months must NOT stop the run. A new or odd cell value = a question with clear options, never a crash and never a guess. Text rules the script cannot apply go to `remarks` (`Manual Review Required`).
 - Magma `id` = 1..N (Liberty's is 1 on every row).
+- (28 Nov 2026) Standard RTO workflow (all insurers): an unchanged RTO cluster reuses last month's portal group name; a changed or new one is flagged for the user to create, upload and name. Not built yet - see docs/names-and-masters.md; do not switch the naming mode without their go-ahead.
 
 ## Monthly procedure (on top of grid-converter section 2)
 Ask for BOTH files; `grid_doctor.py check` each; run with `--ref` = their last re-upload; read the `unused_labels` warnings (a new column with rates is a missing segment); spot-check cells (already percent, payout = payin - 7).
