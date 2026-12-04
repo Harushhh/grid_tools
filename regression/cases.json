@@ -259,12 +259,12 @@
         "31/03/2030"
       ],
       "answers": [],
-      "note": "First build (26 Oct 2026), revised 27 Oct with the user's working file (Private Car make rules, CPA, seating, tariff chain across T&C); hazardous note flagged (default), unchanged rows keep the earlier from_date. NOT yet accepted. Answer key = the user's portal export of the products in this grid (6,911 rows, no Two-Wheeler) + regression/references/shriram_oct26_working_mapping.csv (their row-by-row mapping). Changed 27 Oct 2026 (the user): STP rows carry is_ncb NA and is_zd NA, and where grid rows give one entry different payins the LOWEST is written (listed in <out>_lowest_rate_chosen.csv); the expectations below are the numbers after that change. Changed 4 Nov 2026 (the user's corrections of the November upload, see lessons_learned.md): notes the user fixed by hand are now read (Bolero Model only / Except Bolero Model, taxi Dzire / Ambasador / EXCLUDING M&M, NCB Cases 20% and Above, nil-dep payout, cc range exclusion, M&M >1500 cc, goods 3W other than diesel, the EECO / Bolero carve-out of sibling rows) and change notes ('Disc by 5% & PO by 2% increased') are standing; the expectations below are the numbers after that change.",
+      "note": "First build (26 Oct 2026), revised 27 Oct with the user's working file (Private Car make rules, CPA, seating, tariff chain across T&C); hazardous note flagged (default), unchanged rows keep the earlier from_date. NOT yet accepted. Answer key = the user's portal export of the products in this grid (6,911 rows, no Two-Wheeler) + regression/references/shriram_oct26_working_mapping.csv (their row-by-row mapping). Changed 27 Oct 2026 (the user): STP rows carry is_ncb NA and is_zd NA, and where grid rows give one entry different payins the LOWEST is written (listed in <out>_lowest_rate_chosen.csv); the expectations below are the numbers after that change. Changed 4 Nov 2026 (the user's corrections of the November upload, see lessons_learned.md): notes the user fixed by hand are now read (Bolero Model only / Except Bolero Model, taxi Dzire / Ambasador / EXCLUDING M&M, NCB Cases 20% and Above, nil-dep payout, cc range exclusion, M&M >1500 cc, goods 3W other than diesel, the EECO / Bolero carve-out of sibling rows) and change notes ('Disc by 5% & PO by 2% increased') are standing; the expectations below are the numbers after that change. Changed 2 Dec 2026 (the user's rule): a discount slab that overlaps a lower slab of its segment starts at the highest lower limit - 27 rows get a tariff_min (Delhi taxi 70.01, Gujarat NCB car 70.01, Himachal goods 75.01, Punjab/Chandigarh goods 80.01); 14 more rows equal their October export (new 4047 -> 4033, removed 4241 -> 4227); the zero-dep wording rule changes no row here.",
       "expect": {
         "rows": 6659,
         "questions": 0,
-        "new": 4047,
-        "removed": 4241,
+        "new": 4033,
+        "removed": 4227,
         "changed": 13,
         "flagged": 343
       }
@@ -486,12 +486,12 @@
         "31/03/2030"
       ],
       "answers": [],
-      "note": "November 2026 broker grid (4 Nov 2026) as the user's working copy: the RTO working-list column filled by the user, 52 of its cells are the formula =#REF! (read as no record, the master lookup is used). Answer key = the user's portal export after their manual corrections (rates_export (75).csv, 6,394 rows). First build with the corrections of the first build read as rules (Bolero, Dzire, Ambasador, EXCLUDING M&M, NCB 20%, nil-dep payout, cc range, M&M above 1500 cc, EECO / Bolero carve-out, goods 3W other than diesel); ACCEPTED by the user on 4 Nov 2026 (they confirmed Delhi Mahindra_ex_Bolero, no Diesel for MP / RJ goods 3W, the without-nil-dep taxi rows at 42.5 and NA for NCB / ZD on STP; the 1001-1500 cc split was not answered and stays). Expected differences from their export: the 3 make groups the master (25 Oct) does not hold yet (SHRIRAM_PCV_4W_0-7_EX_MAHINDRA_JUNE26, SHRIRAM_PC_EX_Eecco_DECLINE_JUNE26, SHRIRAM_PC_EX_DECLINE_MARUTI_MAHINDRA: 15 rows carry the New changes found text), Delhi row 80 Mahindra_ex_Bolero (the note says so, their export has Mahindra), the 1001-1500 cc exclusion, no Diesel for goods 3W of MP / RJ, the without-nil-dep taxi rows at 42.5, STP is_ncb NA, and their merged 1+3 RTO list (HP, JK, Delhi NCR). Second pass, 4 Nov 2026: the sheet 'Declined vehicle' has a NEW line 'Decline Product [MISC.D - OTHERS (BODY TYPE GARBAGE CARRIER OR GARBAGE COMPACTOR)' that the first build never read. The user chose to write it as T&C: the two body types go into the exclusion text of the 70 MISC-D others rows that have an EX: list ('EX:Crane,Tractor,Ambulance' -> 'EX:Crane,Tractor,Ambulance,Garbage Carrier,Garbage Compactor'); the 80 rows for one body type (JCB, Backhoe, Combined Harvester) are untouched. That is 70 more new and 70 more removed rows against the user's export (new 54 -> 124, removed 45 -> 115): the T&C is part of the key.",
+      "note": "November 2026 broker grid (4 Nov 2026) as the user's working copy: the RTO working-list column filled by the user, 52 of its cells are the formula =#REF! (read as no record, the master lookup is used). Answer key = the user's portal export after their manual corrections (rates_export (75).csv, 6,394 rows). First build with the corrections of the first build read as rules (Bolero, Dzire, Ambasador, EXCLUDING M&M, NCB 20%, nil-dep payout, cc range, M&M above 1500 cc, EECO / Bolero carve-out, goods 3W other than diesel); ACCEPTED by the user on 4 Nov 2026 (they confirmed Delhi Mahindra_ex_Bolero, no Diesel for MP / RJ goods 3W, the without-nil-dep taxi rows at 42.5 and NA for NCB / ZD on STP; the 1001-1500 cc split was not answered and stays). Expected differences from their export: the 3 make groups the master (25 Oct) does not hold yet (SHRIRAM_PCV_4W_0-7_EX_MAHINDRA_JUNE26, SHRIRAM_PC_EX_Eecco_DECLINE_JUNE26, SHRIRAM_PC_EX_DECLINE_MARUTI_MAHINDRA: 15 rows carry the New changes found text), Delhi row 80 Mahindra_ex_Bolero (the note says so, their export has Mahindra), the 1001-1500 cc exclusion, no Diesel for goods 3W of MP / RJ, the without-nil-dep taxi rows at 42.5, STP is_ncb NA, and their merged 1+3 RTO list (HP, JK, Delhi NCR). Second pass, 4 Nov 2026: the sheet 'Declined vehicle' has a NEW line 'Decline Product [MISC.D - OTHERS (BODY TYPE GARBAGE CARRIER OR GARBAGE COMPACTOR)' that the first build never read. The user chose to write it as T&C: the two body types go into the exclusion text of the 70 MISC-D others rows that have an EX: list ('EX:Crane,Tractor,Ambulance' -> 'EX:Crane,Tractor,Ambulance,Garbage Carrier,Garbage Compactor'); the 80 rows for one body type (JCB, Backhoe, Combined Harvester) are untouched. That is 70 more new and 70 more removed rows against the user's export (new 54 -> 124, removed 45 -> 115): the T&C is part of the key. Changed 2 Dec 2026 (the user's rules): a discount slab that overlaps a lower slab of its segment starts at the highest lower limit - 27 rows get a tariff_min (Delhi taxi 70.01, Gujarat NCB car 70.01, Himachal goods 75.01, Punjab/Chandigarh goods 80.01) where their export still has 0 (new 124 -> 148, removed 115 -> 139); the 1001-1500 cc split under UW REMARKS is confirmed.",
       "expect": {
         "rows": 6397,
         "questions": 0,
-        "new": 124,
-        "removed": 115,
+        "new": 148,
+        "removed": 139,
         "changed": 3,
         "flagged": 15
       }
@@ -510,14 +510,14 @@
         "31/03/2030"
       ],
       "answers": [],
-      "note": "First build (4 Nov 2026) of the ICICI Lombard script, CV part. Input = 'ICICI - CV Grid OCT 26 v2' (sheets COMP, AOTP, CC = Council Call, RTO MASTER = sub-clusters, Negative RTO list, CV NOTES). Answer key = the user's October upload (rates_export (76).csv, 20,112 rows, vertical ICICI-RB-Offline, from_date 03-10-2026). 19,629 of its keys are produced, and every payin and payout of those is equal EXCEPT 8 rows: Jharkhand taxi up to 1000 cc, Old - the grid cell says 'OLD|OTHERS:40%', the upload has 35 (the document wins). The other differences are the user's hand work: 495 rows of theirs are not produced (in the regression's cluster-name mode; 483 in group-name mode) - Council Call entries (CC cells - Gujarat TATA/ASHOK above 5 years at 45, the UP age bands), their own groups (NCR_ONLY, DELHI_ONLY, BR11, BR_02_08, BR_02_09_57, JK02) and a few inconsistencies (Tamil Nadu school bus 6-10 years written as 21 where the cell says 0, West Bengal Mahindra '>=4 yrs' as 4.01); 710 rows are new (698 in group-name mode): cells the user left out (sub-cluster / district rates such as HP1, HR1, GJ1, WB1, Kashmir, Jammu, Purnia, the OTHERS rate of CC cells). 'OTHERS:0%' regions get no zero card (as in the upload, WRITE_OTHERS_ZERO = False); 296 cells / columns are listed in the sheet 'Not written'. Expectations: rows 20,327 written. Assumptions confirmed by the user on 4 Nov 2026.",
+      "note": "First build (4 Nov 2026) of the ICICI Lombard script, CV part. Input = 'ICICI - CV Grid OCT 26 v2' (sheets COMP, AOTP, CC = Council Call, RTO MASTER = sub-clusters, Negative RTO list, CV NOTES). Answer key = the user's October upload (rates_export (76).csv, 20,112 rows, vertical ICICI-RB-Offline, from_date 03-10-2026). 19,629 of its keys are produced, and every payin and payout of those is equal EXCEPT 8 rows: Jharkhand taxi up to 1000 cc, Old - the grid cell says 'OLD|OTHERS:40%', the upload has 35 (the document wins). The other differences are the user's hand work: 495 rows of theirs are not produced (in the regression's cluster-name mode; 483 in group-name mode) - Council Call entries (CC cells - Gujarat TATA/ASHOK above 5 years at 45, the UP age bands), their own groups (NCR_ONLY, DELHI_ONLY, BR11, BR_02_08, BR_02_09_57, JK02) and a few inconsistencies (Tamil Nadu school bus 6-10 years written as 21 where the cell says 0, West Bengal Mahindra '>=4 yrs' as 4.01); 710 rows are new (698 in group-name mode): cells the user left out (sub-cluster / district rates such as HP1, HR1, GJ1, WB1, Kashmir, Jammu, Purnia, the OTHERS rate of CC cells). 'OTHERS:0%' regions get no zero card (as in the upload, WRITE_OTHERS_ZERO = False); 296 cells / columns are listed in the sheet 'Not written'. Expectations: rows 20,327 written. Assumptions confirmed by the user on 4 Nov 2026. 30 Nov 2026 (their choices): the Council Call entries are written, flagged (incl. VARANASI under the UP-EAST call), TATA ACE = ICICI_CV_TATAACE - 21,512 rows; 340 of their rows not produced (cluster-name mode; 328 in group-name mode). Baseline accepted by the user on 30 Nov 2026.",
       "expect": {
-        "rows": 20327,
+        "rows": 21512,
         "questions": 0,
-        "new": 710,
-        "removed": 495,
+        "new": 1740,
+        "removed": 340,
         "changed": 8,
-        "flagged": 11219
+        "flagged": 12404
       }
     },
     {
@@ -538,13 +538,13 @@
         "31/03/2030"
       ],
       "answers": [],
-      "note": "First build (4 Nov 2026) of the ICICI Lombard script, Private Car + Two-Wheeler + new Two-Wheeler (1+5). Inputs = 'ICICI - Pvt Car Grid Nov 26 Final M2B', 'ICICI - TW Grid Final Nov26 V1' (sheet TW Old) and 'ICICI - NEW 15 Nov 26' (one sheet per OEM: HMC, HMSI, TVS, Suzuki, Yamaha, RE, EV). Answer key = the user's November upload 'ICICI TW PVT CAR.csv' (3,318 rows, from_date 01/11/2026). EVERY one of its 3,318 rows is produced (removed 0) and no rate, payout, pi_type, tariff or date differs; the ONLY column that differs is insurer_vertical (the upload says Not Applicable, the script writes ICICI-RB-Offline since the user's decision of 4 Nov 2026) - that is the 3,318 'changed'. The 24 new rows are the Lakshadweep cluster (in the TW grid, no portal group in the upload). Private Car comprehensive rows are On OD; the 'Used car' and 'Broker' columns are not converted (listed). Assumptions confirmed by the user on 4 Nov 2026.",
+      "note": "First build (4 Nov 2026) of the ICICI Lombard script, Private Car + Two-Wheeler + new Two-Wheeler (1+5). Inputs = 'ICICI - Pvt Car Grid Nov 26 Final M2B', 'ICICI - TW Grid Final Nov26 V1' (sheet TW Old) and 'ICICI - NEW 15 Nov 26' (one sheet per OEM: HMC, HMSI, TVS, Suzuki, Yamaha, RE, EV). Answer key = the user's November upload 'ICICI TW PVT CAR.csv' (3,318 rows, from_date 01/11/2026). EVERY one of its 3,318 rows is produced (removed 0) and no rate, payout, pi_type, tariff or date differs; the ONLY column that differs is insurer_vertical (the upload says Not Applicable, the script writes ICICI-RB-Offline since the user's decision of 4 Nov 2026) - that is the 3,318 'changed'. The 24 new rows are the Lakshadweep cluster (in the TW grid, no portal group in the upload). Private Car comprehensive rows are On OD; the 'Used car' and 'Broker' columns are not converted (listed). Assumptions confirmed by the user on 4 Nov 2026. 30 Nov 2026: the TW note 'Scooter discount upto 30%' gives the scooter 1+1 / SAOD rows the discount band 0-30.01 (their later export): those 248 keys show as 248 removed and 248 new against this older upload. Baseline accepted by the user on 30 Nov 2026.",
       "expect": {
         "rows": 3342,
         "questions": 0,
-        "new": 24,
-        "removed": 0,
-        "changed": 3318,
+        "new": 272,
+        "removed": 248,
+        "changed": 3070,
         "flagged": 0
       }
     },
@@ -563,11 +563,11 @@
         "",
         ""
       ],
-      "note": "First build (4 Nov 2026) of the ICICI Lombard script on the November CV workbook ('ICICI - CV Nov26 Gird changes': sheets ' COMP' with a leading space, 'TP' for AOTP, 'COUNCIL CALL', 'CV RTO ' with a trailing space, 'RTO CODES', 'CV NOTES' with a Power BI footer, and the sheet 'Nov'26 CHNAGES' that lists the 42 cells that changed against October) - the sheets are found by their headers. No answer key (the November CV upload is not made yet): the baseline is the first build. Compared with the October grid 42 cells changed, which shows in the output as ~170 rate changes and the rows of the changed cells. The two empty answers skip the earlier-upload prompt and confirm the write.",
+      "note": "First build (4 Nov 2026) of the ICICI Lombard script on the November CV workbook ('ICICI - CV Nov26 Gird changes': sheets ' COMP' with a leading space, 'TP' for AOTP, 'COUNCIL CALL', 'CV RTO ' with a trailing space, 'RTO CODES', 'CV NOTES' with a Power BI footer, and the sheet 'Nov'26 CHNAGES' that lists the 42 cells that changed against October) - the sheets are found by their headers. No answer key (the November CV upload is not made yet): the baseline is the first build. Compared with the October grid 42 cells changed, which shows in the output as ~170 rate changes and the rows of the changed cells. The two empty answers skip the earlier-upload prompt and confirm the write. 30 Nov 2026 (the user's choices after their November corrected export): Council Call entries written, flagged (incl. VARANASI under the UP-EAST call), TATA ACE = ICICI_CV_TATAACE - 21,552 rows. Baseline accepted by the user on 30 Nov 2026.",
       "expect": {
-        "rows": 20317,
+        "rows": 21552,
         "questions": 0,
-        "flagged": 7586
+        "flagged": 8821
       }
     },
     {

@@ -2,6 +2,7 @@
 Every question is answered by a scripted 'keyboard'."""
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))      # the grid_tools folder
+_os.environ.setdefault("GRID_MASTER_SOURCE", "excel")      # the tests read the exported master workbooks, never the portal's API
 import builtins
 import datetime as dt
 import importlib.util

@@ -1,0 +1,6 @@
+{
+ "about": "IRDA payouts are On OD at 15 (docs/master-playbook.md). An explicit grid note may change that base (a note modifier, not an exception). The upload check allows OD (15 - less) on rows that match one of these. Add one only on the user's rule.",
+ "modifiers": [
+  {"insurer": "magma", "product": "TW", "when": {"is_cpa": "Yes"}, "less": 2, "reason": "Magma's grid note: for 2W the outgo reduces by 2% if CPA is taken (the user, 30 Nov 2026)"}
+ ]
+}

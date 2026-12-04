@@ -4,12 +4,14 @@
 
 Rules: docs\\master-playbook.md. HARD findings (exit code 2): a wrong column list; a range whose min is not below its
 max; a make group that is not verbatim in the make / model master (or blank, or the 'new mapping' warning text); a
-negative rate. WARNINGS (listed, never blocking yet): combined values, rate-column routing (an IRDA row on OD 15 is
-allowed), payout not payin - 7, overlapping or gapped age bands, STP rows without NA, dates, repeated keys."""
+negative rate. WARNINGS (listed, never blocking yet): combined values, rate-column routing (an IRDA row on OD 15, or
+15 less a note modifier of irda_modifiers.json, is allowed), payout not payin - 7, overlapping or gapped age bands,
+STP rows without NA, dates, repeated keys."""
 import argparse
 import collections
 import csv
 import datetime
+import json
 import os
 import sys
 
@@ -25,8 +27,10 @@ ROUTED = {"od": "pi_od_rate", "tp": "pi_tp_rate", "net": "pi_net_rate"}
 NOT_KEY = {"id", "remarks", "vehicle_age_min", "vehicle_age_max", "po_type", "po_od_rate", "po_tp_rate", "po_net_rate", "po_flat_amount", "pi_od_rate",
            "pi_tp_rate", "pi_tp_2", "pi_tp_3", "pi_tp_4", "pi_tp_5", "pi_net_rate", "pi_flat_amount", "pi_vli", "pi_type"}
 SPLIT_COLUMNS = ["product", "sub_product", "policy_type", "fuel_type", "make_model_class"]
+DISCOUNT = {"tariff_min", "tariff_max"}
 NEW_MAPPING = "new changes found"
 PO_CUT = 7.0
+IRDA_BASE = 15.0
 
 
 def number(value):
@@ -47,6 +51,25 @@ def expected_column(product, sub_product):
         return "od"
     if s in ("1+1", "1+3"):
         return "od" if " ".join(product.split()).lower() == "private car" else "net"
+    return None
+
+
+def irda_modifiers(path=os.path.join(HERE, "irda_modifiers.json")):
+    """The explicit grid notes that change the IRDA base (the person's rules)."""
+    if not os.path.exists(path):
+        return []
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh)["modifiers"]
+
+
+def irda_shape(row, od, modifiers):
+    """None, or why a rate on OD against the routing table is an IRDA payout: the base of 15, or 15 less a note modifier."""
+    if od == IRDA_BASE:
+        return "the IRDA base"
+    for m in modifiers:
+        if (m["insurer"].lower() in row["insurance_company"].lower() and row["product"] == m["product"]
+                and all(row.get(k, "") == v for k, v in m["when"].items()) and abs(od - (IRDA_BASE - m["less"])) < 1e-6):
+            return "the IRDA base less a note modifier"
     return None
 
 
@@ -81,7 +104,7 @@ class Findings:
         return any(level == "HARD" for level, _ in self.items)
 
 
-def check_rows(rows, names, out):
+def check_rows(rows, names, out, modifiers=()):
     """Every row on its own, then the groups (age bands, repeated keys)."""
     groups = collections.defaultdict(list)
     seen = collections.Counter()
@@ -114,8 +137,9 @@ def check_rows(rows, names, out):
         if expected is None:
             out.add("WARNING", "sub_product the routing table does not name", r["sub_product"])
         elif filled and filled != [expected]:
-            if filled == ["od"] and rates["pi_od_rate"] == 15:
-                out.add("INFO", "rate on OD at 15 against the table: allowed for IRDA payouts", card)
+            irda = irda_shape(r, rates["pi_od_rate"], modifiers) if filled == ["od"] else None
+            if irda:
+                out.add("INFO", f"rate on OD against the table, allowed: {irda}", card)
             else:
                 shape = " + ".join(f"{k.upper()} {rates[ROUTED[k]]:g}" for k in filled)
                 out.add("WARNING", "rate column differs from the routing table", f"{card}: {shape}, table says {expected.upper()}")
@@ -135,7 +159,8 @@ def check_rows(rows, names, out):
         base = tuple(r[c] for c in COLUMNS if c not in NOT_KEY)
         a, b = number(r["vehicle_age_min"]), number(r["vehicle_age_max"])
         if a is not None and b is not None:
-            groups[base].append((a, b, card, r["new_rto_list"]))
+            # ages are judged per segment: a discount band that differs by age is not a gap (Go Digit's caps)
+            groups[tuple(r[c] for c in COLUMNS if c not in NOT_KEY and c not in DISCOUNT)].append((a, b, card, r["new_rto_list"]))
             seen[base + (a, b)] += 1
     for (key, count) in seen.items():
         if count > 1:
@@ -163,7 +188,7 @@ def check_file(path, names):
                     f"missing {missing or 'none'}, extra {extra or 'none'}" + ("" if missing or extra else ", order differs"))
             return out, 0
         rows = list(reader)
-    check_rows(rows, names, out)
+    check_rows(rows, names, out, irda_modifiers())
     return out, len(rows)
 
 

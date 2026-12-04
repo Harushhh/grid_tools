@@ -29,7 +29,7 @@ Without `--no-prompt` the script asks numbered questions about anything ambiguou
 
 ## 3. How the grid becomes rows
 
-* Payout = payin - 7, floor 0. **`IRDA`** in a cell = `On OD` 15; a Two-Wheeler with CPA = Yes gets `TW_CPA_CUT` = 2 points off (IRDA 15 becomes 13; the master playbook of 30 Nov 2026 says IRDA is always `On OD` 15 - whether the CPA cut still applies is an open question, so it stays). **Private Car** is always `On OD`, with NCB Yes / No, and "non-diesel = petrol": Petrol, Electric, CNG and LPG share the Petrol column.
+* Payout = payin - 7, floor 0. **`IRDA`** in a cell = `On OD` 15; a Two-Wheeler with CPA = Yes gets `TW_CPA_CUT` = 2 points off (IRDA 15 becomes 13). The user's reason (30 Nov 2026): the IRDA base is always 15% on OD, and the grid's note "For 2W, outgo will reduce by 2%, if CPA taken" (the Generic Guidelines sheet) deducts 2 when CPA = Yes - a standard note modifier on top of the base, not an exception to the rule. The converter applies a fixed 2, not the number read from the note: a changed note is flagged, but the cut stays 2 until the code is changed. **Private Car** is always `On OD`, with NCB Yes / No, and "non-diesel = petrol": Petrol, Electric, CNG and LPG share the Petrol column.
 * The segments (`motor_segments()` for the comprehensive file, `satp_segments()` for the SATP file):
 
 | Segment | Rows |

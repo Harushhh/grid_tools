@@ -23,12 +23,17 @@ What a cell becomes (checked against the user's October 2026 CV upload, 20,112 r
   a place (a sub-cluster code such as HP1, a district) or OTHERS = everything that no other clause of the cell covers.  A clause is a box in (policy, zero-dep, place, body, make, age);
   OTHERS is the box minus the others (`regions`).  Age labels follow the convention of the Shriram scripts: 'a-b yrs' = (a-1)+0.01 .. b+0.01, '10+ yrs' = 10.01 .. 99, '>=4 yrs' = 3.01 .. 99.
   A make set is written as the master's group (`BUS_MAGIC_FORCE_SUMO`), as a list of the master's single-make groups (`TATA,Mahindra,Maruti`) or - for 'everything but' - as the master's
-  `..._EX_...` group plus the makes it has to give back (`GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK_MAHINDRA,Ashok`).  A word the script does not know, a set no master group can express, `CC`
-  (council call) and Excel errors are NEVER guessed: the part is listed in the sheet 'Not written' of the review workbook (with the Council Call entries that may apply) and in the warnings.
+  `..._EX_...` group plus the makes it has to give back (`GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK_MAHINDRA,Ashok`).  A word the script does not know, a set no master group can express and Excel
+  errors are NEVER guessed: the part is listed in the sheet 'Not written' of the review workbook and in the warnings.  The one ICICI group the master export may still lack, ICICI_CV_TATAACE, is written
+  and flagged.
+* Council Call (`CC` in a cell): the Active entries of the Council Call list that name the cell's cluster / state, weight band, vehicle type and policy are written as their own rows, each flagged
+  (the user, 30 Nov 2026), and the cell's OTHERS rows leave out what they take.  Of two entries naming one vehicle the more specific wins; a remark limiting the use travels in add_tnc; an entry (or a
+  place) that cannot be read is listed with the reason in the sheet 'Council calls', never guessed.  Only cells that say CC take entries.
 * STP rows: a segment the AOTP matrix lists (LCV, MHCV) takes its STP payout from there; every other segment takes the comprehensive payout, unless its cell says AOTP:n% (CV NOTES, note 9).
 * Default make groups leave out Bharat Benz (CV NOTES: 'BHARAT BENZ is declined across the system', read from the note).
 * Private Car: Comprehensive and SAOD with NCB are the Petrol / CNG / Diesel / Electric columns (LPG takes the CNG column); without NCB one payout for all fuels; 1+3 is the 'New' column for all fuels
   (add_tnc 'Applicable for 3+3'); STP is the Act-only column on TP.  Two-Wheeler: Bike / Scooter x Petrol / Electric, 1+1 (add_tnc 'Applicable for 2+2,3+3', read from the column title), SAOD, STP;
+  the TW note 'Scooter discount upto N%' gives the scooter 1+1 / SAOD rows the discount band 0 .. N+0.01;
   the new-two-wheeler grid is 1+5 by OEM (Electric = all makes, class NA).  po = pi - 7 (never below 0).
 
 RTO names: new_rto_list carries only the cluster name as the grid writes it (the user's rule of 30 Oct 2026); a part of a cluster ('BIHAR except PURNIA', 'HP1') carries its condition in plain English.
@@ -118,7 +123,9 @@ TNC_MULTI_YEAR = "Applicable for {}"             # 'Bike Comp (1+1)/(2+2)/(3+3)'
 
 # the make master's single-make names for the makes a CV cell can name (the master's spelling; check_names flags a name it lacks)
 MAKE_NAME = {"TATA": "TATA", "MAHINDRA": "Mahindra", "MARUTI": "Maruti", "ASHOK": "Ashok", "EICHER": "EICHER", "BAJAJ": "BAJAJ", "PIAGGIO": "PIAGGIO", "TVS": "TVS", "CITROEN": "CITROEN",
-             "HYUNDAI": "Hyundai", "TATAACE": "DIGIT_CV_TATAACE"}
+             "HYUNDAI": "Hyundai", "TATAACE": "ICICI_CV_TATAACE"}
+# the user's own ICICI groups: written even while the make master export in master\ does not have them (check_names flags them until a newer export or the master API brings them in)
+OWN_MAKE_GROUPS = frozenset({"TATAACE"})
 TW_MAKES = {"hmc": ("HERO", "Hero MotoCorp"), "hmsi": ("HONDA", "Honda"), "tvs": ("TVS", "TVS"), "suzuki": ("SUZUKI", "Suzuki"), "yamaha": ("YAMAHA", "Yamaha"), "re": ("ROYAL", "Royal Enfield")}
 TW_EV_SHEET = "ev"                               # the EV sheet: Electric, all makes (TW_ALL), class NA
 TW_ALL = "TW_ALL"
@@ -146,13 +153,24 @@ STANDING_NOTES = [
     "Team needs to exercise caution for cohorts wherein doability is linked to only certain district /RTOs",
     "For EV New (1+5) grid, there is no differentiation in bikes and scooters",
     "Bike OD discount to be zero, for deviation, please check with RUW",
-    "Scooter discount upto 30%. For deviation, please check with RUW",
     "Min expceted CPA attachment is 80%",
     "IMID level deviation call will be considered with business commitment",
     "For multi year TW Comprehensive, same grid will be applicable as single year TW Comprehensive",
     "For multi year TW SAOD, same grid will be applicable as single year TW SAOD",
     "For 1+5 & 5+5 TW, New TW grid will be applicable",
 ]
+# why a standing note that states a number or a limit needs no action (shown in the review sheet 'Notes read'; tests/icici_tests.py refuses such a phrase without a reason here).  'Scooter discount
+# upto 30%' used to sit in the list above while the user applied it as a discount band by hand: it is a rule now (apply_scooter_discount).
+STANDING_WHY = {
+    "Wherever the commission is mentioned as 0%/Decline, there would be no amount released": "the cells carry the 0% itself",
+    "Short period tractor policy will be at 0% commission": "short-period tractor policies have no card of their own",
+    "Any segment not mentioned in the grid will be at 0% commission": "no row is written for a segment the grid does not list",
+    "Bike OD discount to be zero, for deviation, please check with RUW": "the user, 30 Nov 2026: bikes keep the full discount band",
+    "Min expceted CPA attachment is 80%": "a business target: no upload column holds a CPA attachment",
+    "TW Grid for 1+1,2+2,3+3, SAOD, AOTP is applicable for all makes and all fuel types": "carried by sub_product and the T&C of the column; all makes and both fuels are written",
+    "For EV New (1+5) grid, there is no differentiation in bikes and scooters": "the EV rows are all makes with class NA",
+    "For 1+5 & 5+5 TW, New TW grid will be applicable": "the new Two-Wheeler grid is the source of the 1+5 rows",
+}
 
 EXCEL_EXTS = (".xlsx", ".xlsm")
 
@@ -179,6 +197,9 @@ KEY_COLUMNS = [
 # for that scope would collide with one), while a plain 'No Biz' / '0%' cell and a named 'NEW:0%' do have one.  False = leave the OTHERS:0% cards out (they are listed in the sheet 'Not written');
 # True = write them.
 WRITE_OTHERS_ZERO = False
+
+# The Council Call entries of the CV grid are written into the upload, every such row flagged (the user, 30 Nov 2026; it replaces the choice of 4 Nov 2026, "listed only").  False = list them only.
+WRITE_COUNCIL_CALLS = True
 
 # every row takes the from_date typed for the run (the user's uploads carry one date)
 KEEP_REF_DATES = False
@@ -1327,8 +1348,37 @@ def resolved_keys():
 
 
 NOTE_MIN_CHARS = 25         # a text shorter than this is a label ("Priority Cities", "UPTO 50K", "PC STP GRID"), not a rule ...
-SHORT_RULE_CHARS = 8        # ... unless it is two words or more and SAYS it is one: a decline / exclusion word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI)
-SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn)\b", re.I)
+SHORT_RULE_CHARS = 5        # ... unless it is two words or more and SAYS it is one: a decline / exclusion / zero-dep word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI; "With ZD")
+SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn|(?:zero|nill?)[\s\-]*dep\w*|n?z\.?d)(?![a-z0-9])", re.I)
+
+
+# Zero depreciation, however a grid writes it (the user, 2 Dec 2026, every insurer): 'ZD', 'Zero Dep', 'Zero Depth', 'Zero Depreciation', 'Nil Dep', 'Nil Depth' all say the same; 'without' / 'NZD'
+# = no zero dep (is_zd NO), 'with' or the bare term = zero dep (YES), 'with and without' = both (one row each).  A reader looks for ONE spelling: zd_plain writes every term as 'nil dep'.
+ZD_TERM_RX = re.compile(r"(?<![a-z0-9])(?:(?:zero|nill?)[\s\-]*dep(?:th|reciation)?s?|z\.?d\.?)(?![a-z0-9])", re.I)
+ZD_NOT_RX = re.compile(r"(?<![a-z0-9])n\.?z\.?d\.?(?![a-z0-9])", re.I)
+ZD_BOTH_RX = re.compile(r"\b(?:with\s*(?:and|&|/|\+|or)\s*without|without\s*(?:and|&|/|\+|or)\s*with)\s+nil\s*dep\b(?:\s+cases?)?", re.I)
+
+
+def zd_plain(text):
+    """`text` with every zero-depreciation term written 'nil dep' ('NZD' = 'without nil dep', 'w/o ZD' = 'without nil dep'); nothing else changes. ZD_BOTH_RX then finds 'with and without nil dep'."""
+    t = re.sub(r"(?<![a-z])w\s*/\s*o\s+(?=(?:zero|nill?|n?z\.?d)(?![a-z]))", "without ", str(text), flags=re.I)
+    return ZD_TERM_RX.sub("nil dep", ZD_NOT_RX.sub("without nil dep", t))
+
+
+def split_zd_both(df):
+    """A rate the grid gives 'with and without zero dep' is written as two rows, is_zd YES and NO (the user, 2 Dec 2026); the readers mark such a row is_zd 'BOTH'.  An STP row has no zero dep: NA."""
+    both = df["is_zd"].astype(str) == "BOTH"
+    if not both.any():
+        return df
+    out = df.copy()
+    stp = out["sub_product"].astype(str) == "STP"
+    out.loc[both & stp, "is_zd"] = "NA"
+    two = both & ~stp
+    if not two.any():
+        return out
+    yes, no = out[two].copy(), out[two].copy()
+    yes["is_zd"], no["is_zd"] = "YES", "NO"
+    return pd.concat([out[~two], yes, no]).sort_index(kind="stable").reset_index(drop=True)
 
 
 # What a note says BEYOND the standing phrase that covers it (the user, 18 Nov 2026: "at some places there is some make or other conditions which is not applied, also it is not mentioned anywhere").  A standing
@@ -1414,10 +1464,13 @@ def unknown_notes(texts, standing, min_len=NOTE_MIN_CHARS):
 
 
 # ---- the portal's master lists: the authority for RTO group and make / model group names
-# Two workbooks exported from the portal (RTO name -> RTO codes, make model name -> make model entries) live in the `master` folder next to the
-# scripts; the newest file whose name has "rto" + "master" (resp. "make" + "model" + "master") is used, so a fresh download can simply be dropped in.
-# A name a script writes into new_rto_list / new_vehicle_makes that is not in them is flagged on its rows - never replaced by a guess.
+# The make / model groups (make model name -> make model entries) are read from the portal's API on every run (`masters_from_api`; its address and key are in the .env file next to the
+# scripts). The RTO groups (RTO name -> RTO codes) are the workbook exported from the portal into the `master` folder next to the scripts (the portal has no RTO API): the newest file whose
+# name has "rto" + "master" is used, so a fresh download can simply be dropped in. The make / model workbook there ("make" + "model" + "master") is read only when the exports are asked
+# for on purpose (the test suites). A name a script writes into new_rto_list / new_vehicle_makes that the lists lack is flagged on its rows - never replaced by a guess.
 MASTER_DIR = os.path.join(os.path.dirname(os.path.abspath(globals().get("__file__", "scripts"))), "master")
+API_ENV = os.path.join(os.path.dirname(MASTER_DIR), ".env")      # the settings of the make / model API (see .env.example); git ignores the file
+API_TIMEOUT = 60                                                   # seconds without an answer before the run stops
 
 
 class Masters:
@@ -1524,6 +1577,11 @@ def pick_table(found, usual, what, ask=None, warnings=None, log=say):
     return top
 
 
+def _entries(text):
+    """The comma list of a master (a workbook cell or an API value) as the converters hold it: trimmed, empty items dropped."""
+    return [x.strip() for x in str(text or "").split(",") if x.strip()]
+
+
 def _read_master(path):
     """{group name: [codes / entries]} of a portal master export. The name and the list columns are found by their headers ('RTO NAME' / 'MAKE MODEL NAME', 'RTO CLUSTER' /
     'MAKE MODEL CLUSTER'); an export that has neither is read as the portal writes it today: ID, name, list."""
@@ -1539,7 +1597,7 @@ def _read_master(path):
     out = {}
     for r in rows[head + 1:]:
         if r and len(r) > max(name_col, list_col) and r[name_col] is not None:
-            out[str(r[name_col]).strip()] = [x.strip() for x in str(r[list_col] or "").split(",") if x.strip()]
+            out[str(r[name_col]).strip()] = _entries(r[list_col])
     return out
 
 
@@ -1555,25 +1613,32 @@ _MASTERS = {}
 
 
 def load_masters(ask, folder=None):
-    """The Masters found in `folder` (default: the master folder next to the scripts). If a file is missing the person is asked for the folder."""
-    if os.environ.get("GRID_MASTER_API_URL"):
-        return masters_from_api()
-    folder = os.path.abspath(folder or os.environ.get("GRID_MASTER_DIR") or MASTER_DIR)       # GRID_MASTER_DIR: a fresher export than the one in master\\
+    """The portal's master lists. A normal run takes the make / model groups from the portal's API (`masters_from_api`: it stops if the API cannot be read) and the RTO groups from the
+    workbook in the master folder. Both are read from the exported workbooks only when asked for on purpose: a `folder`, GRID_MASTER_DIR (a folder of exports) or GRID_MASTER_SOURCE=excel
+    (the test suites). If a workbook that is needed is missing the person is asked for the folder."""
+    chosen = folder or os.environ.get("GRID_MASTER_DIR")
+    use_api = not chosen and os.environ.get("GRID_MASTER_SOURCE", "").strip().lower() != "excel"
+    wanted = [(("rto", "master"), "the RTO master (a file with 'rto' and 'master' in its name)")]
+    if not use_api:
+        wanted.append((("make", "model", "master"), "the make / model master (a file with 'make', 'model' and 'master' in its name)"))
+    folder = os.path.abspath(chosen or MASTER_DIR)
     while True:
-        rto_path, mm_path = _find_master(folder, ("rto", "master")), _find_master(folder, ("make", "model", "master"))
-        if rto_path and mm_path:
+        paths = [_find_master(folder, words) for words, _ in wanted]
+        if all(paths):
             break
-        missing = [what for what, p in (("the RTO master (a file with 'rto' and 'master' in its name)", rto_path),
-                                        ("the make / model master (a file with 'make', 'model' and 'master' in its name)", mm_path)) if not p]
+        missing = [what for (_, what), p in zip(wanted, paths) if not p]
         def as_folder(a):
             p = clean_path(a)
             if not os.path.isdir(p):
                 raise ValueError(f"'{p}' is not a folder (q = stop).")
             return p
         folder = ask.text(f"{' and '.join(missing)} not found in {folder}",
-                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds the two master "
-                                   f"workbooks exported from the portal:", validate=as_folder)
+                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds {'the RTO master workbook' if use_api else 'the two master workbooks'} "
+                                   f"exported from the portal:", validate=as_folder)
         ask.decide(f"master folder -> {folder}")
+    if use_api:
+        return masters_from_api(paths[0])
+    rto_path, mm_path = paths
     key = (rto_path, mm_path, os.path.getmtime(rto_path), os.path.getmtime(mm_path))
     if key not in _MASTERS:
         try:
@@ -1685,11 +1750,108 @@ def check_master_names(df, review, masters, log=say):
     return int(has.sum())
 
 
-def masters_from_api():
-    """The master source of the future (the user, 31 Oct 2026: 'we will connect to an RTO Master and a Make/Model Master via API'). Not connected yet: this build reads the portal's
-    exported workbooks in master\\.  When the API exists, build `Masters(rto, makes)` here from it - {RTO NAME: [codes]} and {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
-    and nothing else in the scripts changes (`load_masters` is the only door)."""
-    raise GridError("GRID_MASTER_API_URL is set, but the master API is not connected yet: unset it to read the exported master workbooks in the master folder.")
+def masters_from_api(rto_path):
+    """The Masters of a normal run (the user, 30 Nov 2026): the make / model groups as the portal's API gives them now - {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
+    and the RTO groups of the workbook `rto_path` (the portal has no RTO API yet).  Anything wrong with the settings, the connection or the answer STOPS the run with the reason; the
+    exported make / model workbook is never used instead.  (`load_masters` is the only door.)"""
+    url, key = _api_settings()
+    makes = _makes_from_api(url, key)
+    try:
+        rto = _read_master(rto_path)
+    except Exception as e:
+        raise GridError(f"cannot read the RTO master workbook ({os.path.basename(rto_path)}): {type(e).__name__}: {e}")
+    say(f"Make / model master: {len(makes):,} groups read from the portal's API.  RTO master: {os.path.basename(rto_path)}.")
+    return Masters(rto, makes, (rto_path, url))
+
+
+def _api_stop(why):
+    return GridError(f"The make / model master cannot be read from the portal's API: {why}  The run stops here: the older workbook in the master folder is not used instead.")
+
+
+def _env_file(path):
+    """{NAME: value} of a .env file ('#' lines and lines without '=' are skipped, one pair of quotes around a value is removed)."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")        # Windows editors and PowerShell may save UTF-16, or UTF-8 with a mark in front
+    out = {}
+    for line in text.splitlines():
+        name, sep, value = line.strip().partition("=")
+        if sep and not name.startswith("#"):
+            value = value.strip()
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            out[name.strip()] = value
+    return out
+
+
+def _api_settings():
+    """(address, key) of the make / model API, from the .env file only (never from the computer's environment). The key is never printed."""
+    from urllib.parse import urlsplit
+    if not os.path.isfile(API_ENV):
+        raise _api_stop(f"there is no settings file '{API_ENV}'. Copy .env.example to .env and fill in GRID_MASTER_API_URL and GRID_MASTER_API_KEY.")
+    try:
+        values = _env_file(API_ENV)
+    except (OSError, UnicodeError) as e:
+        raise _api_stop(f"the settings file '{API_ENV}' cannot be read ({type(e).__name__}).")
+    url, key = values.get("GRID_MASTER_API_URL", ""), values.get("GRID_MASTER_API_KEY", "")
+    empty = [name for name, value in (("GRID_MASTER_API_URL", url), ("GRID_MASTER_API_KEY", key)) if not value]
+    if empty:
+        raise _api_stop(f"{' and '.join(empty)} {'is' if len(empty) == 1 else 'are'} not filled in, in '{API_ENV}'.")
+    try:
+        parts = urlsplit(url)
+        safe = bool(parts.hostname) and (parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1")))
+    except ValueError:
+        safe = False
+    if not safe:
+        raise _api_stop("GRID_MASTER_API_URL must be a full address that starts with https:// (http:// only for this computer), or the key would travel unprotected.")
+    if not (key.isascii() and key.isprintable() and " " not in key):
+        raise _api_stop("GRID_MASTER_API_KEY must be the key alone: no spaces, and no 'Api-Key' in front of it.")
+    if os.environ.get("GRID_MASTER_API_KEY"):
+        say("Note: GRID_MASTER_API_KEY is also set in this computer's environment. It is ignored (the key is read from the .env file only): remove it from the environment.")
+    return url, key
+
+
+def _makes_from_api(url, key):
+    """{make model name: [entries]} as the API answers now:  {"total": n, "results": [{"make_model_name": "..", "make_model_cluster": "A,B"}, ..]}"""
+    import http.client
+    import json
+    import urllib.error
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):          # following a redirect would send the key to another address: stop and say so instead
+            return None
+
+    shown = url.split("?")[0]
+    try:
+        request = urllib.request.Request(url, headers={"Authorization": "Api-Key " + key, "Accept": "application/json", "User-Agent": "grid-tools"})
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=API_TIMEOUT) as response:
+            body = response.read()
+    except urllib.error.HTTPError as e:
+        why = ("the key was refused. It must be a 'Make/Model API key' made in the portal's admin, not revoked and not expired" if e.code in (401, 403)
+               else "there is nothing at that address: check GRID_MASTER_API_URL" if e.code == 404
+               else "the address redirects elsewhere: put the exact address of the API in GRID_MASTER_API_URL, ending in /" if 300 <= e.code < 400
+               else "the portal answered with an error: try again later")
+        raise _api_stop(f"HTTP {e.code} from {shown} - {why}.")
+    except urllib.error.URLError as e:
+        raise _api_stop(f"{shown} cannot be reached ({e.reason}). Check the internet connection and the address.")
+    except (OSError, http.client.HTTPException, ValueError) as e:                 # a time-out or a broken connection while the answer is read, or an address that is not valid
+        raise _api_stop(f"no complete answer from {shown} ({type(e).__name__}). Check the address and try again.")
+    try:
+        data = json.loads(body.decode("utf-8-sig"))
+        rows, total, makes = data["results"], data["total"], {}
+        for row in rows:
+            name, cluster = row["make_model_name"], row["make_model_cluster"]
+            if not isinstance(name, str) or not isinstance(cluster, str):
+                raise TypeError("a name or a cluster is not text")
+            makes[name.strip()] = _entries(cluster)
+    except (ValueError, KeyError, TypeError) as e:
+        raise _api_stop(f"the answer from {shown} is not the make / model list ('total' and 'results' with make_model_name and make_model_cluster were expected; {type(e).__name__}).")
+    if not makes:
+        raise _api_stop(f"{shown} answered with no groups at all.")
+    if total != len(rows):
+        raise _api_stop(f"{shown} says there are {total} groups but sent {len(rows)}: the list is incomplete.")
+    return makes
 
 
 def check_names(df, review, masters, log=say):
@@ -2038,6 +2200,12 @@ def classify_word(tok, places):
         return "txn", "ALL"
     if k in ZD_WORDS:
         return "zd", ZD_WORDS[k]
+    plain = zd_plain(tok).strip().lower()                                         # every spelling of zero dep (the user, 2 Dec 2026): 'with ZD', 'Without Zero Dep', 'Nil Depth' ...
+    if ZD_BOTH_RX.fullmatch(plain):
+        return "zd", "BOTH"                                                       # 'with and without ZD': one row each
+    m = re.fullmatch(r"(?:(?:(without|non)[\s\-]*)|with\s+|only\s+)?nil\s*dep(?:\s+cases)?(?:\s+only)?", plain)
+    if m:
+        return "zd", ("NO" if m.group(1) else "YES")
     if k == "cc":
         return "cc", None
     if k in ("others", "other"):
@@ -2210,10 +2378,11 @@ def parse_cell(text, places):
     return dict(clauses=clauses, unknown=unknown, cc=cc, order=order)
 
 
-def regions(parsed, base, pol, skipped=None):
+def regions(parsed, base, pol, skipped=None, minus=()):
     """The regions (box, rate, clause text) one policy ('COMP' / 'AOTP') gets from a parsed cell inside the segment's base box.  A clause tagged with the other policy does not apply; for AOTP,
     when no clause is tagged AOTP the comprehensive clauses are used (the STP payout of a segment the AOTP matrix does not list is the comprehensive payout - CV NOTES, note 9).
-    OTHERS = the clause's own conditions inside the base box minus every named clause of the cell.  `skipped` collects the OTHERS:0% regions that are not written (WRITE_OTHERS_ZERO)."""
+    OTHERS = the clause's own conditions inside the base box minus every named clause of the cell and minus the boxes of `minus` (what the Council Call entries written for the cell take).
+    `skipped` collects the OTHERS:0% regions that are not written (WRITE_OTHERS_ZERO)."""
     skipped = skipped if skipped is not None else []
     tag = lambda c: c["box"]["pol"]
     if pol == "AOTP" and not any(tag(c) == s_in(["AOTP"]) for c in parsed["clauses"]):
@@ -2227,8 +2396,8 @@ def regions(parsed, base, pol, skipped=None):
     for c in use:
         region = [b_and(c["box"], base)]
         if c["others"]:
-            for n in named:
-                region = [p for r in region for p in b_sub(r, n["box"])]
+            for taken in [n["box"] for n in named] + list(minus):
+                region = [p for r in region for p in b_sub(r, taken)]
             if c["rate"] == 0 and not WRITE_OTHERS_ZERO:
                 skipped.extend((r, c["raw"]) for r in region if not b_empty(r))
                 continue
@@ -2368,22 +2537,26 @@ class CcEntry(dict):
 
 
 def read_council_calls(wb, skip=()):
-    """The Council Call list (CC / COUNCIL CALL / CC Call): state, tonnage, age, transaction, make, location, policy, COA %, status, ID.  Only for the review sheet - an entry is never turned into a rate."""
+    """The Council Call list (CC / COUNCIL CALL / CC Call): state, tonnage, age, transaction, make, location, policy, COA %, status, ID.  The *_raw texts keep their line breaks (one band, age or place
+    per line): parse_cc_rule reads them."""
     found = find_tables(wb, {"state": ["state"], "tonnage": ["tonnage"], "age": ["age"], "txn": ["transaction"], "make": ["manufacturer"], "model": ["model"], "loc": ["rto location"],
                              "pol": ["comp tp", "comp/ tp"], "coa": ["coa", "coa %"], "status": ["council call status", "status"], "fuel": ["fuel type"], "id": ["council call id"],
                              "remark": ["remark", "remarks"]}, ("state", "tonnage", "coa"), exclude=set(skip) | hidden_sheets(wb))
     if not found:
         return None, []
     name, hdr, cols, body = found[0]
+    head = sheet_values(wb, name)[hdr]
+    rate_cols = [j for j, h in enumerate(head) if label_key(h) and label_key(h) == label_key(head[cols["coa"]])] or [cols["coa"]]      # the COA % heading twice: the lowest (the user's twin-column rule)
     out = []
     for k, r in enumerate(body):
         g = lambda f: norm(r[cols[f]]) if f in cols and cols[f] < len(r) and r[cols[f]] is not None else ""
+        raw = lambda f: _text(r[cols[f]]) if f in cols and cols[f] < len(r) and r[cols[f]] is not None else ""
         if not g("state") and not g("tonnage"):
             continue
-        coa = r[cols["coa"]] if cols["coa"] < len(r) else None
+        rates = [round_half_up(float(r[j]) * 100 if r[j] <= 1 else float(r[j])) for j in rate_cols if j < len(r) and isinstance(r[j], (int, float)) and not isinstance(r[j], bool)]
         out.append(CcEntry(row=hdr + 2 + k, id=g("id"), state=g("state"), tonnage=g("tonnage"), age=g("age"), txn=g("txn"), make=g("make"), model=g("model"), loc=g("loc"), pol=g("pol"),
-                           coa=(round_half_up(float(coa) * 100 if isinstance(coa, (int, float)) and coa <= 1 else float(coa)) if isinstance(coa, (int, float)) else None),
-                           status=g("status"), fuel=g("fuel"), remark=g("remark")))
+                           coa=min(rates) if rates else None, twin_rates=len(set(rates)) > 1,
+                           status=g("status"), fuel=g("fuel"), remark=g("remark"), tonnage_raw=raw("tonnage"), age_raw=raw("age"), make_raw=raw("make"), loc_raw=raw("loc")))
     return name, out
 
 
@@ -2698,7 +2871,9 @@ class MakeNames:
 
     def single(self, token):
         n = MAKE_NAME.get(token)
-        return self.lower.get(n.lower()) if n else None
+        if not n:
+            return None
+        return self.lower.get(n.lower()) or (n if token in OWN_MAKE_GROUPS else None)
 
     def default(self, family):
         base, pattern, uses = MAKE_FAMILIES[family]
@@ -2738,7 +2913,7 @@ class MakeNames:
             if g and g.lower() in self.lower:
                 return self.lower[g.lower()], ""
             names = []
-            for t in sorted(toks, key=lambda x: order.get(x, 99)):
+            for t in sorted(toks, key=lambda x: (order.get(x, 99), x)):
                 n = self.single(t)
                 if not n:
                     return None, f"the make master has no group for {', '.join(sorted(toks))}"
@@ -2753,7 +2928,7 @@ class MakeNames:
         if not best:
             return None, f"the make master has no group for all makes except {', '.join(sorted(toks))}"
         names = []
-        for t in sorted(best[1] - want, key=lambda x: order.get(x, 99)):
+        for t in sorted(best[1] - want, key=lambda x: (order.get(x, 99), x)):
             n = self.single(t)
             if not n:
                 return None, f"the master group {best[0]} also leaves out {t}, which has no group of its own to give back"
@@ -2775,6 +2950,7 @@ class Ctx:
         self.makes = None
         self.places, self.subs = {}, {}
         self.cc_entries = []
+        self.cc_rules, self.cc_refused, self.cc_log, self.cc_places = [], {}, {}, {}
         self.unknown_cols = []
         self.zero_skipped = 0
         self.copy_off = False
@@ -2793,7 +2969,7 @@ class Ctx:
 
 PI_TYPE = {"1+1": "On Net", "1+3": "On OD", "1+5": "On Net", "SAOD": "On OD", "STP": "On TP"}
 PI_TYPE_PC = dict(PI_TYPE, **{"1+1": "On OD"})      # the Private Car grid's payouts are OD % (the column titles say so), also the comprehensive ones; only the Act-only column is on TP
-CC_FLAG = "Council call: the grid cell says CC - the Council Call list (not converted) may add or replace rates for this cluster and segment; see the sheet 'Council call cells' of the review workbook"
+CC_FLAG = "Council call: the grid cell says CC - the Council Call entries written for it are separate rows; check this row against the sheet 'Council calls' of the review workbook"
 
 
 def set_rate(row, rate):
@@ -2869,6 +3045,34 @@ def emit_pc(ctx, t, ask):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- Two-Wheeler
+# 'Scooter discount upto 30%' (the Two-Wheeler notes): the scooter rows of that sheet with an own-damage part carry the discount band 0 .. N + 0.01 (the user's November 2026 upload).  The bike
+# note ('Bike OD discount to be zero') stays a standing note: the user keeps the full band on bikes (30 Nov 2026).
+SCOOTER_DISCOUNT_RX = re.compile(r"scooter\s+(?:od\s+)?discount\s+(?:up\s*to|upto|max(?:imum)?(?:\s+of)?)\s*(\d+(?:\.\d+)?)\s*%", re.I)
+DEVIATION_RX = re.compile(r"(?:for\s+(?:any\s+)?deviations?\s*,?\s*)?please\s+check\s+with\s+ruw[^.]*\.?", re.I)
+OD_SUB_PRODUCTS = ("1+1", "SAOD")
+
+
+def apply_scooter_discount(ctx, wb, notes, warnings, ask):
+    """the cap is found by its words on any visible sheet of the workbook (a renamed notes sheet must not lose it); `notes` are marked used when the cap is all they say"""
+    texts = [norm(c) for name in wb.sheetnames if name not in hidden_sheets(wb) for r in sheet_values(wb, name) for c in r if isinstance(c, str)]
+    caps = sorted({float(m.group(1)) for t in texts for m in [SCOOTER_DISCOUNT_RX.search(t)] if m})
+    if not caps:
+        warnings.append("the Two-Wheeler notes no longer cap the scooter discount: every two-wheeler row carries the full discount band")
+        return
+    if len(caps) > 1:
+        warnings.append(f"the Two-Wheeler notes give two scooter discount caps ({', '.join(fmt(c) + '%' for c in caps)}): neither is applied (flagged)")
+        return
+    cap = caps[0]
+    rows = [r for r in ctx.rows if r["role"] == "tw" and r["make_model_class"] == "SCOOTER" and r["sub_product"] in OD_SUB_PRODUCTS]
+    for r in rows:
+        r["tariff_max"] = round(cap + 0.01, 2)
+    for n in notes:
+        m = SCOOTER_DISCOUNT_RX.search(n.text)
+        if m and len(label_key(DEVIATION_RX.sub(" ", n.text[:m.start()] + " " + n.text[m.end():]))) < 4:
+            n.used = True                                     # nothing but the cap and the request to check a deviation: anything more stays flagged
+    ask.decide(f"Two-Wheeler: the note 'Scooter discount upto {fmt(cap)}%' gives the scooter 1+1 and SAOD rows the discount band 0 - {fmt(cap + 0.01)} ({len(rows)} entries before the fuel split)")
+
+
 def emit_tw_old(ctx, t, ask):
     unit = table_unit([v for _, _, vals in t.rows for v in vals.values()])
     for row, cluster, vals in t.rows:
@@ -2953,6 +3157,420 @@ def emit_tw_new(ctx, sheets, ask):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- CV
+# ---------------------------------------------------------------------------------------------------------------------------------- the Council Call entries as rows
+# The user, 30 Nov 2026 (it replaces the choice of 4 Nov 2026, "listed only"): an Active entry is written into the upload for every cell that says CC and that the entry names - its state, weight
+# band, body and policy - each such row flagged.  What an entry says becomes boxes (age, make, place, zero dep).  A part this script cannot read keeps the WHOLE entry out (listed with the reason in
+# the sheet 'Council calls'), never guessed.  Of two entries naming the same vehicle the more specific one wins (a named place, then a single policy, a narrower age, fewer makes, the lower rate)
+# and the cell's OTHERS rows leave out what an entry takes.  A remark that limits the use (sand mining, cement transport ...) travels in add_tnc and takes nothing from the other rows.
+CC_ROW_FLAG = "Written from the Council Call list: {id} ({state}; {loc}; age {age}, {txn}; {make}; {rate}% {pol}{remark}) - check the RTO group and the conditions"
+CC_BODIES = {"TANKER": "Tanker", "TIPPER": "Dumper Tipper", "DUMPER": "Dumper Tipper", "DUMPHER": "Dumper Tipper", "TRUCK": "Truck", "TRAILER": "Trailer"}
+CC_POLICIES = {"all": {"COMP", "AOTP"}, "comp": {"COMP"}, "comprehensive": {"COMP"}, "aotp": {"AOTP"}, "tp": {"AOTP"}, "gcvtp": {"AOTP"}, "thirdparty": {"AOTP"}}
+CC_FUELS = {"": None, "all": None, "allexceptelectricvehicles": frozenset(FUELS_NON_EV), "electric": frozenset(["Electric"])}
+CC_PLACE_TAIL = re.compile(r"\s+(?:all\s+rto|rto\s+only|rto|districts?)$", re.I)       # 'NCR RTO', 'OD1 DISTRICTS', 'Pune All RTO'
+# a Council Call state that is a region: its 'UP-EAST' reaches the VARANASI cluster too (the user, 30 Nov 2026; their October upload keyed that call on Varanasi and its third-party cells say CC).
+# An 'all except' list written for the region takes from such a cluster only the places the RTO lists put in it.
+CC_REGIONS = {"upeast": ("varanasi",)}
+
+
+class CcRule(dict):
+    """an Active Council Call entry read into conditions (parse_cc_rule)"""
+
+
+def cc_tonnage(text):
+    """the weight / vehicle lines of an entry -> ([spec], [lines this script cannot read]).  A spec: family, band in kg (cc for a taxi), bodies (None = every body), zero dep, the family's variant"""
+    specs, unread = [], []
+    for line in [x.strip() for x in re.split(r"[\n;]", _text(text)) if x.strip()]:
+        s = re.sub(r"\s+", "", line.upper()).replace("TONNE", "TON").replace("TONS", "TON").replace("TIPPERDUMPER", "TIPPER")
+        spec = dict(family=None, lo=0.0, hi=float(CC_OPEN_END), bodies=None, zd=None, variant=None)
+        taxi = re.fullmatch(r"PCVTAXI(<=|>)(\d+)CC", s)
+        three = re.fullmatch(r"(GCV|PCV)\(3W\)(_ELECTRIC)?(?:GVW<=7\.5TON)?", s)
+        misc = re.fullmatch(r"MISC-?D(?:GVW<=7\.5TON)?\((CE|TRACTORS?)\)", s)
+        bus = re.fullmatch(r"PCVCC>(\d+)&<=(\d+)_STAFFBUS", s)
+        goods = re.fullmatch(r"GCV(?:GVW)?(?:<=3\.5TON-(<=|>)(\d+)KG|>(\d+(?:\.\d+)?)TON(?:&?<=(\d+(?:\.\d+)?)TON)?)(.*)", s)
+        if taxi:
+            spec.update(family="taxi")
+            spec["hi" if taxi.group(1) == "<=" else "lo"] = float(taxi.group(2)) + 0.01
+        elif three:
+            spec.update(family="gcv3w" if three.group(1) == "GCV" else "pcv3w", variant="ev" if three.group(2) else "fuel")
+        elif misc:
+            spec.update(family="miscd", variant="ce" if misc.group(1) == "CE" else "tractor")
+        elif bus:
+            spec.update(family="bus", variant="staff", lo=float(bus.group(1)) + 0.01, hi=float(bus.group(2)) + 0.01)
+        elif goods:
+            spec.update(family="gcv4w")
+            if goods.group(1):                                   # '<=3.5 TON - <=2450KG' / '- >2450KG'
+                kg = float(goods.group(2))
+                spec.update({"hi": kg} if goods.group(1) == "<=" else {"lo": kg, "hi": _kg(3.5)})
+            else:
+                spec.update(lo=_kg(goods.group(3)), hi=_kg(goods.group(4)) if goods.group(4) else float(CC_OPEN_END))
+            rest = goods.group(5)
+            zd_rx = r"(?:WITH(?:ZD|(?:ZERO|NIL)DEP(?:TH|RECIATION)?)|(?:ZD|(?:ZERO|NIL)DEP(?:TH|RECIATION)?)CASESONLY)"      # the user's rule of 2 Dec 2026: ZD, Zero Dep, Nil Dep ... are one thing
+            if re.search(zd_rx, rest):
+                spec["zd"], rest = "YES", re.sub(r"\(?" + zd_rx + r"\)?", "", rest)
+            words = [w for w in re.split(r"[&/()\-]", rest) if w]
+            if any(w not in CC_BODIES for w in words):
+                unread.append(line)
+                continue
+            spec["bodies"] = {CC_BODIES[w] for w in words} or None
+        else:
+            unread.append(line)
+            continue
+        specs.append(spec)
+    return specs, unread
+
+
+def cc_segment(spec, seg):
+    """the part of a grid segment a spec covers, as its band (lo, hi); None when it covers none"""
+    if spec["family"] != seg["family"]:
+        return None
+    fam, key = seg["family"], seg["key"]
+    if fam in ("gcv4w", "taxi"):
+        if (fam == "gcv4w" and spec["bodies"] is not None and seg["cls"] not in spec["bodies"]) or key == "taxi_ev":
+            return None
+        lo, hi = max(spec["lo"], seg["cc"][0]), min(spec["hi"], seg["cc"][1])
+        return (lo, hi) if hi - lo > 0.5 else None
+    if fam in ("gcv3w", "pcv3w"):
+        return seg["cc"] if key.endswith("_ev") == (spec["variant"] == "ev") else None
+    if fam == "miscd":
+        return seg["cc"] if key.startswith("miscd_ce" if spec["variant"] == "ce" else "tractor") else None
+    if fam == "bus":
+        return seg["cc"] if key.startswith("staffbus") and min(spec["hi"], seg["sc"][1]) - max(spec["lo"], seg["sc"][0]) > 0.5 else None
+    return None
+
+
+def cc_age(age, txn):
+    """an entry's age lines and its transaction -> disjoint age bands ('0' = new, 0-1; 'All'; the age labels of the cells); None when a line is not read or nothing is left"""
+    bands = []
+    for part in [x.strip(" '\"") for x in re.split(r"[\n/,;]", _text(age)) if x.strip(" '\"")] or ["All"]:
+        if label_key(part) == "all":
+            bands.append((0.0, float(AGE_OPEN_END)))
+        elif re.fullmatch(r"0\s*(?:yrs?|years?)?", part, re.I):              # '0' / '0 Yrs' = a new vehicle ('>0' is not: it goes to the age grammar)
+            bands.append((0.0, 1.0))
+        else:
+            m = AGE_RX.fullmatch(part if re.search(r"yrs?|years?", part, re.I) else part + " yrs")
+            if not m:
+                return None
+            bands.append(age_interval(m.group("op"), m.group("a"), m.group("plus"), m.group("b")))
+    bands = a_union(bands)
+    limit = {"new": [(0.0, 1.0)], "old": [(1.0, float(AGE_OPEN_END))], "all": None, "newold": None, "": None}
+    if label_key(txn) not in limit:
+        return None
+    cut = limit[label_key(txn)]
+    return (a_and(bands, cut) if cut else bands) or None
+
+
+def cc_makes(text):
+    """'Tata Motors / Ashok Leyland' -> (the makes, their order); 'All' -> every make; 'ALL OTHER THAN M&M' -> every make but; None when a part is no make this script knows"""
+    t = re.sub(r"\bm\s*&\s*m\b", "MAHINDRA", _text(text), flags=re.I)
+    if label_key(t) == "all":
+        return ALL, []
+    other = re.match(r"\s*all\s+other\s+than\s+(.+)$", t, re.I | re.S)
+    parts = [p.strip() for p in re.split(r"[\n,/&;]", other.group(1) if other else t) if p.strip()]
+    toks = [MAKE_ALIASES.get(wlabel(p)) for p in parts]
+    if not toks or None in toks:
+        return None
+    return (s_neg(s_in(toks)) if other else s_in(toks)), toks
+
+
+def cc_location(text):
+    """('all', []) / ('except', names) / ('names', names); None for a location this script cannot place (two states with lists of their own: 'Tamilnadu>All Except ... & Karnataka - ...')"""
+    raw = _text(text)
+    if label_key(raw) in ("", "all"):
+        return "all", []
+    if re.search(r"[>:]", raw):
+        return None
+    split = lambda s: [x.strip() for x in re.split(r"[\n,/;]", s) if x.strip()]
+    without = re.match(r"\s*all\s+except\s+(.+)$", raw, re.I | re.S)
+    if without:
+        return "except", split(without.group(1))
+    near = re.match(r"\s*for\s+(.+?)\s+surroundings?\s*$", raw, re.I | re.S)
+    names = [CC_PLACE_TAIL.sub("", n).strip() for n in split(near.group(1) if near else raw)]
+    return ("names", [n for n in names if n]) if any(names) else None
+
+
+def cc_remark(text):
+    """-> (bodies left out, weight clip (lo, hi) or None, a use restriction for add_tnc, the words the flag quotes)"""
+    t = norm(text)
+    if not t:
+        return set(), None, "", ""
+    m = re.fullmatch(r"other\s+than\s+(tanker|tipper|dumper|truck|trailer)s?\.?", t, re.I)
+    if m:
+        return {CC_BODIES[m.group(1).upper()]}, None, "", t
+    m = re.fullmatch(r"for\s+gvw\s+(\d{3,6})\s*(?:-|to)\s*(\d{3,6})\s*(?:kgs?)?\s*only\.?", t, re.I)
+    if m:
+        return set(), (float(m.group(1)) - 1 + 0.01, float(m.group(2)) + 0.01), "", t
+    if re.fullmatch(r"applicable\s+for\s+[a-z ]+\.?", t, re.I):
+        return set(), None, "", t
+    use = re.sub(r"\s*-?\s*\bI?M-\d.*$", "", t).strip(" -.,")            # the list of agent codes after a use condition stays in the grid
+    return set(), None, use[:150], t
+
+
+def parse_cc_rule(e):
+    """-> (CcRule, '') for an Active entry read in full, else (None, why it is not written)"""
+    if not re.fullmatch(r"\s*active\s*", e.get("status", ""), re.I):
+        return None, f"status '{e.get('status') or '(blank)'}': only Active entries are written"
+    specs, unread = cc_tonnage(e.get("tonnage_raw") or e.get("tonnage", ""))
+    if unread or not specs:
+        return None, "weight band / vehicle type not read: " + " | ".join(unread or ["(blank)"])
+    ages = cc_age(e.get("age_raw") or e.get("age", ""), e.get("txn", ""))
+    if not ages:
+        return None, f"age '{e.get('age')}' / transaction '{e.get('txn')}' not read"
+    makes = cc_makes(e.get("make_raw") or e.get("make", ""))
+    if makes is None:
+        return None, f"make '{e.get('make')}' cannot be written as makes"
+    if label_key(e.get("model", "")) not in ("", "all"):
+        return None, f"model '{e.get('model')}' cannot be written"
+    pols = CC_POLICIES.get(label_key(e.get("pol", "")))
+    if not pols:
+        return None, f"policy '{e.get('pol')}' not read"
+    if label_key(e.get("fuel", "")) not in CC_FUELS:
+        return None, f"fuel '{e.get('fuel')}' not read"
+    if e.get("coa") is None:
+        return None, "no rate (COA %)"
+    loc = cc_location(e.get("loc_raw") or e.get("loc", ""))
+    if loc is None:
+        return None, f"location '{e.get('loc')}' cannot be placed on the grid's clusters"
+    states = [s.strip() for s in e.get("state", "").split("/") if s.strip()]
+    if not states:
+        return None, "no state"
+    left_out, clip, use, remark = cc_remark(e.get("remark", ""))
+    if clip:
+        specs = [dict(sp, lo=max(sp["lo"], clip[0]), hi=min(sp["hi"], clip[1])) for sp in specs]
+    flag = CC_ROW_FLAG.format(id=e.get("id") or "(no ID)", state=e.get("state"), loc=e.get("loc") or "All", age=e.get("age") or "All", txn=e.get("txn") or "All", make=e.get("make") or "All",
+                              rate=fmt(e["coa"]), pol=e.get("pol"), remark=f"; {use or remark}" if remark else "")
+    return CcRule(entry=e, specs=specs, ages=ages, makes=makes[0], order={t: i for i, t in enumerate(makes[1])}, pols=pols, fuels=CC_FUELS[label_key(e.get("fuel", ""))], rate=e["coa"],
+                  loc=loc, states=states, left_out=left_out, use=use, flag=flag, state_keys=frozenset(), direct=frozenset(), family=frozenset(), candidates=set()), ""
+
+
+def read_cc_places(wb):
+    """{label_key of a place: the cluster labels the workbook's own RTO lists give it}: the RTO code list (RTO city -> PO grid mapping) and the sub-cluster list (RTO location / sub cluster -> cluster)"""
+    fields = {"sub": ["rto sub cluster"], "city": ["rto city"], "map": ["po grid mapping"], "loc": ["rto location"], "cluster": ["rto cluster"]}
+    out, skip = {}, hidden_sheets(wb)
+    for name in wb.sheetnames:
+        if name in skip:
+            continue
+        rows = sheet_values(wb, name)
+        hit = locate_table(rows, fields, (), scan=25)
+        if not hit:
+            continue
+        head, cols = hit
+        for key, value in (("city", "map"), ("loc", "cluster"), ("sub", "cluster")):
+            if key not in cols or value not in cols:
+                continue
+            for r in rows[head + 1:]:
+                if max(cols[key], cols[value]) < len(r) and r[cols[key]] and r[cols[value]]:
+                    out.setdefault(label_key(r[cols[key]]), set()).add(norm(r[cols[value]]))
+    return out
+
+
+def cc_cluster_keys(label, clusters):
+    """the grid clusters (label keys) a label of the RTO lists means: itself ('JAMMU & KASHMIR' as one name), 'BHUBANESHWAR & CUTTAK' as two, or a spelling a letter off ('Gujrat')"""
+    whole = label_key(label.replace("&", " and "))
+    if whole in clusters:
+        return {whole}
+    out = set()
+    for part in [label] + (label.split("&") if "&" in label else []):
+        k = label_key(part)
+        if k in clusters:
+            out.add(k)
+        elif k:
+            out.update(difflib.get_close_matches(k, sorted(clusters), n=1, cutoff=0.9))
+    return out
+
+
+def cc_belongs(name, places, clusters):
+    """the clusters of `clusters` the RTO lists put a place in"""
+    out = set()
+    for label in places.get(label_key(name), ()):
+        out |= cc_cluster_keys(label, clusters)
+    return out
+
+
+def cc_own(name, cluster_key):
+    """True when a place name of an entry is the cluster itself ('Bhubaneswar' = BHUBANESHWAR)"""
+    k = label_key(name)
+    return k == cluster_key or difflib.SequenceMatcher(None, k, cluster_key).ratio() >= 0.9
+
+
+def cc_scope(rule, cluster, places, cell_places):
+    """where in `cluster` an entry applies: (the place set, rank: 0 the whole state / 1 'all except' / 2 named, a note), or None.  The RTO lists decide whose a name is; a name they do not know
+    stays in the condition of the one cluster the entry can mean - it is never dropped"""
+    kind, names = rule["loc"]
+    ck, family, candidates = label_key(cluster), rule["family"], rule["candidates"]
+    shown = lambda n: norm(n).upper()
+    if kind == "all":
+        return ALL, 0, ""
+    if kind == "except":
+        keep = []
+        for n in names:
+            if cc_own(n, ck):
+                return None                                  # this whole cluster is left out
+            where = cc_belongs(n, places, family)
+            if any(cc_own(n, k) for k in family if k != ck) or (where and ck not in where):
+                continue                                     # a place of another cluster of the state
+            if ck not in rule["direct"] and ck not in where:
+                continue                                     # a cluster of the region only (CC_REGIONS): a place no list puts in it is not its
+            keep.append(shown(n))
+        return (("not", frozenset(keep)) if keep else ALL), 1, ""
+    hit = [p for p in cell_places if any(label_key(p) == label_key(n) for n in names)]
+    if hit:                                                  # 'NCR RTO' where the cell itself splits NCR / DELHI
+        return s_in(hit), 2, ""
+    if any(cc_own(n, ck) for n in names):
+        return ALL, 2, ""                                    # the entry names this cluster ('Hyderabad ...' and its localities): the whole cluster
+    here = [n for n in names if ck in cc_belongs(n, places, family)]
+    anywhere = set()
+    for n in names:
+        anywhere |= cc_belongs(n, places, family) | {k for k in family if cc_own(n, k)}
+    if here:
+        loose = [n for n in names if not cc_belongs(n, places, family) and not any(cc_own(n, k) for k in family)]
+        extra = loose if (anywhere & candidates) <= {ck} else []
+        return s_in([shown(n) for n in here + extra]), 2, ""
+    if not anywhere and candidates == {ck}:                      # no name is known anywhere: the one cluster of the state whose cell says CC (a place of ANOTHER cluster never moves here)
+        return s_in([shown(n) for n in names]), 2, "the place is not in the workbook's RTO lists"
+    return None
+
+
+def cc_source_cells(ctx, comp, aotp):
+    """(cluster, segment, policy, the cell that policy's rows come from, its matrix's unit) as emit_cv reads them"""
+    aotp_cols, aotp_rows = {}, {}
+    if aotp is not None:
+        for c, _, seg in aotp.cols:
+            aotp_cols.setdefault(seg["key"], []).append(c)
+        aotp_rows = {label_key(cl): vals for _, cl, vals in aotp.rows}
+    for _, cluster, vals in comp.rows:
+        for c, _, seg in comp.cols:
+            yield cluster, seg, "COMP", vals.get(c), comp.unit
+            if seg["key"] in aotp_cols:
+                for ac in aotp_cols[seg["key"]]:
+                    yield cluster, seg, "AOTP", aotp_rows.get(label_key(cluster), {}).get(ac), aotp.unit
+            elif not (aotp is None and seg["family"] == "gcv4w" and seg["cc"][0] >= _kg(3.5)) and not ctx.copy_off:
+                yield cluster, seg, "AOTP", vals.get(c), comp.unit
+
+
+def prepare_council(ctx, comp, aotp):
+    """the clusters of every entry's state(s), and which of them have a CC cell the entry names"""
+    clusters = [cl for _, cl, _ in comp.rows]
+    present = {label_key(c) for c in clusters}
+    for rule in ctx.cc_rules:
+        rule["direct"] = frozenset(label_key(c) for c in clusters if any(cluster_in_state(c, s) for s in rule["states"]))
+        rule["state_keys"] = rule["direct"] | frozenset(k for s in rule["states"] for k in CC_REGIONS.get(label_key(s), ()) if k in present)
+        family = set(rule["state_keys"])                     # a place of a sister cluster ('Kanpur' under 'UP-EAST') is known: the whole state's clusters
+        for group in STATE_CLUSTERS.values():
+            if family & set(group):
+                family |= set(group) & present
+        rule["family"] = frozenset(family)
+        rule["candidates"] = set()
+    for cluster, seg, pol, raw, unit in cc_source_cells(ctx, comp, aotp):
+        mine = [r for r in ctx.cc_rules if pol in r["pols"] and label_key(cluster) in r["state_keys"] and any(cc_segment(sp, seg) for sp in r["specs"]) and a_and(r["ages"], seg_base_box(seg)["age"])]
+        if isinstance(raw, str) and parse_cell(raw, ctx.places)["cc"]:
+            for rule in mine:
+                rule["candidates"].add(label_key(cluster))
+        else:
+            ck = label_key(cluster)
+            for rule in mine:                                    # a cell of a place the entry NAMES that does not say CC: listed in the sheet (the entry is written only where a cell says CC)
+                if rule["loc"][0] == "names" and any(cc_own(n, ck) or ck in cc_belongs(n, ctx.cc_places, rule["family"]) for n in rule["loc"][1]):
+                    log = ctx.cc_log.setdefault(rule["entry"]["row"], dict(rows=0, clusters=[], notes=[]))
+                    kind, value = cell_value(raw, unit)
+                    says = f"{fmt(value)}%" if kind == "num" else norm(raw)[:40] or "nothing"
+                    cc_remember(log, "notes", f"{cluster} {seg['product']} {seg['cls']} {int(seg['cc'][0])}-{int(seg['cc'][1])} {pol}: the cell says '{says}', not CC - the entry is not written there")
+
+
+def cc_pieces(ctx, cluster, seg, pol, parsed):
+    """what the Council Call entries give one CC cell, the more specific entry first: ([dict(rule, band, fuels, boxes, note)], the boxes the cell's OTHERS rows must leave out)"""
+    tagged_aotp = any(c["box"]["pol"] == s_in(["AOTP"]) for c in parsed["clauses"])
+    use = parsed["clauses"] if pol == "AOTP" and not tagged_aotp else [c for c in parsed["clauses"] if c["box"]["pol"] in (ALL, s_in([pol]))]
+    named = [dict(c["box"], pol=ALL) for c in use if not c["others"]]           # a rate the cell itself writes for a vehicle stands
+    cell_places = sorted({n for c in parsed["clauses"] if c["box"]["locs"] != ALL for n in c["box"]["locs"][1]})
+    found = []
+    for rule in ctx.cc_rules:
+        if pol not in rule["pols"] or label_key(cluster) not in rule["state_keys"] or seg["cls"] in rule["left_out"]:
+            continue
+        bands = []
+        for sp in rule["specs"]:
+            band = cc_segment(sp, seg)
+            if band and (band, sp["zd"]) not in bands:
+                bands.append((band, sp["zd"]))
+        scope = cc_scope(rule, cluster, ctx.cc_places, cell_places) if bands else None
+        fuels = [f for f in seg["fuels"] if rule["fuels"] is None or f in rule["fuels"]]
+        if scope is None or not fuels:
+            continue
+        for band, zd in bands:
+            box = b_and(dict(full_box(), locs=scope[0], makes=rule["makes"], age=list(rule["ages"]), zd=s_in([zd]) if zd else ALL), seg_base_box(seg))
+            if b_empty(box):
+                continue
+            apart = bool(cell_places) and scope[0] != ALL and not (scope[0][0] == "in" and scope[0][1] <= set(cell_places))
+            plain = not rule["use"] and band[0] <= seg["cc"][0] + 0.5 and band[1] >= seg["cc"][1] - 0.5 and len(fuels) == len(seg["fuels"]) and not apart
+            note = scope[2] if not apart else f"written beside the cell's own rates for {' / '.join(cell_places)}: whether the places overlap is not in the grid - the same vehicle can match both"
+            size = 999 if rule["makes"] == ALL else len(rule["makes"][1]) if rule["makes"][0] == "in" else 500
+            rank = (-scope[1], len(rule["pols"]), sum(hi - lo for lo, hi in box["age"]), size, rule["rate"])
+            found.append((rank, dict(rule=rule, band=band, fuels=fuels, note=note), box, plain))
+    pieces, taken = [], []
+    for _, piece, box, plain in sorted(found, key=lambda x: x[0]):
+        boxes = [box]
+        for cut in named + (taken if plain else []):
+            boxes = [p for x in boxes for p in b_sub(x, cut)]
+        if plain:
+            taken.append(box)
+        pieces.append(dict(piece, boxes=boxes))
+    return pieces, taken
+
+
+def cc_remember(log, key, value):
+    if value not in log[key]:
+        log[key].append(value)
+
+
+def emit_cc_rows(ctx, cluster, header, seg, pol, pieces, cell_order):
+    """the rows of the Council Call entries of one cell -> how many cards were written"""
+    sub = "1+1" if pol == "COMP" else "STP"
+    count = 0
+    for p in pieces:
+        rule = p["rule"]
+        log = ctx.cc_log.setdefault(rule["entry"]["row"], dict(rows=0, clusters=[], notes=[]))
+        where = f"{cluster} / {header} {sub}"
+        if not p["boxes"]:
+            cc_remember(log, "notes", f"{where}: a more specific entry (or the cell's own rate) covers it")
+            continue
+        for box in p["boxes"]:
+            order = dict(cell_order)
+            for tok in rule["order"]:
+                order.setdefault(tok, len(order))
+            text, why = ctx.makes.text(seg["family"], box["makes"], order)
+            if text is None:
+                cc_remember(log, "notes", f"{where}: {why}")
+                continue
+            zd = next(iter(box["zd"][1])) if box["zd"] != ALL and box["zd"][0] == "in" and len(box["zd"][1]) == 1 else "NA"
+            rto = cv_rto(ctx, cluster, box["locs"], order, seg)
+            for lo, hi in box["age"]:
+                tnc = ",".join(x for x in (cv_tnc(seg, (lo, hi), "", order), rule["use"]) if x)
+                r = ctx.add("cv", product=seg["product"], sub_product=sub, make_model_class=seg["cls"], new_vehicle_makes=text, new_rto_list=rto, vehicle_age_min=lo, vehicle_age_max=hi,
+                            cc_min=p["band"][0], cc_max=p["band"][1], sc_min=seg["sc"][0], sc_max=seg["sc"][1], is_zd=zd, add_tnc=tnc, pi_type=PI_TYPE[sub], _fuels=list(p["fuels"]),
+                            _cl=cluster, _seg=seg["key"], _fam=seg["family"], _flags=(rule["flag"],))
+                set_rate(r, rule["rate"])
+                count += 1
+                log["rows"] += len(p["fuels"])
+            cc_remember(log, "clusters", cluster)
+            if p["note"]:
+                cc_remember(log, "notes", f"{cluster}: {p['note']}")
+    return count
+
+
+def council_rules_sheet(ctx):
+    """every Council Call entry of the list and what became of it (the review sheet 'Council calls')"""
+    out = []
+    for e in ctx.cc_entries:
+        log = ctx.cc_log.get(e["row"], {})
+        if e["row"] in ctx.cc_refused:
+            result = "NOT written: " + ctx.cc_refused[e["row"]]
+        elif log.get("rows"):
+            result = f"written: {log['rows']} rows in {', '.join(log['clusters'])}"
+        else:
+            result = "NOT written: " + (" | ".join(log.get("notes", [])[:3]) or "no cell of its state says CC for its weight band, vehicle type and policy")
+        out.append(dict(result=result, cc_id=e["id"], state=e["state"], tonnage=e["tonnage"][:150], age=e["age"], transaction=e["txn"], make=e["make"], location=e["loc"], policy=e["pol"],
+                        rate=e["coa"], status=e["status"], remark=e["remark"][:150], notes=" | ".join(log.get("notes", [])[:8])))
+    return pd.DataFrame(out) if out else None
+
+
 def seg_base_box(seg):
     b = full_box()
     if seg["age"]:
@@ -2971,7 +3589,7 @@ def cv_rto(ctx, cluster, dom, order, seg):
     if dom == ALL:
         return rto_cluster(group_name("cv", cluster), cluster)
     kind, names = dom
-    names = sorted(names, key=lambda n: order.get(n, 99))
+    names = sorted(names, key=lambda n: (order.get(n, 99), n))       # the name breaks a tie: a set has no order of its own, and the same area must read the same on every run
     shown = ", ".join(place_label(n, cluster, ctx.subs, seg) for n in names)
     if kind == "in":
         cond, part = f"the grid pays this rate only in {', '.join(names)}", f"only {shown}"
@@ -2988,7 +3606,7 @@ def body_text(dom, order):
     if dom == ALL:
         return ""
     kind, items = dom
-    s = ",".join(sorted(items, key=lambda n: order.get(n, 99)))
+    s = ",".join(sorted(items, key=lambda n: (order.get(n, 99), n)))
     return s if kind == "in" else f"EX:{s}"
 
 
@@ -3021,17 +3639,25 @@ def emit_cv_cell(ctx, cluster, header, seg, raw, pol, sheet, addr, unit):
         if parsed["unknown"]:
             ctx.skip("cv", sheet, where, header, payload, "not understood: " + " / ".join(dict.fromkeys(parsed["unknown"])))
             return
-    flags = ()
+    flags, pieces, taken = (), [], []
     if parsed["cc"]:
         flags = (CC_FLAG,)
         ctx.cc_cells.append(dict(cluster=cluster, segment=header, policy=sub, cell=payload, sheet=sheet))
+        if WRITE_COUNCIL_CALLS:
+            pieces, taken = cc_pieces(ctx, cluster, seg, pol, parsed)
+            for p in pieces:                                         # the makes of the entries keep their order on the OTHERS rows too ('TATA,Ashok')
+                for tok in p["rule"]["order"]:
+                    parsed["order"].setdefault(tok, len(parsed["order"]))
     declined_rest = []
-    regs = regions(parsed, seg_base_box(seg), pol, declined_rest)
+    regs = regions(parsed, seg_base_box(seg), pol, declined_rest, taken)
     if declined_rest:
         ctx.skip("cv", sheet, where, header, payload, "OTHERS:0% - everything else is declined: no zero card is written (WRITE_OTHERS_ZERO = False, as in the user's uploads)")
+    council = emit_cc_rows(ctx, cluster, header, seg, pol, pieces, parsed.get("order", {}))
     if not regs:
         if parsed["cc"]:
-            ctx.skip("cv", sheet, where, header, payload, "council call: the grid gives no fixed rate")
+            if not council:
+                ctx.skip("cv", sheet, where, header, payload, "council call: the grid gives no fixed rate and no Council Call entry was written for this cell" if WRITE_COUNCIL_CALLS
+                         else "council call: the grid gives no fixed rate")
         elif kind == "text":
             ctx.skip("cv", sheet, where, header, payload, "the cell's clauses leave nothing inside this segment")
         return
@@ -3067,6 +3693,8 @@ def emit_cv(ctx, comp, aotp, ask):
         extra = [cl for _, cl, _ in aotp.rows if label_key(cl) not in {label_key(c) for _, c, _ in comp.rows}]
         if extra:
             ctx.warnings.append(f"cluster(s) of the AOTP matrix that the comprehensive matrix does not have: {extra}: not written")
+    if WRITE_COUNCIL_CALLS and ctx.cc_rules:
+        prepare_council(ctx, comp, aotp)
     for r, cluster, vals in comp.rows:
         for c, header, seg in comp.cols:
             if twin_blank(vals, comp.twins, c):
@@ -3282,6 +3910,16 @@ def build(grids, from_date, to_date, log=say, ask=None, loaded=None):
         skip = {m.name for m in (comp, aotp) if m is not None}
         cc_name, ctx.cc_entries = read_council_calls(wb, skip)
         ctx.places, ctx.subs, n_sources = read_places(wb)
+        if WRITE_COUNCIL_CALLS and ctx.cc_entries:
+            ctx.cc_places = read_cc_places(wb)
+            if any(e.get("twin_rates") for e in ctx.cc_entries):
+                warnings.append("the Council Call list holds its COA % column twice with different numbers: the lowest of each entry is written")
+            for e in ctx.cc_entries:
+                rule, why = parse_cc_rule(e)
+                if rule:
+                    ctx.cc_rules.append(rule)
+                else:
+                    ctx.cc_refused[e["row"]] = why
         neg_name, negative = read_negative_list(wb)
         nn = read_notes(wb)
         notes += [Note("cv", s, r, t) for s, r, t in nn]
@@ -3303,7 +3941,8 @@ def build(grids, from_date, to_date, log=say, ask=None, loaded=None):
         if not neg_name:
             warnings.append("the CV workbook has no Negative RTO list: no row is flagged for negative RTOs")
         if cc_name:
-            log(f"  Council Call list '{cc_name}': {len(ctx.cc_entries)} entries (listed for the cells that say CC; never turned into rates)")
+            log(f"  Council Call list '{cc_name}': {len(ctx.cc_entries)} entries"
+                + (f" ({len(ctx.cc_rules)} Active and read: written into the upload where the cell says CC, flagged)" if WRITE_COUNCIL_CALLS else " (listed for the cells that say CC; not turned into rates)"))
         if neg_name:
             log(f"  Negative RTO list '{neg_name}': {len(negative)} RTOs still negative (flagged on the rows of their segment and state)")
         ctx.negative = negative
@@ -3316,7 +3955,9 @@ def build(grids, from_date, to_date, log=say, ask=None, loaded=None):
     if "tw" in loaded:
         wb = loaded["tw"][1]
         emit_tw_old(ctx, find_tw_old(wb, ask, warnings, log), ask)
-        notes += [Note("tw", s, r, tx) for s, r, tx in read_notes(wb)]
+        tw_notes = [Note("tw", s, r, tx) for s, r, tx in read_notes(wb)]
+        apply_scooter_discount(ctx, wb, tw_notes, warnings, ask)
+        notes += tw_notes
         done.append("tw")
     if "tw_new" in loaded:
         emit_tw_new(ctx, find_tw_new(loaded["tw_new"][1], ask, warnings, log), ask)
@@ -3331,6 +3972,7 @@ def build(grids, from_date, to_date, log=say, ask=None, loaded=None):
     df = pd.DataFrame(ctx.rows)
     df = df.explode("_fuels").rename(columns={"_fuels": "fuel_type"}).reset_index(drop=True)
     df["_flags"] = df["_flags"].map(tuple)
+    df = split_zd_both(df)                                           # 'with and without ZD' = one row with zero dep and one without (the user, 2 Dec 2026)
     df = settle_duplicates(df, KEY_COLUMNS, warnings).reset_index(drop=True)
     df = fill_columns(df, dates)
 
@@ -3358,10 +4000,18 @@ def build(grids, from_date, to_date, log=say, ask=None, loaded=None):
     zero_others = sum(1 for e in ctx.not_written if str(e["reason"]).startswith("OTHERS:0%"))
     if zero_others:
         ask.decide(f"{zero_others} CV cell(s) say OTHERS:0% (everything else declined): no zero card is written for it (WRITE_OTHERS_ZERO = False, as in your October upload; confirmed 4 Nov 2026) - listed in the sheet 'Not written'")
-    if ctx.cc_cells:
-        ask.decide(f"{len(ctx.cc_cells)} CV cell(s) say CC (council call): the rate they state (OTHERS:n%) is written and flagged; the Council Call entries are listed in the sheet 'Council call cells', never turned into rates")
+    if ctx.cc_cells and not WRITE_COUNCIL_CALLS:
+        ask.decide(f"{len(ctx.cc_cells)} CV cell(s) say CC (council call): the rate they state (OTHERS:n%) is written and flagged; the Council Call entries are listed in the sheet 'Council call cells', not turned into rates")
+    elif ctx.cc_cells:
+        done_rows = [e for e in ctx.cc_entries if ctx.cc_log.get(e["row"], {}).get("rows")]
+        ask.decide(f"{len(ctx.cc_cells)} CV cell(s) say CC (council call): the rate they state (OTHERS:n%) is written for the vehicles no entry takes; {len(done_rows)} of {len(ctx.cc_entries)} Council Call "
+                   f"entries are written into the upload ({sum(ctx.cc_log[e['row']]['rows'] for e in done_rows):,} rows, each flagged; your choice of 30 Nov 2026) - every entry and what became of it: sheet 'Council calls'")
+        unwritten = [e["id"] or "(no ID)" for e in ctx.cc_entries if re.fullmatch(r"\s*active\s*", e["status"], re.I) and not ctx.cc_log.get(e["row"], {}).get("rows")]
+        if unwritten:
+            warnings.append(f"{len(unwritten)} Active Council Call entries are NOT written (reasons in the sheet 'Council calls'): {', '.join(dict.fromkeys(unwritten))}")
     ask.decide("insurer_vertical = " + ", ".join(sorted(df["insurer_vertical"].unique())) + " on every row (your choice of 4 Nov 2026" + ("; --vertical" if VERTICAL_ARG[0] else "") + ")")
     add_sheet("Not written", pd.DataFrame(ctx.not_written).drop_duplicates() if ctx.not_written else None)
+    add_sheet("Council calls", council_rules_sheet(ctx) if WRITE_COUNCIL_CALLS else None)
     add_sheet("Council call cells", council_sheet(ctx))
     global LAST_NOT_WRITTEN
     LAST_NOT_WRITTEN = list(ctx.not_written)
@@ -3400,7 +4050,7 @@ def flag_negative(ctx, df, review):
 
 
 def council_sheet(ctx):
-    """the cells that say CC (cluster, segment, policy, the cell's text) next to the Active Council Call entries of the cluster's state - informational, an entry is never turned into a rate"""
+    """the cells that say CC (cluster, segment, policy, the cell's text) next to the Council Call entries of the cluster's state that are not revoked ('Council calls' says what became of each)"""
     if not ctx.cc_cells:
         return None
     out = []

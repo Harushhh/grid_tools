@@ -2,7 +2,9 @@
 # NOT BUILT OR RUN where this was written (no Docker there) - check it with `docker build -t grid-agent .` before relying on it.
 #
 #   docker run -p 3000:3000 -e GRID_APP_PASSWORD=choose-something-long -e COOKIE_SECURE=0 \
-#              -v grid-data:/data -v "$PWD/master:/app/master" grid-agent
+#              -v grid-data:/data -v "$PWD/master:/app/master" -v "$PWD/.env:/app/.env:ro" grid-agent
+#
+# .env (see .env.example) holds the address and key of the make / model API the converters read; it is mounted, never copied into the image.
 #
 # COOKIE_SECURE=0 is only for trying it over plain http on your own computer; behind https leave it at 1 and set TRUST_PROXY=1 if a proxy sits in front.
 FROM node:24-bookworm-slim

@@ -90,8 +90,14 @@ f = findings([card(new_vehicle_makes="New changes found, new mapping needs to be
 check("the new-mapping warning text and a blank make are HARD", has(f, "HARD", "new mapping") and has(f, "HARD", "blank"), f)
 f = findings([card(product="TW", sub_product="1+5", pi_net_rate=0, pi_od_rate=15, po_net_rate=0, po_od_rate=8)])
 check("an IRDA row (OD at 15 against the table) is allowed", has(f, "INFO", "IRDA") and not has(f, "WARNING", "routing"), f)
-f = findings([card(product="TW", sub_product="1+5", pi_net_rate=0, pi_od_rate=13, po_net_rate=0, po_od_rate=6)])
-check("OD at 13 against the table is a warning (the CPA-cut IRDA question)", has(f, "WARNING", "routing") and "OD 13" in str(f), f)
+tw = dict(product="TW", sub_product="1+5", pi_net_rate=0, pi_od_rate=13, po_net_rate=0, po_od_rate=6)
+f = findings([card(**tw)])
+check("OD at 13 against the table is a warning when no note modifier covers the row", has(f, "WARNING", "routing") and "OD 13" in str(f), f)
+f = findings([card(**tw, insurance_company="MAGMA HDI GENERAL INSURANCE CO LTD", is_cpa="Yes")])
+check("Magma two-wheeler with CPA: 13 = the IRDA base less the grid's CPA note, allowed (the person, 30 Nov 2026)", has(f, "INFO", "note modifier") and not has(f, "WARNING", "routing"), f)
+f = findings([card(**tw, insurance_company="MAGMA HDI GENERAL INSURANCE CO LTD", is_cpa="No"), card(**{**tw, "pi_od_rate": 12, "po_od_rate": 5}, insurance_company="MAGMA HDI GENERAL INSURANCE CO LTD", is_cpa="Yes", vehicle_age_min=1, vehicle_age_max=99),
+              card(**tw, insurance_company="SHRIRAM GENERAL INSURANCE CO LTD", is_cpa="Yes", vehicle_age_min=2, vehicle_age_max=3)])
+check("the modifier covers only its insurer, its condition and its cut (CPA No, a 12, another insurer stay warnings)", f.get(("WARNING", "rate column differs from the routing table"), (0,))[0] == 3, f)
 f = findings([card(sub_product="STP", pi_net_rate=0, po_net_rate=0, pi_tp_rate=20, po_tp_rate=13, is_ncb="NA", is_zd="NA"),
               card(product="Private Car", sub_product="1+3", new_vehicle_makes="Private_Car_ALL", pi_net_rate=0, po_net_rate=0, pi_od_rate=20, po_od_rate=13),
               card(sub_product="SAOD", pi_net_rate=0, po_net_rate=0, pi_od_rate=20, po_od_rate=13)])
@@ -109,6 +115,8 @@ f = findings([card(vehicle_age_min=0, vehicle_age_max=1), card(vehicle_age_min=5
 check("a gap between the age bands of one card is listed", has(f, "WARNING", "gap"), f)
 f = findings([card(), card(pi_net_rate=31, po_net_rate=24)])
 check("the same card written twice is listed", has(f, "WARNING", "more than once"), f)
+f = findings([card(tariff_max=70.01), card(vehicle_age_min=1, vehicle_age_max=99, tariff_max=60.01), card(vehicle_age_min=0, vehicle_age_max=1, tariff_min=70.01, tariff_max=80.01, pi_net_rate=20, po_net_rate=13)])
+check("a discount band that differs by age is not a gap, and two bands of one age are not a repeated card", not has(f, "WARNING", "gap") and not has(f, "WARNING", "more than once"), f)
 f = findings([card(pi_net_rate=-1, po_net_rate=0)])
 check("a negative rate is HARD", has(f, "HARD", "negative"), f)
 code, text = quiet(pf.main, [write_csv("short.csv", [card()], pf.COLUMNS[:-1]), "--master", master])

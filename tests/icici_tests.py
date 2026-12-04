@@ -483,11 +483,17 @@ def diff_cols(df, ref_path):
     return res, {l.split("column ")[1].split(":")[0] for l in lines if l.strip().startswith("column ")}
 
 
-(new_n, gone_n, changed_n), cols_n = diff_cols(allrows, REF("icici_pc_tw_nov26_upload.csv"))
-check("November Private Car + Two-Wheeler + new Two-Wheeler against the user's upload: every one of its 3,318 rows is produced (none removed); 24 rows are new", gone_n == 0 and new_n == 24 and changed_n == 3318, (new_n, gone_n, changed_n))
+scooter_od = allrows["product"].eq("TW") & allrows["make_model_class"].eq("SCOOTER") & allrows["sub_product"].isin(["1+1", "SAOD"])
+check("Two-Wheeler note 'Scooter discount upto 30%': exactly the scooter 1+1 and SAOD rows carry the discount band 0 - 30.01 (the user's later November export); bikes, STP and 1+5 stay 0 - 100.01",
+      scooter_od.sum() == 252 and set(allrows[scooter_od]["tariff_max"].astype(float)) == {30.01} and set(allrows[~scooter_od]["tariff_max"].astype(float)) == {100.01},
+      (int(scooter_od.sum()), set(allrows[scooter_od]["tariff_max"]), set(allrows[~scooter_od]["tariff_max"])))
+before = allrows.copy()
+before.loc[scooter_od, "tariff_max"] = 100.01                       # that upload was made before the discount band was applied
+(new_n, gone_n, changed_n), cols_n = diff_cols(before, REF("icici_pc_tw_nov26_upload.csv"))
+check("November Private Car + Two-Wheeler + new Two-Wheeler against the user's upload (discount band aside): every one of its 3,318 rows is produced (none removed); 24 rows are new", gone_n == 0 and new_n == 24 and changed_n == 3318, (new_n, gone_n, changed_n))
 check("... and the ONLY column that differs on those rows is insurer_vertical (the upload had Not Applicable; ICICI-RB-Offline since the user's choice of 4 Nov 2026) - every rate, payout, pi_type, tariff, date and id is identical", cols_n == {"insurer_vertical"}, cols_n)
 ref = pd.read_csv(REF("icici_pc_tw_nov26_upload.csv"), dtype=str, keep_default_na=False)
-mine = mod.to_csv_frame(allrows)
+mine = mod.to_csv_frame(before)
 mine["_k"], ref["_k"] = mod.key_of(mine), mod.key_of(ref)
 check("... the 24 new rows are the Lakshadweep cluster (in the grid, not in the user's upload: the portal has no group for it)", set(mine[~mine["_k"].isin(ref["_k"])]["new_rto_list"]) == {"ICICI-RB_JUL26_LAKSHADWEEP"})
 check("Private Car comprehensive rows are On OD (the grid says OD %), Two-Wheeler comprehensive On Net, STP On TP", set(sel(allrows, product="Private Car", sub_product="1+1")["pi_type"]) == {"On OD"} and set(sel(allrows, product="TW", sub_product="1+1")["pi_type"]) == {"On Net"}
@@ -497,7 +503,8 @@ mod.RTO_NAMES = "group"
 OCT = dt.date(2026, 10, 3)
 cvdf, wcv = mod.build([("cv", IN("icici_cv_oct26.xlsx"))], OCT, T, quiet, mod.Asker(interactive=False))
 (new_c, gone_c, changed_c), cols_c = diff_cols(cvdf, REF("icici_cv_oct26_rates_export.csv"))
-check("October CV against the user's upload (dated 03/10/2026): 20,327 rows written, 19,629 of the upload's 20,112 keys produced, 8 rows with another rate", len(cvdf) == 20327 and gone_c == 483 and changed_c == 8, (len(cvdf), new_c, gone_c, changed_c))
+check("October CV against the user's upload (dated 03/10/2026): 21,512 rows written (1,185 more than before the Council Call entries were written), 19,784 of the upload's 20,112 keys produced (19,629 before), 8 rows with another rate",
+      len(cvdf) == 21512 and gone_c == 328 and changed_c == 8, (len(cvdf), new_c, gone_c, changed_c))
 check("... and only the four rate columns of those 8 rows differ: the vertical, the dates, pi_type, tariff, user_id and every other rate are identical", cols_c == {"pi_net_rate", "pi_tp_rate", "po_net_rate", "po_tp_rate"}, cols_c)
 ref = pd.read_csv(REF("icici_cv_oct26_rates_export.csv"), dtype=str, keep_default_na=False)
 mine = mod.to_csv_frame(cvdf)
@@ -509,7 +516,108 @@ check("... every payout is the payin minus 7 (never below 0) in the whole CV out
 
 # the November CV workbook has other sheet names (' COMP', 'TP', 'COUNCIL CALL', a changes sheet): the same segments and nearly the same rows
 nov, wnv = build([("cv", IN("icici_cv_nov26.xlsx"))])
-check("the real November CV workbook (renamed sheets, a 'changes' sheet) converts: 20,3xx rows, the same 65 clusters", 20000 < len(nov) < 20700 and nov["new_rto_list"].str.startswith(mod.GROUP_PREFIX["cv"]).all(), len(nov))
+check("the real November CV workbook (renamed sheets, a 'changes' sheet) converts: 21,552 rows (20,317 before the Council Call entries were written), the same 65 clusters",
+      len(nov) == 21552 and nov["new_rto_list"].str.startswith(mod.GROUP_PREFIX["cv"]).all(), len(nov))
+
+# ================================================================ the Council Call entries as rows (the user, 30 Nov 2026)
+A = mod.cc_age
+check("Council Call ages: '>0' with OLD is every old vehicle (not 'new'), '0 Yrs' is new, '1-3 yrs' the band, several lines are joined",
+      A(">0", "OLD") == [(1.0, 99.0)] and A(">0 Yrs", "OLD") == [(1.0, 99.0)] and A("0 Yrs", "New") == [(0.0, 1.0)] and A("1-3 yrs", "OLD") == [(1.0, 3.01)]
+      and A("0\n1-3\n4-5\n>10", "New/Old") == [(0.0, 5.01), (10.01, 99.0)] and A("soon", "OLD") is None, [A(">0", "OLD"), A("0 Yrs", "New"), A("0\n1-3\n4-5\n>10", "New/Old")])
+sp, unread = mod.cc_tonnage("GCV GVW <=3.5 TON - >2450KG\nGCVGVW>12TON&<=20TON(TIPPER/DUMPER)\nGCV GVW > 40 TON")
+check("Council Call weight lines: the 3.5 t split, a tonnage band with its body, an open band", not unread and (sp[0]["lo"], sp[0]["hi"]) == (2450.0, 3500.01) and (sp[1]["lo"], sp[1]["hi"], sp[1]["bodies"]) == (12000.01, 20000.01, {"Dumper Tipper"})
+      and (sp[2]["lo"], sp[2]["bodies"]) == (40000.01, None), (sp, unread))
+check("... a line it cannot read is returned, never guessed", mod.cc_tonnage("Trailer & Tipper")[1] == ["Trailer & Tipper"])
+check("Council Call makes: 'M & M' is one make, two lines are two makes, a make rule that names no makes is refused",
+      mod.cc_makes("M & M")[1] == ["MAHINDRA"] and mod.cc_makes("Tata Motors\nAshok Leyland")[1] == ["TATA", "ASHOK"] and mod.cc_makes("All except Toyota and Premium segment OEMs") is None)
+check("Council Call places: 'ALL Except', 'For Mumbai Surrounding', 'NCR RTO'; two states with lists of their own are not placed",
+      mod.cc_location("ALL Except Kangra") == ("except", ["Kangra"]) and mod.cc_location("For Mumbai Surrounding") == ("names", ["Mumbai"]) and mod.cc_location("NCR RTO") == ("names", ["NCR"])
+      and mod.cc_location("Tamilnadu>All Except Chennai & Karnataka - Bengaluru Central") is None)
+check("Council Call remarks: a body left out, a GVW limit, a use condition that goes to add_tnc (without the agent codes)",
+      mod.cc_remark("OTHER THAN TANKER")[0] == {"Tanker"} and mod.cc_remark("For GVW 7501-15000 only")[1] == (7500.01, 15000.01)
+      and mod.cc_remark("For Sand mining Purpose only -IM-1333372/IM-1658195")[2] == "For Sand mining Purpose only")
+check("an entry that is not Active is not written", mod.parse_cc_rule(dict(status="Revoked effective from 1st Oct'26"))[0] is None)
+
+cc = nov[nov["remarks"].str.contains("Written from the Council Call list", regex=False)]
+CC = lambda cid: cc[cc["remarks"].str.contains("list: " + cid, regex=False)]
+check("Council Call rows are written and every one is flagged with its entry", len(cc) == 1135 and cc["remarks"].str.contains("check the RTO group", regex=False).all(), len(cc))
+d = CC("2023_MH_52")
+check("Chandrapur's >40T new-vehicle rate is written for CHANDRAPUR only, every fuel", len(d) > 0 and d["new_rto_list"].str.contains("CHANDRAPUR").all() and set(d["fuel_type"]) == set(mod.FUELS_ALL)
+      and set(d["pi_net_rate"].astype(float)) | set(d["pi_tp_rate"].astype(float)) == {0.0, 15.0} and set(zip(d["vehicle_age_min"].astype(float), d["vehicle_age_max"].astype(float))) == {(0.0, 1.0)}, d[["new_rto_list", "fuel_type"]].drop_duplicates().head().to_dict("records"))
+goa = sel(nov, new_rto_list=G("GOA"), product="GCV 4W", sub_product="STP", make_model_class="Dumper Tipper", cc_min=12000.01, fuel_type="Diesel")
+got = sorted((r.new_vehicle_makes, r.vehicle_age_min, r.vehicle_age_max, pi(pd.DataFrame([r]))) for r in goa.itertuples())
+check("Goa tipper STP: TATA/Ashok above 5 years take the call's 45, up to 5 years the cell's OTHERS 30, the other makes 30",
+      got == [("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 0.0, 99.0, 30.0), ("TATA,Ashok", 0.0, 5.01, 30.0), ("TATA,Ashok", 5.01, 99.0, 45.0)], got)
+bh = CC("2026_BH_206")
+check("Bihar tipper >40T: the 6-10 year band takes the list's 15 (bands run on: 1-3.01, 3.01-5.01, 5.01-10.01, 10.01-99)",
+      set(zip(bh["vehicle_age_min"].astype(float), bh["vehicle_age_max"].astype(float), bh["pi_tp_rate"].astype(float) + bh["pi_net_rate"].astype(float))) == {(1.0, 3.01, 5.0), (3.01, 5.01, 5.0), (5.01, 10.01, 15.0), (10.01, 99.0, 15.0)},
+      sorted(set(zip(bh["vehicle_age_min"], bh["vehicle_age_max"], bh["pi_net_rate"]))))
+jk = sel(nov, new_rto_list=G("JAMMU_AND_KASHMIR"), product="GCV 4W", sub_product="STP", make_model_class="Dumper Tipper", cc_min=12000.01, fuel_type="Petrol")
+got = sorted((r.new_vehicle_makes, r.vehicle_age_min, r.vehicle_age_max, pi(pd.DataFrame([r]))) for r in jk.itertuples())
+check("J&K tipper STP: of two calls naming TATA/Ashok above 5 years the narrower (TP, >5: 40) wins; the older 'all makes' call gives 27.5 to every other old vehicle; new vehicles keep the cell's 18",
+      got == [("Ashok,TATA", 0.0, 1.0, 18.0), ("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 0.0, 1.0, 18.0), ("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 1.0, 99.0, 27.5), ("TATA,Ashok", 1.0, 5.01, 27.5), ("TATA,Ashok", 5.01, 99.0, 40.0)]
+      or got == [("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 0.0, 1.0, 18.0), ("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 1.0, 99.0, 27.5), ("TATA,Ashok", 0.0, 1.0, 18.0), ("TATA,Ashok", 1.0, 5.01, 27.5), ("TATA,Ashok", 5.01, 99.0, 40.0)], got)
+sur = CC("2025_GJ_201")
+check("a call for one district (Surendranagar) is written for that place, and the Gujarat-wide call leaves it out",
+      len(sur) > 0 and sur["new_rto_list"].str.contains("SURENDRANAGAR").all() and CC("2024_GJ_139")["new_rto_list"].str.contains("SURENDRANAGAR").any()
+      and not CC("2024_GJ_139")[CC("2024_GJ_139")["new_rto_list"].eq(G("SURENDRANAGAR"))].shape[0], sur["new_rto_list"].unique()[:3])
+check("nothing is written for the call whose cell does not say CC (Varanasi 23%) and it does not move to another cluster", CC("2025_UP_199").empty)
+va = sel(nov, new_rto_list=G("VARANASI"), product="GCV 4W", sub_product="STP", make_model_class="Truck", cc_min=12000.01, fuel_type="Petrol")
+got = sorted((r.new_vehicle_makes, r.vehicle_age_min, r.vehicle_age_max, pi(pd.DataFrame([r]))) for r in va.itertuples())
+check("the UP-EAST call reaches VARANASI too (the user, 30 Nov 2026): TATA/Ashok above 5 years 35, the cell's 12 for everything else, the cluster not split by places that are not Varanasi's",
+      got == [("GCV_4W_ALL_EX_BHARAT_BENZ_TATA_ASHOK", 0.0, 99.0, 12.0), ("TATA,Ashok", 0.0, 5.01, 12.0), ("TATA,Ashok", 5.01, 99.0, 35.0)]
+      and not CC("2024_UP_159")["new_rto_list"].str.contains("ALLAHABAD|LUCKNOW|KANPUR").any(), (got, CC("2024_UP_159")["new_rto_list"].unique()[:4]))
+sheet = mod.EXTRA_SHEETS["Council calls"]
+why = dict(zip(sheet["cc_id"], sheet["result"]))
+check("the review sheet 'Council calls' lists every entry with what became of it; the two-state location and the 'premium' make rule are named as not written",
+      len(sheet) == 58 and why["2026_TN_212"].startswith("NOT written: location") and why["2026_TG_210"].startswith("NOT written: make") and why["2025_UP_199"].startswith("NOT written: VARANASI") and "not CC" in why["2025_UP_199"], why)
+check("the run warns about Active entries that are not written", any("Active Council Call entries are NOT written" in x for x in wnv), wnv)
+novc, _ = build([("cv", IN("icici_cv_nov26.xlsx"))], mode="cluster")
+names = mod.apply_cluster_names(mod.to_csv_frame(novc))["new_rto_list"]
+parts = {s.split(" - Part: only ")[1].split(" - Product:")[0] for s in names if " - Part: only " in s and "(" not in s.split(" - Part: only ")[1].split(" - Product:")[0]}
+several = [p for p in parts if " / " in p]
+reads = {}
+for p in several:
+    reads.setdefault(frozenset(p.split(" / ")), set()).add(p)
+bh_part = [p for p in several if "GAYA" in p and "BEGUSARAI" in p]
+check("one area is named one way: no two orders of the same places, and the Council Call's places are written sorted (a set has no order of its own, so every run reads the same)",
+      len(several) >= 3 and all(len(v) == 1 for v in reads.values()) and bh_part == ["BEGUSARAI / GAYA / ROHTAS"], (several[:4], bh_part))
+old_switch = mod.WRITE_COUNCIL_CALLS
+mod.WRITE_COUNCIL_CALLS = False
+off, _ = build([("cv", IN("icici_cv_nov26.xlsx"))])
+mod.WRITE_COUNCIL_CALLS = old_switch
+check("WRITE_COUNCIL_CALLS = False gives the earlier file: 20,317 rows, no Council Call row", len(off) == 20317 and not off["remarks"].str.contains("Written from the Council Call list", regex=False).any(), len(off))
+
+# ---- the user's TATA ACE group, the standing notes and the scooter note
+ace = nov[nov["new_vehicle_makes"].eq("ICICI_CV_TATAACE")]
+check("'TATA ACE' is written as the user's ICICI_CV_TATAACE (never another insurer's group) and flagged while the make master lacks it",
+      len(ace) > 0 and not nov["new_vehicle_makes"].eq("DIGIT_CV_TATAACE").any() and ace["remarks"].str.contains("ICICI_CV_TATAACE", regex=False).all(), len(ace))
+bare = [s for s in mod.STANDING_NOTES if any(ch.isdigit() for ch in s) or "%" in s or " zero" in s.lower()]
+check("every standing note that states a number or a limit says why it needs no action (the scooter discount note once sat silently in the list)",
+      all(s in mod.STANDING_WHY for s in bare) and not any("scooter discount" in s.lower() for s in mod.STANDING_NOTES), [s for s in bare if s not in mod.STANDING_WHY])
+
+
+def tw_note(text):
+    def change(wb):
+        ws = wb["TW Notes"]
+        c = next(c for row in ws.iter_rows() for c in row if isinstance(c.value, str) and "Scooter discount" in c.value)
+        c.value = text
+    p = os.path.join(tmp, f"tw_note_{abs(hash(text))}.xlsx")
+    wb = openpyxl.load_workbook(IN("icici_tw_nov26.xlsx"))
+    change(wb)
+    wb.save(p)
+    wb.close()
+    df, w = build([("tw", p)])
+    sc = df[df["make_model_class"].eq("SCOOTER") & df["sub_product"].isin(["1+1", "SAOD"])]
+    return set(sc["tariff_max"].astype(float)), df, w
+
+
+t25, df25, _ = tw_note("Scooter discount upto 25%. For deviation, please check with RUW for feasibility and OR fitment")
+check("the cap follows the note's number (25% -> 0 - 25.01) and the note is not flagged", t25 == {25.01} and not df25["remarks"].str.contains("Scooter discount", regex=False).any(), t25)
+tx, dfx, _ = tw_note("Scooter discount upto 30% only for petrol scooters")
+check("a note that says more than the cap is applied AND flagged", tx == {30.01} and dfx["remarks"].str.contains("Scooter discount upto 30% only for petrol", regex=False).any(), tx)
+t0, df0, w0 = tw_note("Scooter payouts are reviewed monthly")
+check("without the cap every row keeps the full band and the run warns", t0 == {100.01} and any("scooter discount" in x for x in w0), (t0, w0))
 
 bad = [r for r in results if not r[1]]
 print(f"\n{len(results) - len(bad)} passed, {len(bad)} failed")

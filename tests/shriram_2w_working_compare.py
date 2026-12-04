@@ -16,6 +16,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
+os.environ.setdefault("GRID_MASTER_SOURCE", "excel")      # compare against the exported master workbooks, as the tests do
 sys.path.insert(0, ROOT)
 spec = importlib.util.spec_from_file_location("shriram_2w", os.path.join(ROOT, "shriram_2w_to_config.py"))
 S = importlib.util.module_from_spec(spec)

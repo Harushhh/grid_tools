@@ -50,6 +50,9 @@ you do not mistake them for bugs.
 - `to_date`: default to `31/03/2030`. When a new grid arrives, the old grid's `to_date` updates to the new grid's `from_date` minus 1 day.
 - `is_ncb` / `is_cpa` / `is_zd` (No Claim Bonus, Personal Accident, Zero Depreciation): if the grid explicitly splits rates for these conditions, create separate rows for `Yes` and `No`;
   if the grid does not mention them, default to `NA`.
+  **Zero depreciation, every insurer (the user, 2 Dec 2026):** `ZD`, `Zero Dep`, `Zero Depth`, `Zero Depreciation`, `Nil Dep` and `Nil Depth` mean the same. "with ..." (or the bare term) = `is_zd` YES; "without ..." / `NZD` = NO;
+  "with and without ..." = two rows, one YES and one NO (a rate for both). An STP row is always `NA`. The words are read in UW remarks, notes, headers and cell texts alike; the vocabulary lives once, in the shared block
+  (`zd_plain`, `ZD_BOTH_RX`, `split_zd_both`), and a note about zero dep is never dropped as a label.
 - `add_tnc`: free-text field to capture highly specific grid conditions / rules that cannot be mapped into the standard columns.
 - `remarks`: the dedicated exception log. Use this column strictly for the fallback mechanism (e.g. logging "UNMAPPED RTO" or "UNMAPPED MAKE"). The script MUST NOT crash on missing
   master mappings; it must log them here and continue processing.

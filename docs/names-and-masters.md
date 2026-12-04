@@ -7,6 +7,8 @@ The user's rule for all converters: (1) when an insurer sends a month's RTO file
 new name; (3) where it did not change, the previous month's portal group name is reused exactly. It replaces the cluster-name rule below as each converter is moved to it. **NOT BUILT YET: the modes below still apply**, and the
 user renames SBI's cluster names by hand meanwhile.
 
+**Shriram is outside this workflow (the user, 2 Dec 2026):** they add an RTO column to the Shriram grid and the converter writes it exactly as typed (section "The person's RTO working list" below). No reuse of last month's names is built for Shriram, and a name in that column is never questioned.
+
 **Proposed automation (waiting for the user's go-ahead):**
 - One **RTO register** per insurer: scope (a cluster, or a cluster minus the RTOs a note takes out) -> normalised RTO codes, portal group name, month used. Seeded once from the last accepted upload (names) and that month's RTO list (codes).
 - Every run: normalise this month's codes and compare scope by scope. Same codes -> the registered name. Changed or new -> a clear "new group needed" text in the RTO cell (never a guess, never an old name) and the sheet
@@ -37,8 +39,8 @@ of codes, a set the master already has is skipped, a name clash gets `_2`, an ex
 never pasted into 214 rows - else only `<GROUP>`; master_builder.py writes a second Excel (`make_model_name` lowercase `[insurer]_[month]_[condition]`, `make_model_cluster` = the base group's entries minus the excluded groups' ones, trimmed,
 comma-separated with no space around the commas - a model keeps its own inner spaces, as in the master) and LISTS a group with no definition (October 2W: the electric makes KOMAKI, OLA, SIMPLE_ENERGY - their models are not in the master)
 instead of guessing; the converter finds a make group by its ENTRIES too, so once the new group is in the master the warning disappears under the agent's own lowercase name. Items of a make warning are separated by `|` (1,340 master
-entries hold a `/`). `tests/master_pipeline_tests.py` closes the loop on the real September (RTO) and October 2W (RTO + make) grids (converter -> warnings -> master_builder -> new master -> converter: no warning left but the undefinable makes). **The master source** is `load_masters` (the master\ workbooks, or
-`GRID_MASTER_DIR`); when the portal's API exists, `masters_from_api()` in the shared block (it raises 'not connected yet' while `GRID_MASTER_API_URL` is set) must return the same `Masters` and nothing else changes.
+entries hold a `/`). `tests/master_pipeline_tests.py` closes the loop on the real September (RTO) and October 2W (RTO + make) grids (converter -> warnings -> master_builder -> new master -> converter: no warning left but the undefinable makes). **The master source** is `load_masters`, the one door (below,
+"Where the two lists come from"): make / model groups from the portal's API, RTO groups from the master\ workbook.
 A table the master side needs but the sheet lacks a header for (the declined RTOs without an 'RTO Code' header) is read from its VALUES (`_declined_by_values`) and the run says so.
 
 ## The person's RTO working list (the user, 31 Oct 2026; Shriram broker, Shriram two-wheeler and Go Digit ONLY)
@@ -56,10 +58,17 @@ Tests: `tests/working_list_tests.py` (76 checks: all 8 scripts' helpers, both Sh
 
 ## Master lists: the authority for RTO and make / model names (standing rule from the user, 25 Oct 2026; for RTO names see the section above)
 
-`master\rto_master.xlsx` (RTO name -> RTO codes) and `master\make_model_master.xlsx` (make model name -> make model entries) are exports of the portal's masters. Scripts must
+### Where the two lists come from (the user, 30 Nov 2026)
+- **Make / model groups: the portal's API, read on every run** (`masters_from_api` in the shared block). Its address and key are `GRID_MASTER_API_URL` / `GRID_MASTER_API_KEY` in `.env` beside the scripts (copy `.env.example`; git ignores `.env`; the computer's environment is not read for them). The key is a *Make/Model API key* made in the portal's admin. A missing setting, a refused key, no connection, a redirect, or an answer that is not the complete list **stops the run with the reason; the older workbook is never used instead**. The answer is read exactly like a master export (`{name: [entries]}`).
+- **RTO groups: the export `master\rto_master.xlsx`** (the portal has no RTO API).
+- **Tests** set `GRID_MASTER_SOURCE=excel` (every suite, `check_regressions.py`, the web app's tests), so both lists come from the workbooks and a change in the live master cannot move a test. A caller's `folder` or `GRID_MASTER_DIR` also reads the workbooks. `tests/master_api_tests.py` tests the API path against a server of its own.
+- **Still reading `master\make_model_master.xlsx`** (not converters): the web app's name cards (`webapp/py/dump_masters.py`), `tools/preflight/preflight_check.py` and `master_builder.py`. A group that exists only in the live master is missing there until a fresh export is put in `master\`.
+
+### The rule
+The two lists are the portal's masters. Scripts must
 **strictly adhere** to them: a name written into `new_rto_list` / `new_vehicle_makes` that is not in them is **flagged** (`check_names`, in the shared block) and never replaced by a guess; an
 unmapped edge case (a make or RTO the master does not list) is flagged so the user can create the mapping by hand. A name that differs from the master only in capitals gets the master's
-spelling as a hint in the remark, not as a silent correction - fix the spelling in the script's settings. Refresh the files by dropping a new download into `master\` (the newest file with
+spelling as a hint in the remark, not as a silent correction - fix the spelling in the script's settings. Refresh a workbook by dropping a new download into `master\` (the newest file with
 "rto" + "master", resp. "make" + "model" + "master" in its name wins). `RSA GCV` writes `TATA,Ashok` (the master's spelling; the October upload had `ASHOK`).
 **Where the files go (user's request, 27 Oct 2026)**: every run writes into its insurer's folder under `output\` - `liberty`, `magma`, `rsa` (both RSA scripts), `shriram` (both Shriram scripts), `godigit`, `sbi`, `icici`, `indusind`, `united` (`OUTPUT_FOLDER` in each script, `default_output`; `--out` overrides it, the regression cases use `regression\out`; in Colab the file lands in the current folder and is downloaded). Per run: the upload CSV `<INSURER>_UPLOAD_<yyyy-mm>.csv` (the portal accepts ONLY `.csv`, so the upload data cannot live in the Excel file) and, when there is anything to look at, ONE review workbook `<INSURER>_REVIEW_<yyyy-mm>.xlsx` (`write_review`, shared block) with the sheets `Summary` (the file to upload, rows, dates, flagged rows, the warnings, what was decided), `RTO groups to create`, `Make groups to create` (`check_names` for every script, the Shriram scripts add what to put in each group), `Not written` (Shriram two-wheeler), `Lowest rate chosen`, `Manual review notes`. Scripts register lists with `add_sheet(name, frame)` before `write_csv`; `ManualReview()` resets the lists for a new run. No separate side CSVs any more. The rule applies to EVERY insurer's script (the user, 25 Oct 2026: the masters are global reference files): all seven scripts call `check_names` before `review.report`. The "hint" (`Masters.near`) also
 sees through a stray leading / trailing `_` or space, and is still only a hint. Liberty and Magma build the name as prefix + geo (their groups were made in April, hence `APR26` in every name,

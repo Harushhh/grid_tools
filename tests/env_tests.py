@@ -1,6 +1,7 @@
 """Environment / input-handling resilience tests for both scripts (files, dates, typing, uploads, Ctrl+C, console)."""
 import os as _os
 ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))      # the grid_tools folder
+_os.environ.setdefault("GRID_MASTER_SOURCE", "excel")      # the tests read the exported master workbooks, never the portal's API
 import builtins
 import datetime as dt
 import importlib.util
@@ -276,6 +277,7 @@ def run_colab(mod, batches, steps, fail_download=False):
     try:
         m2 = load("c_" + mod.__name__, GA + (r"\liberty_grid_to_config.py" if mod is lg else r"\magma_grid_to_config.py"))
         m2.colab_files = Up(batches, fail_download)
+        m2.default_output = lambda filename, _d=tempfile.mkdtemp(prefix="env_colab_out_", dir=TMP): os.path.join(_d, filename)   # the test must never write into output (F-58)
         os.chdir(tempfile.mkdtemp(prefix="colab_", dir=TMP))
         m2.colab_main()
         return m2.colab_files, k

@@ -42,7 +42,7 @@ test('ICICI over HTTP: offered by the page; Private Car + Two-Wheeler + new Two-
 
   const cv = await finish(call, (await call('POST', '/api/jobs', jobForm({ script: 'icici', fromDate: '01/11/2026', toDate: '31/03/2030', files: { cvGrid: read('icici_cv_nov26.xlsx') } }))).data.id);
   assert.ok(['done', 'review'].includes(cv.status), `status ${cv.status}`);
-  assert.equal(cv.outputs.rows, 20317);
+  assert.equal(cv.outputs.rows, 21552);      // 20,317 before the Council Call entries were written (30 Nov 2026)
   assert.equal(sha((await call('GET', `/api/jobs/${cv.id}/download/upload`)).buf), BASELINE.icici_cv_nov26.sha256, 'the CV grid: the same bytes as the command line');
 });
 

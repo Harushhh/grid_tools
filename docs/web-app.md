@@ -17,6 +17,8 @@ The scripts stay the engine - the app runs them as child processes (`python -I -
 - **The web app and the Django portal are two separate projects** (the user's architecture goal, 29 Oct 2026): own folders, codebases, environments, databases; no shared code, no imports, no copied
   files, no shared settings. The only hand-offs are files a person moves (master exports in, upload CSV out). Any future data exchange is a clean API, built on request as ONE explicit client module
   in the web app plus a key-protected endpoint in the portal - never a shortcut into the other's code or database. `webapp\test\isolation.test.js` enforces it; change it together with any such link.
+  **One such API exists since 30 Nov 2026, on the user's request:** the converters (which the app runs) read the make / model master from the portal's key-protected API. Its address and key are in `.env`
+  beside the converters (`docs/names-and-masters.md`), not in the app's settings; the app itself still calls nothing, and its name cards still read `master\make_model_master.xlsx`.
 - The app never edits a script or the portal; it has its own data folder (`webapp\data`, not under the scripts). Do not point `DATA_DIR` at `output\`.
 - **Data leaving the machine** (30 Nov 2026): when a local-only or privacy rule is given or changed, list every channel that carries insurer data - running services and their settings, flows that
   start agents, memory plugins, the assistant session itself - check each, and report what still sends data before calling the rule honoured. The automated parts are checked by

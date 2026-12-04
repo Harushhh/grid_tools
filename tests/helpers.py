@@ -9,6 +9,8 @@ import pandas as pd
 
 # The suites test the converters in the group-name mode (new_rto_list = the portal's group name, checked against the RTO master); cluster_names_tests.py sets "cluster" before it loads a script.
 os.environ.setdefault("GRID_RTO_NAMES", "group")
+# The suites read the exported master workbooks, never the portal's API (the user, 30 Nov 2026), so a change in the live master cannot move a test.
+os.environ.setdefault("GRID_MASTER_SOURCE", "excel")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)

@@ -10,6 +10,9 @@ import { MasterNames } from '../src/masters.js';
 import { Memory } from '../src/memory.js';
 import { Store } from '../src/store.js';
 
+// The converters the tests start read the exported master workbooks, never the portal's API (the runner hands this process's environment on to them).
+process.env.GRID_MASTER_SOURCE ||= 'excel';
+
 export const INPUTS = path.join(GRID_TOOLS, 'regression', 'inputs');
 export const BASELINE = (() => {
   try {

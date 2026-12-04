@@ -8,6 +8,30 @@ broke, what the fix is, and the test that now covers it. The point is that the s
 
 ---
 
+## 2026-12  Shriram  - Zero-dep wording was read one spelling at a time, and 'with ZD' / 'with and without' were silently misread
+**Cause:** The broker rules knew 'nil dep' and 'zero dep' only: 'With ZD' lost its 2-letter word without a flag (zero dep dropped), 'with and without nil dep' was read as without only (the words 'with' and 'and' are ignored), and 'SMP add-on' with a hyphen was not the SMP T&C. Other converters refused or flagged the wordings (safe) but each kept its own spelling list.
+**Fix:** One vocabulary in the shared block (zd_plain, ZD_BOTH_RX, split_zd_both, SHORT_RULE_WORDS): ZD / Zero Dep / Zero Depth / Zero Depreciation / Nil Dep / Nil Depth are one thing, NZD and w/o = without, 'with and without' = a YES row and a NO row (STP NA). Shriram, IndusInd, ICICI, Go Digit, SBI and Royal Sundaram readers call it.
+**Covered by:** tests/zd_rule_tests.py (85 checks: the vocabulary against all 11 scripts, each reader, the user's SMP example through build); 22 of 26 regression outputs byte-identical
+**Rule:** A reader never keeps its own spelling list for zero dep; a short note about it is never dropped as a label; both = two rows.
+
+## 2026-12  Shriram  - A higher discount slab was written from 0 over a lower slab it could meet
+**Cause:** Slabs chain only between rows with an identical key; an add-on slab over bases split by weight band, make group, NCB or nil dep starts at 0, so one policy matches two payouts. The person set some such floors by hand, not alike for rows that read alike.
+**Fix:** (1 Dec 2026) open_slabs flagged those rows 'Discount floor not set'; (2 Dec 2026) the user gave the rule - a slab that overlaps a lower slab of its segment starts at the HIGHEST lower limit (their example: 'GCCV LCV up to 3500' at 90% over sub-slabs of 80 and 75 = 80 to 90) - and `set_discount_floors` sets it, listed in the review sheet 'Discount floors set'. Rows are compared per RTO name (their own column), never per state alone: Bangalore / other than Bangalore and Chennai / other than Chennai are other areas, and rows of other makes never collide.
+**Covered by:** tests/shriram_tests.py (NCB, add-on, other make group, other weight band, nil dep, STP, the user's Punjab example, November grid); the four broker regression cases moved on tariff_min of the 27 floor rows only and were re-blessed on 2 Dec 2026 (the user's yes)
+**Rule:** Where two discount slabs collide, the higher one starts at the highest lower limit; where it cannot be told which rows collide (another make, another area) nothing is set.
+
+## 2026-12  Shriram  - A misspelt state dropped its rows on the raw grid
+**Cause:** STATE_AREAS knew 'KERELA' but not 'HIMANCHAL PRADESH' or 'ASSAM' alone; those rate rows were left out with only a warning. The person's working copy hid it: a row with a working RTO name is converted whatever its state says.
+**Fix:** STATE_SPELLINGS reads the misspelt state as the state (said in a warning, before any rule compares rows of a state); ASSAM added to STATE_AREAS.
+**Covered by:** tests/shriram_tests.py (spelling, ASSAM, November grid warning); on the raw November grid 30 more rows equal the person's export, none lost
+**Rule:** A spelling of a state seen in a grid is added as an explicit alias and said in a warning, never matched loosely; check the raw grid as well as the working copy.
+
+## 2026-11  icici  - A grid note on the standing list hid a rate-band rule
+**Cause:** The Two-Wheeler note on the maximum scooter discount sat in STANDING_NOTES (no action); the user applied it by hand as the discount band of every scooter own-damage row.
+**Fix:** apply_scooter_discount reads the cap from the note; a changed cap follows the number, extra words keep it flagged; STANDING_WHY now holds the reason for every standing note with a number or a limit.
+**Covered by:** tests/icici_tests.py (scooter cap, STANDING_WHY barrier)
+**Rule:** A standing (no action) entry holding a number or a limit needs a written reason; test the standing list against the person's corrections in every review.
+
 ## 2026-11  sbi  - The web advisor's name rule: only the same name written differently is applied
 **Cause:** autopilot compared only the sorted numbers of the missing and the suggested name, so a dropped word, a changed sign (above / below) or another order passed; a saved answer was replayed unchecked
 **Fix:** webapp autopilot: words, numbers and signs must match in order (capitals and separators may differ); a run drops an advisor answer that fails this and asks about the name again
@@ -452,4 +476,7 @@ was no longer the slab column.
 - STP rows: `is_ncb` and `is_zd` are ALWAYS `NA` on an STP row, in every script (27 Oct and 4 Nov 2026: "there should be always NA in NCB and ZD if it is STP"). `check_regressions.py` fails a case that breaks it (`stp_violations`).
 - A restriction written in a grid's remarks (a fuel, a make, a body type, an age) is APPLIED by the script when its scope is clear - "I want my agent to understand all this and automatically take such decisions" (4 Nov 2026). Flagging is for what cannot be read, not for what can.
 - Standard RTO workflow, every insurer (28 Nov 2026): compare each month's RTO list with the last one used; unchanged clusters reuse last month's portal group names; changed or new clusters are flagged for the user to create, upload and name. Not built yet (design: `docs/names-and-masters.md`).
+- Zero depreciation, every insurer (2 Dec 2026): ZD, Zero Dep, Zero Depth, Zero Depreciation, Nil Dep and Nil Depth are one thing; "with" = `is_zd` YES, "without" / NZD = NO, "with and without" = a YES row and a NO row; STP is always NA. One vocabulary in the shared block (`zd_plain`, `ZD_BOTH_RX`, `split_zd_both`).
+- Colliding discount slabs (2 Dec 2026, Shriram): a slab that overlaps a lower slab of its segment starts at the highest lower limit ('GCCV LCV up to 3500' at 90% over sub-slabs of 80 / 75 = 80 to 90).
+- Shriram RTO names (2 Dec 2026): no reuse-last-month workflow; the person adds an RTO column to the grid and the converter uses it exactly as typed - never question a name in it ("as I told you").
 - After EVERY run the MD files and the insurer's own skill are brought up to date: `AGENT_CONTEXT.md` (playbook, patterns, failures, decision log, "Last updated"), `CLAUDE.md`, `README.md`, and `.claude/skills/<insurer>-grid/SKILL.md` through `learn.py skill` - one skill per insurance company, loaded together with `grid-converter` (4 Nov 2026: "make sure you are updating the MD file and creating a skill insurance company wise, for our agent to understand"). A new script gets its skill in the same job; `tests/skills_tests.py` and `check_regressions.py` fail without it. The user's corrected exports are reviewed the way `grid-converter` section 5b (Job E) says.

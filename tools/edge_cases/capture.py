@@ -83,6 +83,20 @@ def _install(mod, record):
             return out
 
         mod._short = short
+    if hasattr(mod, "make_row"):
+        original_row = mod.make_row
+
+        def keep_content(g, row):
+            if isinstance(g, dict) and isinstance(row, dict) and "_r" in row:
+                held = {str(k): _plain(v) for k, v in g.items() if isinstance(v, (str, int, float)) and str(v).strip()}
+                record["grid_content"].setdefault(str(row["_r"]), dict(list(held.items())[:24]))
+
+        def make_row(g, *a, **k):
+            row = original_row(g, *a, **k)
+            _quietly(record, lambda: keep_content(g, row))
+            return row
+
+        mod.make_row = make_row
     if hasattr(mod, "settle_duplicates"):
         original_settle = mod.settle_duplicates
 
@@ -118,7 +132,7 @@ def child(script, record_path, argv):
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)                    # defines everything; the script's own `if __name__ == "__main__"` does not run
-    record = {"script": os.path.basename(path), "flags": [], "shortened": {}, "grid_rows": None, "hook_errors": []}
+    record = {"script": os.path.basename(path), "flags": [], "shortened": {}, "grid_rows": None, "grid_content": {}, "hook_errors": []}
     _install(mod, record)
     sys.argv = [path] + argv
     try:
@@ -152,8 +166,10 @@ def load_case(name):
     sys.exit(f"no regression case called {name!r}; have: {', '.join(c['name'] for c in cases)}")
 
 
-def run(command, answers):
+def run(command, answers, tested):
     env = dict(os.environ, PYTHONIOENCODING="utf-8", GRID_LEARNED_READINGS="off")      # as check_regressions.py runs a converter
+    if tested:
+        env["GRID_MASTER_SOURCE"] = "excel"                  # a regression case reads the exported masters, never the portal's live API (as the runner does)
     return subprocess.run(command, cwd=ROOT, env=env, input="\n".join(answers) + "\n", capture_output=True, text=True,
                           encoding="utf-8", errors="replace", timeout=TIMEOUT)
 
@@ -231,11 +247,11 @@ def main(argv=None):
     source = {"case": a.case, "script_sha256": sha256(os.path.join(ROOT, script)),
               "inputs": {os.path.basename(x): sha256(os.path.join(ROOT, x)) for x in options if os.path.isfile(os.path.join(ROOT, x))}}
     if not a.no_verify:
-        p = run([sys.executable, "-I", script, *options, "--out", plain], answers)
+        p = run([sys.executable, "-I", script, *options, "--out", plain], answers, bool(a.case))
         if p.returncode or not os.path.exists(plain):
             print((p.stdout + p.stderr)[-3000:])
             sys.exit(f"STOPPED - the converter did not finish on its own (exit {p.returncode}); nothing was captured")
-    p = run([sys.executable, "-I", os.path.abspath(__file__), "--child", script, records, "--", *options, "--out", upload], answers)
+    p = run([sys.executable, "-I", os.path.abspath(__file__), "--child", script, records, "--", *options, "--out", upload], answers, bool(a.case))
     if p.returncode or not os.path.exists(upload):
         print((p.stdout + p.stderr)[-3000:])
         sys.exit(f"STOPPED - the wrapped run did not finish (exit {p.returncode})")
@@ -243,6 +259,9 @@ def main(argv=None):
         sys.exit(f"STOPPED - the wrapped run changed the upload: compare {upload} with {plain}")
     with open(records, encoding="utf-8") as fh:
         record = json.load(fh)
+    record.update(options=options, answers=answers)                # how the run was made, so a later check can make it again
+    with open(records, "w", encoding="utf-8") as fh:
+        json.dump(record, fh, ensure_ascii=False, indent=1)
     cases, silent, unmarked, total, tracing = build_cases(upload, record, source)
     with open(os.path.join(out, "cases.jsonl"), "w", encoding="utf-8", newline="\n") as fh:
         for case in cases:

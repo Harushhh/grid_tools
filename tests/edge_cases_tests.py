@@ -13,6 +13,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+os.environ.setdefault("GRID_MASTER_SOURCE", "excel")      # the tests read the exported master workbooks, never the portal's API
 TOOLS = os.path.join(ROOT, "tools", "edge_cases")
 sys.path.insert(0, TOOLS)
 import capture  # noqa: E402

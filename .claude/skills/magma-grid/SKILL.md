@@ -28,7 +28,8 @@ Two input files: the comprehensive workbook and the SATP workbook (`.xlsb` needs
 - Clusters added or removed between months must NOT stop the run. A new or odd cell value = a question with clear options, never a crash and never a guess. Text rules the script cannot apply go to `remarks` (`Manual Review Required`).
 - Magma `id` = 1..N (Liberty's is 1 on every row).
 - (28 Nov 2026) Standard RTO workflow (all insurers): an unchanged RTO cluster reuses last month's portal group name; a changed or new one is flagged for the user to create, upload and name. Not built yet - see docs/names-and-masters.md; do not switch the naming mode without their go-ahead.
-- (30 Nov 2026) IRDA payouts are always On OD at 15 (the master playbook; it matches this converter). Open: a two-wheeler IRDA row with CPA is written 13 after the CPA cut - ask before changing.
+- (30 Nov 2026) IRDA payouts are always On OD at 15 (the master playbook). A two-wheeler row with CPA = Yes is 13 and STAYS 13: the grid's own note ("For 2W, outgo will reduce by 2%, if CPA taken", Generic Guidelines) deducts 2 on top of the 15 base - a note modifier, not an exception. The cut is a fixed 2 in the code: a changed note is flagged, read it and change the number.
+- (2 Dec 2026) Zero-dep wording is the global rule (grid-converter section 6): ZD, Zero Dep, Zero Depth, Nil Dep and Nil Depth are one thing; with = is_zd YES, without / NZD = NO, with and without = one row each; STP is always NA. This script reads no zero-dep wording yet: such a note is flagged, never dropped (the shared short-note check); build the reader on the shared vocabulary (zd_plain, ZD_BOTH_RX, split_zd_both) when one appears.
 
 ## Monthly procedure (on top of grid-converter section 2)
 Ask for BOTH files; `grid_doctor.py check` each; run with `--ref` = their last re-upload; read the `unused_labels` warnings (a new column with rates is a missing segment); spot-check cells (already percent, payout = payin - 7).

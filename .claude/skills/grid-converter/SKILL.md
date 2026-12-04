@@ -113,6 +113,10 @@ rules shown instead of said - this is where the system learns most (Shriram, 4 N
   upload and name. Not built yet (design in `docs/names-and-masters.md`): until it is, the converters keep their naming modes and no script is switched without the user's go-ahead.
 - **An annexure or exception list that is not in the document is not applied** - never carried over from an earlier circular. The payout it qualifies is written for the whole state(s) and flagged; rows that exist only through the missing annexure are not written.
 - `po_* = max(pi_* - 7, 0)`; dates `DD/MM/YYYY`; `+0.01` band convention; `IRDA` = On OD 15.
+- **Zero depreciation wording, every insurer** (the user, 2 Dec 2026): ZD, Zero Dep, Zero Depth, Zero Depreciation, Nil Dep and Nil Depth are one thing. "with" = `is_zd` YES, "without" / NZD = NO, "with and without" = a YES row and a NO row, STP always NA.
+  The vocabulary is in the shared block (`zd_plain`, `ZD_BOTH_RX`, `split_zd_both`); a reader calls it and never keeps a spelling list of its own, and a short note about zero dep is never dropped as a label.
+- **Colliding discount slabs** (the user, 2 Dec 2026, Shriram): a slab whose discount range overlaps a lower slab of its segment (same state / RTO name, product, make group, overlapping weight, age and seats; NCB / zero-dep values that differ keep rows apart)
+  starts at the highest lower limit: the broad 'up to 3500' at 90% over sub-slabs of 80 and 75 is 80 to 90. Listed in the review sheet 'Discount floors set'.
 - **Document problems become numbered questions; document rules you cannot read become flags.** Stop and ask the user (one question) when a column's meaning is unclear,
   a sheet looks like another product, row counts move by more than ~5% unexplained, or the only way forward is a guess.
 - **Report the report**: where the file is, rows, dates (and which you assumed), what changed vs last month / their upload, what is flagged and why, what was NOT written, what the

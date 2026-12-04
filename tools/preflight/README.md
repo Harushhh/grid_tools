@@ -16,7 +16,7 @@ Sheets, headings, row labels, notes (new, edited, removed; a change of dates alo
 .venv\Scripts\python.exe tools\preflight\preflight_check.py "<upload>.csv" --report reviews\check.xlsx
 ```
 
-Exit code 2 on a hard finding: wrong columns, a range whose min is not below its max, a make group not verbatim in `master\make_model_master.xlsx` (or blank, or the new-mapping warning), a negative rate. Warnings (not blocking yet): combined values, rate-column routing (an IRDA row on OD 15 is allowed), payout not payin - 7, overlapping or gapped age bands, STP rows without `NA`, dates, repeated cards. A stale master export shows as missing names: export a fresh one.
+Exit code 2 on a hard finding: wrong columns, a range whose min is not below its max, a make group not verbatim in `master\make_model_master.xlsx` (or blank, or the new-mapping warning), a negative rate. Warnings (not blocking yet): combined values, rate-column routing (an IRDA row on OD 15, or 15 less an explicit grid note listed in `irda_modifiers.json`, is allowed), payout not payin - 7, overlapping or gapped age bands, STP rows without `NA`, dates, repeated cards. A stale master export shows as missing names: export a fresh one.
 
 ## Local-only check
 

@@ -210,7 +210,7 @@
    "31/03/2030"
   ],
   "answers": [],
-  "expect": "rows=3342; new=24; removed=0; changed=3318; flagged=0 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
+  "expect": "rows=3342; new=272; removed=248; changed=3070; flagged=0 (the counts of the project's own comparison with the user's export at the time the case was recorded)"
  },
  "notes": [
   "A verified CSV is the user's corrected portal export: it is the TARGET. A difference is explained by a rule the grid's own WORDS give - never by an address, a row number, a month or a typed value.",

@@ -113,6 +113,7 @@ def _G(name):
 
 STATE_AREAS = {
     "ANDHRA PRADESH": [_L("AP")],
+    "ASSAM": [_L("AS")],
     "ASSAM/TRIPURA/ARUNACHAL/MEGHALAYA/ MIZORAM": [_L("AS"), _L("TR"), _L("AR"), _L("ML"), _L("MZ")],
     "ASSAM/TRIPURA": [_L("AS"), _L("TR")],
     "ASSAM/ARUNACHAL/MEGHALAYA/ MIZORAM": [_L("AS"), _L("AR"), _L("ML"), _L("MZ")],
@@ -143,6 +144,8 @@ STATE_AREAS = {
     "UTTARANCHAL-KS": [_G("SHRIRAM_JUNE26_UTTARANCHAL-RSD")],          # the grid says KS, the portal's group is called RSD (same RTOs, per the answer key)
     "WEST BENGAL": [_L("WB")],
 }
+# spellings a grid has used for a state: read as that state in every rule, and said in a warning (the November 2026 grid has 'HIMANCHAL PRADESH' rows)
+STATE_SPELLINGS = {"HIMANCHAL PRADESH": "HIMACHAL PRADESH"}
 ALL_INDIA = "ALLINDIA"                           # the master group of every RTO; the PAN INDIA rows use it
 # partitions named in the remarks (the master's groups); a name that the master lacks is flagged by check_names
 NCR_GROUP = "SHRIRAM_JUNE26_Delhi_NCR"
@@ -170,6 +173,7 @@ MAKES_3W_PCV = "PCV_3W_ALL"
 MAKES_3W_BOTH = "GCV_3W_ALL,PCV_3W_ALL"
 MAKES_MISCD = "SHRIRAM_MISD_EX_DECLINE_JUNE26"
 GCV_BASE = "SHRIRAM_GCV_4W_JUNE26_EX_Bharat_Benz_MAN_Truck_AMW_Volvo"      # every GCV make except the ones the insurer declines
+GENERAL_MAKES = {GCV_BASE, MAKES_PC, MAKES_TAXI_06, MAKES_TAXI_710, MAKES_MISCD, MAKES_3W_GCV, MAKES_3W_PCV, MAKES_3W_BOTH, MAKES_BUS}      # the groups that price every make the insurer accepts
 MAKES_BOLERO = "GCV_4W_BOLERO"                   # 'Bolero Model only' (the user's choice in November 2026; October used SGIC_CV_BOLERO, the master holds both)
 MAKES_MAHINDRA_EX_BOLERO = "Mahindra_ex_Bolero"  # Mahindra without the Bolero models
 # A row that prices ONE make on its own ('Only EECO' for Gujarat's cars, 'Bolero Model only' for Andhra Pradesh's goods vehicles) takes that make out of the other rows of the same state and
@@ -219,6 +223,8 @@ CHANGE_VERBS = frozenset("increased increase incresed increaed inceased reduced 
 #                   (the user, 31 Oct 2026: "add it in add_tnc as a condition")
 HAZARDOUS_MODE = "tnc"
 HAZARDOUS_CUT = 5.0                              # "5% less" read as 5 percentage points of payin (like "PO reduced by 2.5%" elsewhere in the grid)
+# the grid's own words for a row that is an extra discount slab above another row of its segment (see open_slabs)
+ADD_ON_SLAB = re.compile(r"\badditional\s+slab\b", re.I)
 # a row identical (key and payin) to a row of the earlier upload given with --ref keeps that row's from_date ("the grids of September and October were the same")
 KEEP_REF_DATES = True
 ADDENDUM_ROW_BASE = 10000                        # addendum rows are numbered 10000 + their Excel row in messages and in the contradicting-payout notes
@@ -1389,8 +1395,37 @@ def resolved_keys():
 
 
 NOTE_MIN_CHARS = 25         # a text shorter than this is a label ("Priority Cities", "UPTO 50K", "PC STP GRID"), not a rule ...
-SHORT_RULE_CHARS = 8        # ... unless it is two words or more and SAYS it is one: a decline / exclusion word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI)
-SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn)\b", re.I)
+SHORT_RULE_CHARS = 5        # ... unless it is two words or more and SAYS it is one: a decline / exclusion / zero-dep word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI; "With ZD")
+SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn|(?:zero|nill?)[\s\-]*dep\w*|n?z\.?d)(?![a-z0-9])", re.I)
+
+
+# Zero depreciation, however a grid writes it (the user, 2 Dec 2026, every insurer): 'ZD', 'Zero Dep', 'Zero Depth', 'Zero Depreciation', 'Nil Dep', 'Nil Depth' all say the same; 'without' / 'NZD'
+# = no zero dep (is_zd NO), 'with' or the bare term = zero dep (YES), 'with and without' = both (one row each).  A reader looks for ONE spelling: zd_plain writes every term as 'nil dep'.
+ZD_TERM_RX = re.compile(r"(?<![a-z0-9])(?:(?:zero|nill?)[\s\-]*dep(?:th|reciation)?s?|z\.?d\.?)(?![a-z0-9])", re.I)
+ZD_NOT_RX = re.compile(r"(?<![a-z0-9])n\.?z\.?d\.?(?![a-z0-9])", re.I)
+ZD_BOTH_RX = re.compile(r"\b(?:with\s*(?:and|&|/|\+|or)\s*without|without\s*(?:and|&|/|\+|or)\s*with)\s+nil\s*dep\b(?:\s+cases?)?", re.I)
+
+
+def zd_plain(text):
+    """`text` with every zero-depreciation term written 'nil dep' ('NZD' = 'without nil dep', 'w/o ZD' = 'without nil dep'); nothing else changes. ZD_BOTH_RX then finds 'with and without nil dep'."""
+    t = re.sub(r"(?<![a-z])w\s*/\s*o\s+(?=(?:zero|nill?|n?z\.?d)(?![a-z]))", "without ", str(text), flags=re.I)
+    return ZD_TERM_RX.sub("nil dep", ZD_NOT_RX.sub("without nil dep", t))
+
+
+def split_zd_both(df):
+    """A rate the grid gives 'with and without zero dep' is written as two rows, is_zd YES and NO (the user, 2 Dec 2026); the readers mark such a row is_zd 'BOTH'.  An STP row has no zero dep: NA."""
+    both = df["is_zd"].astype(str) == "BOTH"
+    if not both.any():
+        return df
+    out = df.copy()
+    stp = out["sub_product"].astype(str) == "STP"
+    out.loc[both & stp, "is_zd"] = "NA"
+    two = both & ~stp
+    if not two.any():
+        return out
+    yes, no = out[two].copy(), out[two].copy()
+    yes["is_zd"], no["is_zd"] = "YES", "NO"
+    return pd.concat([out[~two], yes, no]).sort_index(kind="stable").reset_index(drop=True)
 
 
 # What a note says BEYOND the standing phrase that covers it (the user, 18 Nov 2026: "at some places there is some make or other conditions which is not applied, also it is not mentioned anywhere").  A standing
@@ -1476,10 +1511,13 @@ def unknown_notes(texts, standing, min_len=NOTE_MIN_CHARS):
 
 
 # ---- the portal's master lists: the authority for RTO group and make / model group names
-# Two workbooks exported from the portal (RTO name -> RTO codes, make model name -> make model entries) live in the `master` folder next to the
-# scripts; the newest file whose name has "rto" + "master" (resp. "make" + "model" + "master") is used, so a fresh download can simply be dropped in.
-# A name a script writes into new_rto_list / new_vehicle_makes that is not in them is flagged on its rows - never replaced by a guess.
+# The make / model groups (make model name -> make model entries) are read from the portal's API on every run (`masters_from_api`; its address and key are in the .env file next to the
+# scripts). The RTO groups (RTO name -> RTO codes) are the workbook exported from the portal into the `master` folder next to the scripts (the portal has no RTO API): the newest file whose
+# name has "rto" + "master" is used, so a fresh download can simply be dropped in. The make / model workbook there ("make" + "model" + "master") is read only when the exports are asked
+# for on purpose (the test suites). A name a script writes into new_rto_list / new_vehicle_makes that the lists lack is flagged on its rows - never replaced by a guess.
 MASTER_DIR = os.path.join(os.path.dirname(os.path.abspath(globals().get("__file__", "scripts"))), "master")
+API_ENV = os.path.join(os.path.dirname(MASTER_DIR), ".env")      # the settings of the make / model API (see .env.example); git ignores the file
+API_TIMEOUT = 60                                                   # seconds without an answer before the run stops
 
 
 class Masters:
@@ -1586,6 +1624,11 @@ def pick_table(found, usual, what, ask=None, warnings=None, log=say):
     return top
 
 
+def _entries(text):
+    """The comma list of a master (a workbook cell or an API value) as the converters hold it: trimmed, empty items dropped."""
+    return [x.strip() for x in str(text or "").split(",") if x.strip()]
+
+
 def _read_master(path):
     """{group name: [codes / entries]} of a portal master export. The name and the list columns are found by their headers ('RTO NAME' / 'MAKE MODEL NAME', 'RTO CLUSTER' /
     'MAKE MODEL CLUSTER'); an export that has neither is read as the portal writes it today: ID, name, list."""
@@ -1601,7 +1644,7 @@ def _read_master(path):
     out = {}
     for r in rows[head + 1:]:
         if r and len(r) > max(name_col, list_col) and r[name_col] is not None:
-            out[str(r[name_col]).strip()] = [x.strip() for x in str(r[list_col] or "").split(",") if x.strip()]
+            out[str(r[name_col]).strip()] = _entries(r[list_col])
     return out
 
 
@@ -1617,25 +1660,32 @@ _MASTERS = {}
 
 
 def load_masters(ask, folder=None):
-    """The Masters found in `folder` (default: the master folder next to the scripts). If a file is missing the person is asked for the folder."""
-    if os.environ.get("GRID_MASTER_API_URL"):
-        return masters_from_api()
-    folder = os.path.abspath(folder or os.environ.get("GRID_MASTER_DIR") or MASTER_DIR)       # GRID_MASTER_DIR: a fresher export than the one in master\\
+    """The portal's master lists. A normal run takes the make / model groups from the portal's API (`masters_from_api`: it stops if the API cannot be read) and the RTO groups from the
+    workbook in the master folder. Both are read from the exported workbooks only when asked for on purpose: a `folder`, GRID_MASTER_DIR (a folder of exports) or GRID_MASTER_SOURCE=excel
+    (the test suites). If a workbook that is needed is missing the person is asked for the folder."""
+    chosen = folder or os.environ.get("GRID_MASTER_DIR")
+    use_api = not chosen and os.environ.get("GRID_MASTER_SOURCE", "").strip().lower() != "excel"
+    wanted = [(("rto", "master"), "the RTO master (a file with 'rto' and 'master' in its name)")]
+    if not use_api:
+        wanted.append((("make", "model", "master"), "the make / model master (a file with 'make', 'model' and 'master' in its name)"))
+    folder = os.path.abspath(chosen or MASTER_DIR)
     while True:
-        rto_path, mm_path = _find_master(folder, ("rto", "master")), _find_master(folder, ("make", "model", "master"))
-        if rto_path and mm_path:
+        paths = [_find_master(folder, words) for words, _ in wanted]
+        if all(paths):
             break
-        missing = [what for what, p in (("the RTO master (a file with 'rto' and 'master' in its name)", rto_path),
-                                        ("the make / model master (a file with 'make', 'model' and 'master' in its name)", mm_path)) if not p]
+        missing = [what for (_, what), p in zip(wanted, paths) if not p]
         def as_folder(a):
             p = clean_path(a)
             if not os.path.isdir(p):
                 raise ValueError(f"'{p}' is not a folder (q = stop).")
             return p
         folder = ask.text(f"{' and '.join(missing)} not found in {folder}",
-                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds the two master "
-                                   f"workbooks exported from the portal:", validate=as_folder)
+                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds {'the RTO master workbook' if use_api else 'the two master workbooks'} "
+                                   f"exported from the portal:", validate=as_folder)
         ask.decide(f"master folder -> {folder}")
+    if use_api:
+        return masters_from_api(paths[0])
+    rto_path, mm_path = paths
     key = (rto_path, mm_path, os.path.getmtime(rto_path), os.path.getmtime(mm_path))
     if key not in _MASTERS:
         try:
@@ -1747,11 +1797,108 @@ def check_master_names(df, review, masters, log=say):
     return int(has.sum())
 
 
-def masters_from_api():
-    """The master source of the future (the user, 31 Oct 2026: 'we will connect to an RTO Master and a Make/Model Master via API'). Not connected yet: this build reads the portal's
-    exported workbooks in master\\.  When the API exists, build `Masters(rto, makes)` here from it - {RTO NAME: [codes]} and {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
-    and nothing else in the scripts changes (`load_masters` is the only door)."""
-    raise GridError("GRID_MASTER_API_URL is set, but the master API is not connected yet: unset it to read the exported master workbooks in the master folder.")
+def masters_from_api(rto_path):
+    """The Masters of a normal run (the user, 30 Nov 2026): the make / model groups as the portal's API gives them now - {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
+    and the RTO groups of the workbook `rto_path` (the portal has no RTO API yet).  Anything wrong with the settings, the connection or the answer STOPS the run with the reason; the
+    exported make / model workbook is never used instead.  (`load_masters` is the only door.)"""
+    url, key = _api_settings()
+    makes = _makes_from_api(url, key)
+    try:
+        rto = _read_master(rto_path)
+    except Exception as e:
+        raise GridError(f"cannot read the RTO master workbook ({os.path.basename(rto_path)}): {type(e).__name__}: {e}")
+    say(f"Make / model master: {len(makes):,} groups read from the portal's API.  RTO master: {os.path.basename(rto_path)}.")
+    return Masters(rto, makes, (rto_path, url))
+
+
+def _api_stop(why):
+    return GridError(f"The make / model master cannot be read from the portal's API: {why}  The run stops here: the older workbook in the master folder is not used instead.")
+
+
+def _env_file(path):
+    """{NAME: value} of a .env file ('#' lines and lines without '=' are skipped, one pair of quotes around a value is removed)."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")        # Windows editors and PowerShell may save UTF-16, or UTF-8 with a mark in front
+    out = {}
+    for line in text.splitlines():
+        name, sep, value = line.strip().partition("=")
+        if sep and not name.startswith("#"):
+            value = value.strip()
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            out[name.strip()] = value
+    return out
+
+
+def _api_settings():
+    """(address, key) of the make / model API, from the .env file only (never from the computer's environment). The key is never printed."""
+    from urllib.parse import urlsplit
+    if not os.path.isfile(API_ENV):
+        raise _api_stop(f"there is no settings file '{API_ENV}'. Copy .env.example to .env and fill in GRID_MASTER_API_URL and GRID_MASTER_API_KEY.")
+    try:
+        values = _env_file(API_ENV)
+    except (OSError, UnicodeError) as e:
+        raise _api_stop(f"the settings file '{API_ENV}' cannot be read ({type(e).__name__}).")
+    url, key = values.get("GRID_MASTER_API_URL", ""), values.get("GRID_MASTER_API_KEY", "")
+    empty = [name for name, value in (("GRID_MASTER_API_URL", url), ("GRID_MASTER_API_KEY", key)) if not value]
+    if empty:
+        raise _api_stop(f"{' and '.join(empty)} {'is' if len(empty) == 1 else 'are'} not filled in, in '{API_ENV}'.")
+    try:
+        parts = urlsplit(url)
+        safe = bool(parts.hostname) and (parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1")))
+    except ValueError:
+        safe = False
+    if not safe:
+        raise _api_stop("GRID_MASTER_API_URL must be a full address that starts with https:// (http:// only for this computer), or the key would travel unprotected.")
+    if not (key.isascii() and key.isprintable() and " " not in key):
+        raise _api_stop("GRID_MASTER_API_KEY must be the key alone: no spaces, and no 'Api-Key' in front of it.")
+    if os.environ.get("GRID_MASTER_API_KEY"):
+        say("Note: GRID_MASTER_API_KEY is also set in this computer's environment. It is ignored (the key is read from the .env file only): remove it from the environment.")
+    return url, key
+
+
+def _makes_from_api(url, key):
+    """{make model name: [entries]} as the API answers now:  {"total": n, "results": [{"make_model_name": "..", "make_model_cluster": "A,B"}, ..]}"""
+    import http.client
+    import json
+    import urllib.error
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):          # following a redirect would send the key to another address: stop and say so instead
+            return None
+
+    shown = url.split("?")[0]
+    try:
+        request = urllib.request.Request(url, headers={"Authorization": "Api-Key " + key, "Accept": "application/json", "User-Agent": "grid-tools"})
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=API_TIMEOUT) as response:
+            body = response.read()
+    except urllib.error.HTTPError as e:
+        why = ("the key was refused. It must be a 'Make/Model API key' made in the portal's admin, not revoked and not expired" if e.code in (401, 403)
+               else "there is nothing at that address: check GRID_MASTER_API_URL" if e.code == 404
+               else "the address redirects elsewhere: put the exact address of the API in GRID_MASTER_API_URL, ending in /" if 300 <= e.code < 400
+               else "the portal answered with an error: try again later")
+        raise _api_stop(f"HTTP {e.code} from {shown} - {why}.")
+    except urllib.error.URLError as e:
+        raise _api_stop(f"{shown} cannot be reached ({e.reason}). Check the internet connection and the address.")
+    except (OSError, http.client.HTTPException, ValueError) as e:                 # a time-out or a broken connection while the answer is read, or an address that is not valid
+        raise _api_stop(f"no complete answer from {shown} ({type(e).__name__}). Check the address and try again.")
+    try:
+        data = json.loads(body.decode("utf-8-sig"))
+        rows, total, makes = data["results"], data["total"], {}
+        for row in rows:
+            name, cluster = row["make_model_name"], row["make_model_cluster"]
+            if not isinstance(name, str) or not isinstance(cluster, str):
+                raise TypeError("a name or a cluster is not text")
+            makes[name.strip()] = _entries(cluster)
+    except (ValueError, KeyError, TypeError) as e:
+        raise _api_stop(f"the answer from {shown} is not the make / model list ('total' and 'results' with make_model_name and make_model_cluster were expected; {type(e).__name__}).")
+    if not makes:
+        raise _api_stop(f"{shown} answered with no groups at all.")
+    if total != len(rows):
+        raise _api_stop(f"{shown} says there are {total} groups but sent {len(rows)}: the list is incomplete.")
+    return makes
 
 
 def check_names(df, review, masters, log=say):
@@ -1967,6 +2114,19 @@ def find_grid_sheet(wb, ask, log=say):
     return found[0]
 
 
+def read_state_spellings(rows, sheet):
+    """A state the grid spells another way (STATE_SPELLINGS) is written as the state itself, so that its rows are converted and every rule that compares rows of one state sees them together.
+    Returns the warnings that say so: nothing is renamed in silence."""
+    known = {label_key(k): v for k, v in STATE_SPELLINGS.items()}
+    seen = {}
+    for g in rows:
+        to = known.get(label_key(g["state"]))
+        if to:
+            seen[(g["state"], to)] = seen.get((g["state"], to), 0) + 1
+            g["state"] = to
+    return [f"'{sheet}': the state '{was}' is read as {to} ({n} rate row(s))" for (was, to), n in seen.items()]
+
+
 def read_grid(wb, ask, log=say, working=True):
     """-> (rows, warnings). One dict per rate row: r (Excel row), state, product, dis, po, ptype, age, uw, rem1, eff (all text, blanks = ''), rto (the person's working-list name, '' = none:
     `working` False = not read, the addendum)."""
@@ -2001,6 +2161,7 @@ def read_grid(wb, ask, log=say, working=True):
         for po in pos:
             out.append(dict(r=i + 1, sheet=name, state=norm(get("state")), product=norm(get("product")), dis=get("dis"), po=po,
                             ptype=norm(get("ptype")), age=norm(get("age")), uw=norm(get("uw")), rem1=norm(get("rem1")), eff=norm(get("eff")), rto=working_value(get("rto"))))
+    warnings.extend(read_state_spellings(out, name))
     if working:
         has = [g for g in out if g["rto"]]
         working_table(name, _text(rows[hdr][cols["rto"]]) if "rto" in cols else None, len(has), [g["r"] for g in out if not g["rto"]] if "rto" in cols else [])
@@ -2710,8 +2871,8 @@ def _rule_list():
     add(r"\(?\s*sa\s*-?\s*od\s+(?:is\s+)?not\s+allowed(?:\s+under\s+private\s+cars)?\.?\s*\)?", lambda s, m, k, row: s.skip.add("saod"))      # 'SA- OD not allowed' (a space after the hyphen) too
     add(r"\(?\s*except\s+sa\s*-?\s*od\s*\)?", lambda s, m, k, row: s.skip.add("saod"))
     add(r"idv\s+upto\s+10\s+lacs(?:\s+only)?\.?", lambda s, m, k, row: s.tnc.append("IDV UPTO 10 LACS"))
-    add(r"without\s+smp\s+addon(?:\s+compulsory)?", lambda s, m, k, row: s.tnc.append("Without SMP Addon Compulsory"))
-    add(r"smp\s+addon\s+compulsory", lambda s, m, k, row: s.tnc.append("SMP Addon Compulsory"))
+    add(r"without\s+smp\s+add[\s\-]?on(?:\s+compulsory)?", lambda s, m, k, row: s.tnc.append("Without SMP Addon Compulsory"))
+    add(r"smp\s+add[\s\-]?on\s+compulsory", lambda s, m, k, row: s.tnc.append("SMP Addon Compulsory"))
     add(r"body\s+type\s+buker\s+truck\s+only", lambda s, m, k, row: (s.tnc.append("Buker Truck"), setattr(s, "class_only", ["Truck"])))
     add(r"gccv\s+lcv\s+upto\s+2800\s+gvw\s*-\s*tractor\s+only", lambda s, m, k, row: setattr(s, "class_only", ["Goods Carrying Tractor"]))
     add(r"3\s+add\s+on\s+cover\s+compulsory", lambda s, m, k, row: s.tnc.append("3 Add on cover compulsory"))
@@ -2801,11 +2962,12 @@ def _rule_list():
     add(r"\bmetro\s+rto(?:'?s|\s+codes?)(?:\s+only)?", lambda s, m, k, row: s.part_include.append(TN_METRO_GROUP) if "TN" in letters(row) else s.flags.append(m.group(0)))
     add(r"chennai\s+rto\s+codes?", lambda s, m, k, row: s.part_include.append(CHENNAI_GROUP))
     add(r"tn\s*&\s*py\s+rto\s+codes?", lambda s, m, k, row: None)
-    # -- zero / nil depreciation
+    # -- zero / nil depreciation (the user's rule of 2 Dec 2026, every insurer: ZD, Zero Dep, Zero Depth, Nil Dep, Nil Depth are one thing; read_remarks writes each as 'nil dep' first)
+    add(ZD_BOTH_RX, lambda s, m, k, row: setattr(s, "zd", "BOTH"))                                                      # 'with and without ZD': one row with zero dep and one without
     # 'for NIL dep cases payout is 40%': the payout of the cell is for the cases without nil dep, the zero-dep rows get the 40
-    add(r"for\s+(?:nil|zero)\s+dep(?:\s+cases)?\s+(?:payout|po)\s+(?:is|will\s+be)\s+(\d+(?:\.\d+)?)\s*%?", lambda s, m, k, row: (setattr(s, "zd_pay", float(m.group(1))), setattr(s, "zd", "NO")))
-    add(r"(?:without|except)\s+(?:nil|zero)\s+dep(?:\s+cases)?", lambda s, m, k, row: setattr(s, "zd", "NO"))      # 'Except NIL dep cases' is WITHOUT nil dep (it used to be read as with)
-    add(r"(?:with\s+)?(?:nil|zero)\s+dep(?:\s+cases)?", lambda s, m, k, row: setattr(s, "zd", "YES"))
+    add(r"for\s+nil\s*dep(?:\s+cases)?\s+(?:payout|po)\s+(?:is|will\s+be)\s+(\d+(?:\.\d+)?)\s*%?", lambda s, m, k, row: (setattr(s, "zd_pay", float(m.group(1))), setattr(s, "zd", "NO")))
+    add(r"(?:without|except(?:ing)?|excluding|non)[\s\-]*nil\s*dep(?:\s+cases)?", lambda s, m, k, row: setattr(s, "zd", "NO"))      # 'Except NIL dep cases' is WITHOUT nil dep (it used to be read as with)
+    add(r"(?:with\s+)?nil\s*dep(?:\s+cases)?", lambda s, m, k, row: setattr(s, "zd", "YES"))
     # 'UPTO 15 YEARS (DL)' says the age of the AGE column again: nothing to apply; a limit that differs from the AGE column is flagged, not dropped
     def age_again(s, m, k, row):
         a = parse_age(row["age"])
@@ -2873,7 +3035,7 @@ def read_remarks(kind, row):
     for original in (row["uw"], row["rem1"]):
         if not original:
             continue
-        t = original
+        t = zd_plain(original)                                       # every spelling of zero dep as 'nil dep' (the text flagged below stays as written)
         for rx, fn in RULES:
             guard = 0
             while guard < 20:
@@ -3470,6 +3632,7 @@ def build(grid_path, from_date, to_date, log=say, ask=None, wb=None, write_ev=No
     keys = [c for c in KEY_COLUMNS if c not in ("tariff_min", "tariff_max")]
     df["tariff_min"] = df["tariff_min"].astype(float)
     df["tariff_max"] = df["tariff_max"].astype(float)
+    df = split_zd_both(df)                                             # 'with and without ZD' = one row with zero dep and one without (the user, 2 Dec 2026)
     df = settle_duplicates(df, keys + ["tariff_max"], warnings)        # one grid row twice: once; two grid rows, one key, two payouts: the lowest
     pk = df["sub_product"] != "STP"
     ck = [c for c in keys if c != "add_tnc"]
@@ -3478,6 +3641,11 @@ def build(grid_path, from_date, to_date, log=say, ask=None, wb=None, write_ev=No
     df = df.drop(columns=["tariff_min"]).merge(
         pd.concat([slabs, df.loc[~pk, ck + ["tariff_max"]].drop_duplicates().assign(tariff_min=0.0)]), on=ck + ["tariff_max"], how="left")
     df = df.reset_index(drop=True)
+    floors = set_discount_floors(df, grid)                                # slabs that collide with a lower one start at its limit (the user, 2 Dec 2026)
+    if floors:
+        add_sheet("Discount floors set", pd.DataFrame(floors))
+        warnings.append(f"{sum(f['rows'] for f in floors)} row(s) of {len(floors)} segment(s): a discount slab collides with a lower slab of its segment, so its band starts (tariff_min) at the highest "
+                        f"lower limit (the user's rule of 2 Dec 2026; listed in the review sheet 'Discount floors set')")
 
     flag_texts = {}
     for i, t in enumerate(zip(df["_flags"], df["_need"])):
@@ -3505,6 +3673,37 @@ def build(grid_path, from_date, to_date, log=say, ask=None, wb=None, write_ev=No
     check_names(df, review, masters, log)                                # every RTO / make group written must be in the master lists
     review.report(df, log)                                               # fills the remarks column
     return df[OUTPUT_COLUMNS], warnings
+
+
+def set_discount_floors(df, grid):
+    """Discount slabs that collide (the user, 2 Dec 2026): a slab written from 0 - a broad weight band, an 'Additional Slab', an NCB row - whose discount range overlaps a LOWER slab of the same
+    segment would hold two payouts for one policy.  Its band starts at the highest of those lower limits, so it keeps only the discount above them (the user's example: 'GCCV LCV up to 3500' at
+    90% over sub-slabs of 80 / 75 -> 80 to 90).  Same segment: the same product, sub-product, fuel, RTO cell (the person's own RTO name) and vehicle class with overlapping age, cc and seats, and
+    the same make group - or, for a row that says 'Additional Slab', a make group that prices every make.  Two rows whose NCB, zero-dep or CPA values are both set and differ never meet; STP has
+    no discount.  Sets df['tariff_min'] in place and returns the rows of the review sheet 'Discount floors set'."""
+    add_on = {g["r"] for g in grid if ADD_ON_SLAB.search(f"{g['uw']} {g['rem1']}")}
+    state_of = {g["r"]: g["state"] for g in grid}
+    bands = (("vehicle_age_min", "vehicle_age_max"), ("cc_min", "cc_max"), ("sc_min", "sc_max"))
+    apart = lambda a, b: any(a[c] != b[c] and "NA" not in (a[c], b[c]) for c in ("is_ncb", "is_zd", "is_cpa"))
+    done = {}
+    package = df[df["sub_product"] != "STP"]
+    for _, idx in package.groupby(["product", "sub_product", "policy_type", "fuel_type", "new_rto_list", "make_model_class"], sort=False).groups.items():
+        rows = {i: df.loc[i] for i in idx}
+        for i, a in rows.items():
+            under = [b for j, b in rows.items()
+                     if j != i and b["tariff_max"] < a["tariff_max"] - 0.001 and not apart(a, b)
+                     and (b["new_vehicle_makes"] == a["new_vehicle_makes"]
+                          or (a["_r"] in add_on and (a["new_vehicle_makes"] in GENERAL_MAKES or b["new_vehicle_makes"] in GENERAL_MAKES)))
+                     and all(a[lo] < b[hi] and b[lo] < a[hi] for lo, hi in bands)]
+            if not under:
+                continue
+            floor = max(b["tariff_max"] for b in under)
+            if floor > a["tariff_min"] + 0.001:
+                df.at[i, "tariff_min"] = floor
+                key = (state_of.get(a["_r"], ""), a["product"], a["sub_product"], a["new_rto_list"], a["new_vehicle_makes"], f"{a['cc_min']:g}-{a['cc_max']:g}", a["tariff_max"], floor)
+                done.setdefault(key, []).append(a["fuel_type"])
+    return [dict(state=k[0], product=k[1], sub_product=k[2], rto=k[3], makes=k[4], cc=k[5], tariff_max=k[6], tariff_min_was_0_now=k[7], fuels=", ".join(sorted(set(v))), rows=len(v))
+            for k, v in done.items()]
 
 
 def settle_duplicates(df, key_cols, warnings):

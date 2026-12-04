@@ -157,7 +157,7 @@ November's 13 flags: the two qualifiers (730 rows each), Kaali Pili (102), the S
 
 1. Diesel taxi: follow the grid; fix the 34 shifted rows; list them in the output log.
 2. Indore: write all 157 rows, flag `no RTO group`.
-3. Make groups: the master's names (`TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG`, `TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG` - the second replaced on 26 Nov 2026, decision 10), no trailing / extra spaces; the existing `master\` files are used for this build (a follow-up: API keys in a `.env` to keep `rto_master` and `make_model_master` in sync).
+3. Make groups: the master's names (`TAXIALL_MAHI_KIA_TOYOTA_MARUTI_MG`, `TAXIALL_EX_MAHI_KIA_TOYOTA_MARUTI_MG` - the second replaced on 26 Nov 2026, decision 10), no trailing / extra spaces; the existing `master\` files are used for this build (since 30 Nov 2026 the make / model master comes from the portal's API; the RTO master is still the export).
 4. RTO names: the standing rule - the bare grid region, never `RELIANCE_SEPT26_<region>`.
 5. Scope: the `Nov'26` commercial-vehicle sheet only; Private Car, TW Scooter and Short Term Taxi go to `Not written`; the sheet-level notes (School Bus volume slabs, LCV contest, Kaali Pili 40%) are flagged for manual review.
 6. Dynamic rules, no hard-coding: the qualifier flags, the tonnage / make pairings and the Car Carrier guard fire only when those wordings or conditions are in the grid.

@@ -23,6 +23,12 @@ Second round (30 Nov):
 9. Skill observations 3 and 9 to 18 applied; 2 and 4 parked; 1, 5, 6, 7 and 8 left open.
 10. Stage 0 approved: commit the non-ICICI work, build the tools and tests, change no converter, bless nothing.
 
+Third round (30 Nov, evening):
+
+11. Magma two-wheelers with CPA stay at 13: the IRDA base is always 15 on OD, and the grid's note deducts 2 when CPA = Yes (a note modifier, not an exception).
+12. Liberty's oldest age bands keep 15.01, 20.01 and 25.01.
+13. Stage 0 committed separately (`0e48b0b`); Stage 1 starts: the feedback loop, then playbook alignment insurer by insurer.
+
 ## 2. Audit, refreshed on today's outputs
 
 **434,333 upload rows, 63,998 flagged (14.7%).** ICICI commercial vehicle changed after the first audit (its session's work). One current upload per insurer and product, regression outputs of about 12:15 today.
@@ -132,7 +138,7 @@ Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md`, `CLA
 
 **Stage 0b: small code changes, each on its own** (backup, smallest change, test, row diff shown to you, the insurer's regression cases, an earlier month checked, bless only on your yes): the SBI school-bus list (600 flags, no rate change) and removing the Liberty 43.5T flag (5,880 flags, no rate change). Not started.
 
-**Stage 1: feedback loop, then playbook rules.** Rules are switched on insurer by insurer as you answer questions 4 to 9, each with its row diff first. Anything needing the shared block waits until the ICICI work is committed.
+**Stage 1: feedback loop, then playbook rules.** The loop is built (section 11) and the alignment is measured ([PLAYBOOK_ALIGNMENT_20261201.md](PLAYBOOK_ALIGNMENT_20261201.md)). Rules are switched on insurer by insurer as you answer questions 4 to 9, each with its row diff first. Converter changes wait until the ICICI and make / model master API work is committed.
 
 **Stage 2: Shriram pilot, shadow only.** Backtest on your accepted November export: flags re-created with the 4 Nov backup (first confirmed to predate the learned rules), those rules left out of the context, and only rows that differ from "do nothing" counted. Exit: no wrong row among accepted proposals; refusals listed.
 
@@ -160,8 +166,8 @@ Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md`, `CLA
 | 9 | Stage 1 | "Hard" name check: block the file or flag the rows? Please also export a fresh make/model master. | flag and list loudly; never upload a flagged row |
 | 10 | Stage 2 | Re-open IndusInd's 20 to 26 Nov decisions too? | no: they need portal fields or groups |
 | 11 | Stage 2 | Measure the 95% as rows unflagged and left unchanged by the testing team, per upload? | yes |
-| 12 | Stage 1 | Oldest age band: the `>` example ends at 99; Liberty ends at 15.01 (comprehensive) and 20.01 or 25.01 (SATP), as your upload does. Change? | keep the grid's limits |
-| 13 | Stage 1 | IRDA "always 15%": should Magma's two-wheeler rows with CPA stay 13 (15 less the CPA cut, 1,970 rows)? | keep 13: your playbook says it matches Magma today |
+| 12 | Stage 1 | Oldest age band: the `>` example ends at 99; Liberty ends at 15.01 (comprehensive) and 20.01 or 25.01 (SATP), as your upload does. Change? | **answered:** keep 15.01, 20.01, 25.01 |
+| 13 | Stage 1 | IRDA "always 15%": should Magma's two-wheeler rows with CPA stay 13 (15 less the CPA cut, 1,970 rows)? | **answered:** keep 13; the grid's CPA note deducts 2 on top of the IRDA base of 15 |
 
 ## 10. Stage 0 as built: results (30 Nov)
 
@@ -172,3 +178,10 @@ Existing files touched: `tests\run_tests.py` (two suites), `docs\tools.md`, `CLA
 - Triage: 132 notes, none unsorted; 36 re-opened for the resolver.
 - Upload checks on today's outputs: hard findings only about make names (the master export is dated 25 Oct; some Shriram cells hold the "new mapping" warning). Worth a look: age bands of one card with gaps or overlaps (Go Digit, ICICI commercial vehicle, Shriram), and Magma's 1,970 two-wheeler rows on OD 13.
 - Standing notes holding a number: 27; 11 have no checked reason yet.
+
+## 11. Stage 1 so far: the feedback loop (1 Dec)
+
+- `tools/feedback/loop.py`: review (the testers' file against ours, each change checked against the grid), your decision per group, then rename rules, a correction memory and regression cases; replay and verify. Rates are never stored as rules.
+- Dry run on your accepted November Shriram upload against ours: 17 groups of changes; it found the 10 STP rows typed with NCB, a make group that drops "Bolero" although the grid row says it, and the 40 versus 42.5 question. Workbook: [corrections.xlsx](feedback/2026-11_shriram_dryrun/corrections.xlsx). Nothing is stored until you decide.
+- A rehearsal in a disposable copy ran capture, review, apply and verify end to end: the rename rule held; the rate change correctly waits for a converter rule.
+- Tests: the loop 29 checks, the upload check 43, capture and triage 22, in a disposable copy.

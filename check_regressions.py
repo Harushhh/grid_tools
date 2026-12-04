@@ -57,7 +57,8 @@ def run_case(case):
     if os.path.exists(os.path.join(HERE, out)):
         os.remove(os.path.join(HERE, out))
     cmd = [sys.executable, "-I", case["script"], *case["args"], "--out", out]
-    env = dict(os.environ, PYTHONIOENCODING="utf-8", GRID_LEARNED_READINGS="off")   # a blessed month never depends on the learned-readings file: approving a rule cannot move a baseline
+    env = dict(os.environ, PYTHONIOENCODING="utf-8", GRID_LEARNED_READINGS="off",   # a blessed month never depends on the learned-readings file: approving a rule cannot move a baseline
+               GRID_MASTER_SOURCE="excel")                                          # ... nor on the portal's live master: the exported workbooks in master\ (the user, 30 Nov 2026)
     p = subprocess.run(cmd, cwd=HERE, env=env, input="\n".join(case["answers"]) + "\n",
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
     text = p.stdout + "\n" + p.stderr

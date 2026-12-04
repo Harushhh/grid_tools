@@ -1309,8 +1309,37 @@ def resolved_keys():
 
 
 NOTE_MIN_CHARS = 25         # a text shorter than this is a label ("Priority Cities", "UPTO 50K", "PC STP GRID"), not a rule ...
-SHORT_RULE_CHARS = 8        # ... unless it is two words or more and SAYS it is one: a decline / exclusion word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI)
-SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn)\b", re.I)
+SHORT_RULE_CHARS = 5        # ... unless it is two words or more and SAYS it is one: a decline / exclusion / zero-dep word makes even a short text a rule ("In PCV 3W EV Decline", 20 characters, was dropped in silence in SBI; "With ZD")
+SHORT_RULE_WORDS = re.compile(r"\b(?:declin\w*|not\s+allowed|not\s+applicable|not\s+eligible|exclud\w*|except|restricted|blocked|banned|discontinued|withdrawn|(?:zero|nill?)[\s\-]*dep\w*|n?z\.?d)(?![a-z0-9])", re.I)
+
+
+# Zero depreciation, however a grid writes it (the user, 2 Dec 2026, every insurer): 'ZD', 'Zero Dep', 'Zero Depth', 'Zero Depreciation', 'Nil Dep', 'Nil Depth' all say the same; 'without' / 'NZD'
+# = no zero dep (is_zd NO), 'with' or the bare term = zero dep (YES), 'with and without' = both (one row each).  A reader looks for ONE spelling: zd_plain writes every term as 'nil dep'.
+ZD_TERM_RX = re.compile(r"(?<![a-z0-9])(?:(?:zero|nill?)[\s\-]*dep(?:th|reciation)?s?|z\.?d\.?)(?![a-z0-9])", re.I)
+ZD_NOT_RX = re.compile(r"(?<![a-z0-9])n\.?z\.?d\.?(?![a-z0-9])", re.I)
+ZD_BOTH_RX = re.compile(r"\b(?:with\s*(?:and|&|/|\+|or)\s*without|without\s*(?:and|&|/|\+|or)\s*with)\s+nil\s*dep\b(?:\s+cases?)?", re.I)
+
+
+def zd_plain(text):
+    """`text` with every zero-depreciation term written 'nil dep' ('NZD' = 'without nil dep', 'w/o ZD' = 'without nil dep'); nothing else changes. ZD_BOTH_RX then finds 'with and without nil dep'."""
+    t = re.sub(r"(?<![a-z])w\s*/\s*o\s+(?=(?:zero|nill?|n?z\.?d)(?![a-z]))", "without ", str(text), flags=re.I)
+    return ZD_TERM_RX.sub("nil dep", ZD_NOT_RX.sub("without nil dep", t))
+
+
+def split_zd_both(df):
+    """A rate the grid gives 'with and without zero dep' is written as two rows, is_zd YES and NO (the user, 2 Dec 2026); the readers mark such a row is_zd 'BOTH'.  An STP row has no zero dep: NA."""
+    both = df["is_zd"].astype(str) == "BOTH"
+    if not both.any():
+        return df
+    out = df.copy()
+    stp = out["sub_product"].astype(str) == "STP"
+    out.loc[both & stp, "is_zd"] = "NA"
+    two = both & ~stp
+    if not two.any():
+        return out
+    yes, no = out[two].copy(), out[two].copy()
+    yes["is_zd"], no["is_zd"] = "YES", "NO"
+    return pd.concat([out[~two], yes, no]).sort_index(kind="stable").reset_index(drop=True)
 
 
 # What a note says BEYOND the standing phrase that covers it (the user, 18 Nov 2026: "at some places there is some make or other conditions which is not applied, also it is not mentioned anywhere").  A standing
@@ -1396,10 +1425,13 @@ def unknown_notes(texts, standing, min_len=NOTE_MIN_CHARS):
 
 
 # ---- the portal's master lists: the authority for RTO group and make / model group names
-# Two workbooks exported from the portal (RTO name -> RTO codes, make model name -> make model entries) live in the `master` folder next to the
-# scripts; the newest file whose name has "rto" + "master" (resp. "make" + "model" + "master") is used, so a fresh download can simply be dropped in.
-# A name a script writes into new_rto_list / new_vehicle_makes that is not in them is flagged on its rows - never replaced by a guess.
+# The make / model groups (make model name -> make model entries) are read from the portal's API on every run (`masters_from_api`; its address and key are in the .env file next to the
+# scripts). The RTO groups (RTO name -> RTO codes) are the workbook exported from the portal into the `master` folder next to the scripts (the portal has no RTO API): the newest file whose
+# name has "rto" + "master" is used, so a fresh download can simply be dropped in. The make / model workbook there ("make" + "model" + "master") is read only when the exports are asked
+# for on purpose (the test suites). A name a script writes into new_rto_list / new_vehicle_makes that the lists lack is flagged on its rows - never replaced by a guess.
 MASTER_DIR = os.path.join(os.path.dirname(os.path.abspath(globals().get("__file__", "scripts"))), "master")
+API_ENV = os.path.join(os.path.dirname(MASTER_DIR), ".env")      # the settings of the make / model API (see .env.example); git ignores the file
+API_TIMEOUT = 60                                                   # seconds without an answer before the run stops
 
 
 class Masters:
@@ -1506,6 +1538,11 @@ def pick_table(found, usual, what, ask=None, warnings=None, log=say):
     return top
 
 
+def _entries(text):
+    """The comma list of a master (a workbook cell or an API value) as the converters hold it: trimmed, empty items dropped."""
+    return [x.strip() for x in str(text or "").split(",") if x.strip()]
+
+
 def _read_master(path):
     """{group name: [codes / entries]} of a portal master export. The name and the list columns are found by their headers ('RTO NAME' / 'MAKE MODEL NAME', 'RTO CLUSTER' /
     'MAKE MODEL CLUSTER'); an export that has neither is read as the portal writes it today: ID, name, list."""
@@ -1521,7 +1558,7 @@ def _read_master(path):
     out = {}
     for r in rows[head + 1:]:
         if r and len(r) > max(name_col, list_col) and r[name_col] is not None:
-            out[str(r[name_col]).strip()] = [x.strip() for x in str(r[list_col] or "").split(",") if x.strip()]
+            out[str(r[name_col]).strip()] = _entries(r[list_col])
     return out
 
 
@@ -1537,25 +1574,32 @@ _MASTERS = {}
 
 
 def load_masters(ask, folder=None):
-    """The Masters found in `folder` (default: the master folder next to the scripts). If a file is missing the person is asked for the folder."""
-    if os.environ.get("GRID_MASTER_API_URL"):
-        return masters_from_api()
-    folder = os.path.abspath(folder or os.environ.get("GRID_MASTER_DIR") or MASTER_DIR)       # GRID_MASTER_DIR: a fresher export than the one in master\\
+    """The portal's master lists. A normal run takes the make / model groups from the portal's API (`masters_from_api`: it stops if the API cannot be read) and the RTO groups from the
+    workbook in the master folder. Both are read from the exported workbooks only when asked for on purpose: a `folder`, GRID_MASTER_DIR (a folder of exports) or GRID_MASTER_SOURCE=excel
+    (the test suites). If a workbook that is needed is missing the person is asked for the folder."""
+    chosen = folder or os.environ.get("GRID_MASTER_DIR")
+    use_api = not chosen and os.environ.get("GRID_MASTER_SOURCE", "").strip().lower() != "excel"
+    wanted = [(("rto", "master"), "the RTO master (a file with 'rto' and 'master' in its name)")]
+    if not use_api:
+        wanted.append((("make", "model", "master"), "the make / model master (a file with 'make', 'model' and 'master' in its name)"))
+    folder = os.path.abspath(chosen or MASTER_DIR)
     while True:
-        rto_path, mm_path = _find_master(folder, ("rto", "master")), _find_master(folder, ("make", "model", "master"))
-        if rto_path and mm_path:
+        paths = [_find_master(folder, words) for words, _ in wanted]
+        if all(paths):
             break
-        missing = [what for what, p in (("the RTO master (a file with 'rto' and 'master' in its name)", rto_path),
-                                        ("the make / model master (a file with 'make', 'model' and 'master' in its name)", mm_path)) if not p]
+        missing = [what for (_, what), p in zip(wanted, paths) if not p]
         def as_folder(a):
             p = clean_path(a)
             if not os.path.isdir(p):
                 raise ValueError(f"'{p}' is not a folder (q = stop).")
             return p
         folder = ask.text(f"{' and '.join(missing)} not found in {folder}",
-                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds the two master "
-                                   f"workbooks exported from the portal:", validate=as_folder)
+                          question=f"I can't find {' and '.join(missing)} in the folder '{folder}'. Type the path of the folder that holds {'the RTO master workbook' if use_api else 'the two master workbooks'} "
+                                   f"exported from the portal:", validate=as_folder)
         ask.decide(f"master folder -> {folder}")
+    if use_api:
+        return masters_from_api(paths[0])
+    rto_path, mm_path = paths
     key = (rto_path, mm_path, os.path.getmtime(rto_path), os.path.getmtime(mm_path))
     if key not in _MASTERS:
         try:
@@ -1667,11 +1711,108 @@ def check_master_names(df, review, masters, log=say):
     return int(has.sum())
 
 
-def masters_from_api():
-    """The master source of the future (the user, 31 Oct 2026: 'we will connect to an RTO Master and a Make/Model Master via API'). Not connected yet: this build reads the portal's
-    exported workbooks in master\\.  When the API exists, build `Masters(rto, makes)` here from it - {RTO NAME: [codes]} and {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
-    and nothing else in the scripts changes (`load_masters` is the only door)."""
-    raise GridError("GRID_MASTER_API_URL is set, but the master API is not connected yet: unset it to read the exported master workbooks in the master folder.")
+def masters_from_api(rto_path):
+    """The Masters of a normal run (the user, 30 Nov 2026): the make / model groups as the portal's API gives them now - {MAKE MODEL NAME: [entries]}, exactly what `_read_master` returns -
+    and the RTO groups of the workbook `rto_path` (the portal has no RTO API yet).  Anything wrong with the settings, the connection or the answer STOPS the run with the reason; the
+    exported make / model workbook is never used instead.  (`load_masters` is the only door.)"""
+    url, key = _api_settings()
+    makes = _makes_from_api(url, key)
+    try:
+        rto = _read_master(rto_path)
+    except Exception as e:
+        raise GridError(f"cannot read the RTO master workbook ({os.path.basename(rto_path)}): {type(e).__name__}: {e}")
+    say(f"Make / model master: {len(makes):,} groups read from the portal's API.  RTO master: {os.path.basename(rto_path)}.")
+    return Masters(rto, makes, (rto_path, url))
+
+
+def _api_stop(why):
+    return GridError(f"The make / model master cannot be read from the portal's API: {why}  The run stops here: the older workbook in the master folder is not used instead.")
+
+
+def _env_file(path):
+    """{NAME: value} of a .env file ('#' lines and lines without '=' are skipped, one pair of quotes around a value is removed)."""
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    text = raw.decode("utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig")        # Windows editors and PowerShell may save UTF-16, or UTF-8 with a mark in front
+    out = {}
+    for line in text.splitlines():
+        name, sep, value = line.strip().partition("=")
+        if sep and not name.startswith("#"):
+            value = value.strip()
+            if len(value) > 1 and value[0] == value[-1] and value[0] in "'\"":
+                value = value[1:-1]
+            out[name.strip()] = value
+    return out
+
+
+def _api_settings():
+    """(address, key) of the make / model API, from the .env file only (never from the computer's environment). The key is never printed."""
+    from urllib.parse import urlsplit
+    if not os.path.isfile(API_ENV):
+        raise _api_stop(f"there is no settings file '{API_ENV}'. Copy .env.example to .env and fill in GRID_MASTER_API_URL and GRID_MASTER_API_KEY.")
+    try:
+        values = _env_file(API_ENV)
+    except (OSError, UnicodeError) as e:
+        raise _api_stop(f"the settings file '{API_ENV}' cannot be read ({type(e).__name__}).")
+    url, key = values.get("GRID_MASTER_API_URL", ""), values.get("GRID_MASTER_API_KEY", "")
+    empty = [name for name, value in (("GRID_MASTER_API_URL", url), ("GRID_MASTER_API_KEY", key)) if not value]
+    if empty:
+        raise _api_stop(f"{' and '.join(empty)} {'is' if len(empty) == 1 else 'are'} not filled in, in '{API_ENV}'.")
+    try:
+        parts = urlsplit(url)
+        safe = bool(parts.hostname) and (parts.scheme == "https" or (parts.scheme == "http" and parts.hostname in ("localhost", "127.0.0.1", "::1")))
+    except ValueError:
+        safe = False
+    if not safe:
+        raise _api_stop("GRID_MASTER_API_URL must be a full address that starts with https:// (http:// only for this computer), or the key would travel unprotected.")
+    if not (key.isascii() and key.isprintable() and " " not in key):
+        raise _api_stop("GRID_MASTER_API_KEY must be the key alone: no spaces, and no 'Api-Key' in front of it.")
+    if os.environ.get("GRID_MASTER_API_KEY"):
+        say("Note: GRID_MASTER_API_KEY is also set in this computer's environment. It is ignored (the key is read from the .env file only): remove it from the environment.")
+    return url, key
+
+
+def _makes_from_api(url, key):
+    """{make model name: [entries]} as the API answers now:  {"total": n, "results": [{"make_model_name": "..", "make_model_cluster": "A,B"}, ..]}"""
+    import http.client
+    import json
+    import urllib.error
+    import urllib.request
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kwargs):          # following a redirect would send the key to another address: stop and say so instead
+            return None
+
+    shown = url.split("?")[0]
+    try:
+        request = urllib.request.Request(url, headers={"Authorization": "Api-Key " + key, "Accept": "application/json", "User-Agent": "grid-tools"})
+        with urllib.request.build_opener(NoRedirect).open(request, timeout=API_TIMEOUT) as response:
+            body = response.read()
+    except urllib.error.HTTPError as e:
+        why = ("the key was refused. It must be a 'Make/Model API key' made in the portal's admin, not revoked and not expired" if e.code in (401, 403)
+               else "there is nothing at that address: check GRID_MASTER_API_URL" if e.code == 404
+               else "the address redirects elsewhere: put the exact address of the API in GRID_MASTER_API_URL, ending in /" if 300 <= e.code < 400
+               else "the portal answered with an error: try again later")
+        raise _api_stop(f"HTTP {e.code} from {shown} - {why}.")
+    except urllib.error.URLError as e:
+        raise _api_stop(f"{shown} cannot be reached ({e.reason}). Check the internet connection and the address.")
+    except (OSError, http.client.HTTPException, ValueError) as e:                 # a time-out or a broken connection while the answer is read, or an address that is not valid
+        raise _api_stop(f"no complete answer from {shown} ({type(e).__name__}). Check the address and try again.")
+    try:
+        data = json.loads(body.decode("utf-8-sig"))
+        rows, total, makes = data["results"], data["total"], {}
+        for row in rows:
+            name, cluster = row["make_model_name"], row["make_model_cluster"]
+            if not isinstance(name, str) or not isinstance(cluster, str):
+                raise TypeError("a name or a cluster is not text")
+            makes[name.strip()] = _entries(cluster)
+    except (ValueError, KeyError, TypeError) as e:
+        raise _api_stop(f"the answer from {shown} is not the make / model list ('total' and 'results' with make_model_name and make_model_cluster were expected; {type(e).__name__}).")
+    if not makes:
+        raise _api_stop(f"{shown} answered with no groups at all.")
+    if total != len(rows):
+        raise _api_stop(f"{shown} says there are {total} groups but sent {len(rows)}: the list is incomplete.")
+    return makes
 
 
 def check_names(df, review, masters, log=say):
@@ -3299,8 +3440,25 @@ PCV23_MAKE_READINGS = {                                                     # wn
     "bajaj and tvs": {"PCV 2W": "BAJAJ,TVS", "PCV 3W": "PCV_3W_BAJAJ_TVS"}, "bajaj and tvs only": {"PCV 2W": "BAJAJ,TVS", "PCV 3W": "PCV_3W_BAJAJ_TVS"},
     "bajaj re": {"PCV 2W": None, "PCV 3W": "PCV_3W_BAJAJ_RE"},                # the RE is Bajaj's three-wheeler: no two-wheeler row
 }
-PCV2_SEGMENTS = {"pcv2w", "pcv2 - without zd"}                                  # the two-wheeler rows of the combined segment: written for PCV 2W only
-PCV23_SEGMENTS = PCV2_SEGMENTS | {"pcv3w non-diesel", "pcv3w diesel", "pcv3 petrol/cng 6+1"}
+PCV2_SEGMENTS = {"pcv2w"}                                                        # the two-wheeler rows of the combined segment: written for PCV 2W only ('PCV2 - without ZD' too: pcv2_zd)
+PCV3_SEGMENTS = {"pcv3w non-diesel", "pcv3w diesel", "pcv3 petrol/cng 6+1"}
+PCV23_SEGMENTS = PCV2_SEGMENTS | PCV3_SEGMENTS
+
+
+def pcv2_zd(b):
+    """'pcv2 - without zd' and every other way to say it (the user's rule of 2 Dec 2026: 'PCV2 - Without Zero Dep', 'PCV2 - with ZD', 'PCV2 - with and without ZD') -> NO / YES / BOTH; None for another segment"""
+    m = re.fullmatch(r"pcv2\s*-\s*(.+)", b)
+    if not m:
+        return None
+    plain = zd_plain(m.group(1)).strip().lower()
+    if ZD_BOTH_RX.fullmatch(plain):
+        return "BOTH"
+    m = re.fullmatch(r"(?:(without|non)[\s\-]*|with\s+)?nil\s*dep(?:\s+cases)?", plain)
+    return None if not m else ("NO" if m.group(1) else "YES")
+
+
+def is_pcv2(b):
+    return b in PCV2_SEGMENTS or pcv2_zd(b) is not None
 E3W_MAKE_LIST = "bajaj, tvs, piaggio, omega, hykon, montra electric, mahindra, atul auto, euler motors pvt ltd, greaves electric mobility"   # the list the make groups E3W_ALL / E3W_EX are made for
 E3W_ALL = "GCV_3W_ALL_Bajaj_TVS_Piaggio_Omega_Montra_Mahindra_Atul_others"
 E3W_EX = "GCV_3W_ALL_EX_Bajaj_TVS_Piaggio_Omega_Montra_Mahindra_Atul_others"
@@ -3516,12 +3674,12 @@ def read_wordings(g, sp, ctx):
         elif b != "tractor":
             miss("segment", g.body_seg, "written for every fuel")
     elif s == "CV PCV2W(All) 3W Non-electric":
-        if b not in PCV23_SEGMENTS:
+        if not (is_pcv2(b) or b in PCV3_SEGMENTS):
             miss("segment", g.body_seg, "written for the non-electric fuels")
-        elif b in PCV2_SEGMENTS:
+        elif is_pcv2(b):
             sp["products"] = ("PCV 2W",)                                             # a row that says PCV2 is for the two-wheeler: it must not pull the PCV 3W cards of its cluster down (Andaman: PCV2W 20% vs PCV3W 64%)
-            if b == "pcv2 - without zd":
-                sp["is_zd"] = "NO"                                                    # 'without ZD' = the comprehensive card without zero dep (the STP rows carry NA, the STP rule)
+            if pcv2_zd(b):
+                sp["is_zd"] = pcv2_zd(b)                                              # 'without ZD' = the comprehensive card without zero dep (the STP rows carry NA, the STP rule); with ZD = YES; with and without = one row each
         elif g.cluster in ctx.pcv2_clusters:
             sp["products"] = ("PCV 3W",)                                              # the cluster has its own PCV2W row: the PCV3W rows are the three-wheeler's alone (they are also written for PCV 2W where the cluster has no row of its own, as in the October upload)
         if body not in {"", "with cpa", "without cpa"}:
@@ -4665,7 +4823,7 @@ def build(grid_path, from_date, to_date, log=say, ask=None, book=None, password=
         warnings.append("the CV remarks sheet has no note 'Volvo, Scania to block': the heavy-vehicle rows use GCV_4W_ALL (Volvo / Scania included)")
     mapping = read_all_mappings(book, ask)
     ctx = Ctx(warnings, dates, masters, mapping, hcv)
-    ctx.pcv2_clusters = {g.cluster for g in cv if g.seg == "CV PCV2W(All) 3W Non-electric" and wnorm(g.body_seg) in PCV2_SEGMENTS}
+    ctx.pcv2_clusters = {g.cluster for g in cv if g.seg == "CV PCV2W(All) 3W Non-electric" and is_pcv2(wnorm(g.body_seg))}
     for g in cv:
         rows.extend(emit_cv(g, ctx))
     if CD1_AUTO:
@@ -4699,6 +4857,7 @@ def build(grid_path, from_date, to_date, log=say, ask=None, book=None, password=
     df["_flags"] = df["_flags"].map(tuple)
     keys = [c for c in KEY_COLUMNS if c != "tariff_min"]
     df = drop_d_placeholders(df, keys, warnings)                           # a D never beats a real rate of another grid row
+    df = split_zd_both(df)                                           # 'with and without ZD' = one row with zero dep and one without (the user, 2 Dec 2026)
     df = settle_duplicates(df, keys, warnings)
     df = chain_tariffs(df.reset_index(drop=True)).reset_index(drop=True)
     df = fill_columns(df, dates)

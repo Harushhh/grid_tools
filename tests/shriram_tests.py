@@ -653,6 +653,51 @@ check("a 'Decline Product' line for a product this script does not know is a war
 df, w = run(grid(PC1))
 check("no 'Declined vehicle' sheet, no line, nothing changes", (df.remarks == "").all() and not any("Declined vehicle" in x for x in w))
 
+# ================================================================ the review of 1 Dec 2026: state spellings, and discount slabs whose floor the grid leaves open
+df, w = run(grid(["HIMANCHAL PRADESH", "PCCV 4W Upto 6+1", 85, 30, "P & L", "upto 15 years."], ["HIMACHAL PRADESH", "PCCV 4W Upto 6+1", 90, 15, "P", "upto 15 years.", None, "Additional Slab"]))
+pk = df[df.sub_product == "1+1"]
+check("'HIMANCHAL PRADESH' is read as Himachal Pradesh: its rows are converted, the run says so",
+      set(df.new_rto_list) == {"HP"} and set(df.pi_net_rate) >= {30.0, 15.0} and any("'HIMANCHAL PRADESH' is read as HIMACHAL PRADESH (1 rate row(s))" in x for x in w) and not any("not written" in x and "PRADESH" in x for x in w), (set(df.new_rto_list), w))
+check("... so the add-on slab of the same segment is chained on the base row (85.01 - 90.01) and nothing is flagged", sorted(set(zip(pk.tariff_min, pk.tariff_max))) == [(0.0, 85.01), (85.01, 90.01)] and (df.remarks == "").all(),
+      (sorted(set(zip(pk.tariff_min, pk.tariff_max))), df.remarks.unique()))
+df, w = run(grid(["GOA", "PRIVATE CAR PETROL", 85, 30, "P", "upto 15 years."]))
+check("a grid with no other spelling says nothing about states", not any("is read as" in x for x in w), w)
+df, w = run(grid(["ASSAM", "PCCV 3W DIESEL", 70, 40, "P & L", "upto 15 years."], ["GOA", "PCCV 3W DIESEL", 70, 30, "P", "upto 15 years."]))      # the second row keeps a run with an unknown state from stopping
+check("ASSAM alone is a state: its row is written for AS (1+1 and STP)", sorted(df[df.pi_net_rate + df.pi_tp_rate == 40].new_rto_list) == ["AS", "AS"] and not any("not written" in x for x in w), (sorted(df.new_rto_list), w))
+
+# the colliding discount slabs (the user, 2 Dec 2026): a slab that overlaps a lower slab of its segment starts at the highest lower limit
+pc = lambda *rows: grid(["GOA", "PRIVATE CAR PETROL", *rows[0]], ["GOA", "PRIVATE CAR PETROL", *rows[1]])
+df, w = run(pc((70, "35 OD", "P", "upto 15 years."), (90, "30 OD", "P", "upto 15 years.", "NCB =>20%")))
+hi, lo = df[df.pi_od_rate == 30.0], df[df.pi_od_rate == 35.0]
+check("a higher NCB slab over a base row for all NCB cases: both can apply below 70% - the NCB rows start at 70.01, the base rows stay 0 - 70.01, nothing is flagged",
+      len(hi) > 0 and len(lo) > 0 and set(zip(hi.tariff_min, hi.tariff_max)) == {(70.01, 90.01)} and set(zip(lo.tariff_min, lo.tariff_max)) == {(0.0, 70.01)} and (df.remarks == "").all(),
+      df[["pi_od_rate", "tariff_min", "tariff_max", "remarks"]].drop_duplicates().to_dict("records"))
+check("... and the review sheet lists what was set (one line per segment, the fuels, the floor)", len(mod.EXTRA_SHEETS.get("Discount floors set", [])) == 1 and set(mod.EXTRA_SHEETS["Discount floors set"].tariff_min_was_0_now) == {70.01}
+      and any("Discount floors set" in x for x in w), (mod.EXTRA_SHEETS.get("Discount floors set"), w))
+df, w = run(pc((85, "30 OD", "P", "upto 15 years.", "NCB Cases"), (70, "20 OD", "P", "upto 15 years.", "Without NCB Cases")))
+check("NCB cases and without-NCB cases never meet on one policy: both slabs start at 0, nothing is set", set(df.is_ncb) == {"YES", "NO"} and set(df.tariff_min) == {0.0} and "Discount floors set" not in mod.EXTRA_SHEETS, df[["is_ncb", "tariff_min"]].drop_duplicates().to_dict("records"))
+base = ["GOA", "GCCV LCV UPTO 3500 GVW", 75, 51.5, "P", "upto 15 years."]
+df, w = run(grid(base, ["GOA", "GCCV LCV UPTO 3500 GVW", 90, 35, "P", "upto 15 years.", "Except New Mahindra", "Additional Slab"]))
+add = df[df.pi_net_rate == 35.0]
+check("an 'Additional Slab' of another make group over an all-makes base: every one of its rows (the make group without Mahindra and the Mahindra rows) starts at 75.01, the base stays 0 - 75.01",
+      len(set(add.new_vehicle_makes)) == 2 and set(zip(add.tariff_min, add.tariff_max)) == {(75.01, 90.01)} and set(zip(df[df.pi_net_rate == 51.5].tariff_min, df[df.pi_net_rate == 51.5].tariff_max)) == {(0.0, 75.01)},
+      add[["new_vehicle_makes", "tariff_min", "tariff_max"]].drop_duplicates().to_dict("records"))
+df, w = run(grid(base, ["GOA", "GCCV LCV UPTO 3500 GVW", 90, 35, "P", "upto 15 years.", "Except New Mahindra"]))
+check("... without the words 'Additional Slab' another make group is another segment: both start at 0", set(df.tariff_min) == {0.0}, df[["new_vehicle_makes", "tariff_min", "tariff_max"]].drop_duplicates().to_dict("records"))
+df, w = run(grid(["GOA", "GCCV LCV UPTO 2000 GVW", 80, 50, "P", "upto 15 years."], ["GOA", "GCCV LCV ABOVE 2801 GVW TO 3500 GVW", 90, 35, "P", "upto 15 years.", None, "Additional Slab"]))
+check("weight bands that do not overlap are other segments: both start at 0", set(df.tariff_min) == {0.0}, df[["cc_min", "tariff_min", "tariff_max"]].drop_duplicates().to_dict("records"))
+df, w = run(grid(["GOA", "PCCV 4W Upto 6+1", 70, 32, "P & L", "upto 15 years.", "With Nil dep"], ["GOA", "PCCV 4W Upto 6+1", 80, 22.5, "P & L", "upto 15 years.", None, "Additional slab"]))
+add = df[df.pi_net_rate + df.pi_tp_rate == 22.5]
+check("an add-on over a nil-dep-only row (the Delhi taxi case): the package rows start at 70.01, the STP rows (no discount) stay 0 - 100.01", set(add[add.sub_product == "1+1"].tariff_min) == {70.01} and set(add[add.sub_product == "STP"].tariff_min) == {0.0}
+      and set(add[add.sub_product == "STP"].tariff_max) == {100.01}, add[["sub_product", "tariff_min", "tariff_max"]].drop_duplicates().to_dict("records"))
+# the user's own example (Punjab / Chandigarh goods): 'up to 3500' at 90% over sub-slabs up to 2000 / 2000-2800 at 80% and 2800-3500 at 75% -> minimum 80, maximum 90
+pb = lambda *r: ["PUNJAB/CHANDIGARH", *r]
+df, w = run(grid(pb("GCCV LCV UPTO 2000 GVW", 80, 51, "P & L", "upto 15 years."), pb("GCCV LCV ABOVE 2001 GVW TO 2800 GVW", 80, 48.5, "P & L", "upto 15 years."),
+                 pb("GCCV LCV ABOVE 2801 GVW TO 3500 GVW", 75, 45, "P & L", "upto 15 years."), pb("GCCV LCV UPTO 3500 GVW", 90, 35, "P", "upto 15 years.", "Except New Mahindra", "Additional Slab")))
+broad = df[(df.pi_net_rate == 35.0)]
+check("the user's Punjab / Chandigarh example: 'GCCV LCV up to 3500' at 90% over sub-slabs at 80 / 80 / 75 is 80.01 to 90.01 on every row (both make groups, every fuel)",
+      len(broad) == 10 and set(zip(broad.tariff_min, broad.tariff_max)) == {(80.01, 90.01)}, broad[["new_vehicle_makes", "tariff_min", "tariff_max"]].drop_duplicates().to_dict("records"))
+
 # --- the real November grid (the user's grid with their RTO column, 52 of its cells are `=#REF!`)
 NOV = os.path.join(helpers.INPUTS, "shriram_nov26.xlsx")
 if os.path.exists(NOV):
@@ -661,6 +706,11 @@ if os.path.exists(NOV):
     check("November grid: no RTO list is an Excel error, and the run line counts the 52 broken cells", not dn.new_rto_list.str.contains("#").any() and any("52 cell(s) of the column hold an Excel error (#REF!)" in x for x in wn), [x for x in wn if "RTO working" in x])
     mk_rows = dn.remarks.str.contains("not in the make / model master", case=False)
     check("November grid: 6,397 rows; what is flagged is only the make groups the master export (25 Oct) does not know yet (15 rows)", len(dn) == 6397 and int(mk_rows.sum()) == 15 and int((dn.remarks != "").sum()) == 15, ((dn.remarks != "").sum(), int(mk_rows.sum())))
+    fl = {(r.rto, r["product"], r.tariff_max): r.tariff_min_was_0_now for _, r in mod.EXTRA_SHEETS["Discount floors set"].iterrows()} if "Discount floors set" in mod.EXTRA_SHEETS else {}
+    check("November grid: the colliding add-on slabs get the floor of the lower slab they meet - Delhi taxi 70.01, Gujarat NCB car 70.01, Himachal goods 75.01, Punjab / Chandigarh goods 80.01 (the user's rule of 2 Dec 2026; 27 rows)",
+          fl == {("SHRIRAM_JUNE26_Delhi_NCR", "PCV 4W", 80.01): 70.01, ("GJ,DD,DN", "Private Car", 90.01): 70.01, ("SHRIRAM_JUNE26_GCV4W_HP_EX_25_35_62_76", "GCV 4W", 90.01): 75.01, ("PB,CH", "GCV 4W", 90.01): 80.01}
+          and int(mod.EXTRA_SHEETS["Discount floors set"].rows.sum()) == 27 and int(((dn.tariff_min > 0) & (dn.sub_product == "STP")).sum()) == 0, fl)
+    check("November grid: the Himanchal Pradesh spelling is read as Himachal Pradesh and said", any("'HIMANCHAL PRADESH' is read as HIMACHAL PRADESH (4 rate row(s))" in x for x in wn), [x for x in wn if "PRADESH" in x])
     mo = dn[(dn["product"] == "MISCD") & (dn.make_model_class == "MISCD-Others")]
     bod = mo.add_tnc.str.contains("Garbage Carrier,Garbage Compactor", regex=False)
     check("November grid: the declined body types (Garbage Carrier, Garbage Compactor) are in the exclusion T&C of the 70 MISC-D others rows that have one - the 80 rows for one body type (JCB, Backhoe, Combined Harvester) and the tractor rows are untouched",

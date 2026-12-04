@@ -94,9 +94,9 @@ Against the October 2026 upload (102,604 rows) the script reproduces 94,176 rows
 ### ICICI Lombard (CV, Private Car and Two-Wheeler grids): what it does
 
 Give it any of the four workbooks, together or one at a time (`--grid` once per file, or `--cv-grid`, `--pc-grid`, `--tw-grid`, `--tw-new-grid`). Each is recognised by what its sheets say, not by its file name, so a renamed sheet or a moved column does not matter. A run with only some of the workbooks adds `_CV` or `_PC_TW` to the name of the upload. `insurer_vertical` is `ICICI-RB-Offline` on every row (`--vertical` changes it). Each workbook can have its own start date: `--cv-from-date`, `--pc-from-date`, `--tw-from-date`, `--tw-new-from-date` (the new two-wheeler workbook is dated 15 Nov while the others start on 1 Nov).
-**Commercial vehicles** (a COMP matrix and an AOTP matrix: one row per RTO cluster, one column per segment): COMP = 1+1 (On Net), AOTP = STP (On TP). A cell is often a small sentence - `OLD:10%,NEW:0%`, `TATA|M&M:55%,OTHERS:35%`, `COMP|NEW|NZD:25%,COMP|NEW|ZD-20%` - and is split into the vehicle ages, makes, policy types and places it names, each with its own rate; `OTHERS` is everything the other parts do not name, and a part at 0% is a decline that the other parts leave out too. Makes are written with the master's make groups (`GCV_4W_ALL_EX_BHARAT_BENZ` ...). A cell the script cannot read with certainty (an unknown word, an Excel error) is **not guessed**: it is listed with the reason in the sheet `Not written` of the review workbook. A cell that says `CC` (Council Call) never becomes a rate: it is listed in the sheet `Council call cells` beside the active Council Call entries, for you to key by hand. `OTHERS:0%` writes no zero card. Notes under the grid that the script cannot apply (the garbage-van rate, the Negative RTO list ...) are written into `remarks` as `Manual Review Required`.
-**Private Car** (New = 1+3, SAOD, comprehensive 1+1 (On OD) with and without NCB, Act only = STP) and **Two-Wheeler** (Bike / Scooter, Petrol / Electric: 1+1, SAOD, STP; the new two-wheeler workbook gives 1+5). Rates are written with 8 decimals, like your Private Car upload.
-Against your November Private Car + Two-Wheeler upload (3,318 rows) the script reproduces every row with the same rates (only `insurer_vertical` differs, by your decision; 24 Lakshadweep rows are new); against the October CV upload (20,112 rows) it reproduces 19,629 keys, and the differences are listed in AGENT_CONTEXT.md section 7.10.
+**Commercial vehicles** (a COMP matrix and an AOTP matrix: one row per RTO cluster, one column per segment): COMP = 1+1 (On Net), AOTP = STP (On TP). A cell is often a small sentence - `OLD:10%,NEW:0%`, `TATA|M&M:55%,OTHERS:35%`, `COMP|NEW|NZD:25%,COMP|NEW|ZD-20%` - and is split into the vehicle ages, makes, policy types and places it names, each with its own rate; `OTHERS` is everything the other parts do not name, and a part at 0% is a decline that the other parts leave out too. Makes are written with the master's make groups (`GCV_4W_ALL_EX_BHARAT_BENZ` ...). A cell the script cannot read with certainty (an unknown word, an Excel error) is **not guessed**: it is listed with the reason in the sheet `Not written` of the review workbook. A cell that says `CC` (Council Call) takes the matching Active entries of the Council Call list as rows of their own, each flagged `Written from the Council Call list` (since 30 Nov 2026): check the RTO group and the conditions of each. The sheet `Council calls` shows what became of every entry, and an entry it cannot read is listed, never guessed. `OTHERS:0%` writes no zero card. Notes under the grid that the script cannot apply (the garbage-van rate, the Negative RTO list ...) are written into `remarks` as `Manual Review Required`.
+**Private Car** (New = 1+3, SAOD, comprehensive 1+1 (On OD) with and without NCB, Act only = STP) and **Two-Wheeler** (Bike / Scooter, Petrol / Electric: 1+1, SAOD, STP; the new two-wheeler workbook gives 1+5). The Two-Wheeler note `Scooter discount upto 30%` sets the discount band 0-30.01 on the scooter 1+1 and SAOD rows. Rates are written with 8 decimals, like your Private Car upload.
+Against your November Private Car + Two-Wheeler upload (3,318 rows) the script reproduces every row with the same rates (only `insurer_vertical` differs, by your decision, and the scooter band; 24 Lakshadweep rows are new); against the October CV upload (20,112 rows) it reproduces 19,784 keys, and the differences are listed in AGENT_CONTEXT.md section 7.10.
 
 ### IndusInd General (Reliance General) commercial vehicles: what it does
 
@@ -108,7 +108,7 @@ The **October 2026** workbook (`Reliance_-_PO_Grid_Broking_Premier_11-Oct_26.xls
 
 ### Where the files go
 
-Each run writes into its insurer's folder under `output\` (`liberty`, `magma`, `rsa`, `shriram`, `godigit`, `sbi`, `icici`, `indusind`, `united`; `--out` picks another place): the **upload CSV** `<INSURER>_UPLOAD_<yyyy-mm>.csv` - upload this one, the portal accepts only `.csv` - and, when there is anything to look at, **one review workbook** `<INSURER>_REVIEW_<yyyy-mm>.xlsx` with a sheet each: `Summary`, `RTO groups to create`, `Make groups to create`, `Not written`, `Lowest rate chosen`, `Council call cells` (ICICI), `Manual review notes`. A sheet appears only when it has rows; with nothing to review there is just the CSV. In Colab both files are downloaded.
+Each run writes into its insurer's folder under `output\` (`liberty`, `magma`, `rsa`, `shriram`, `godigit`, `sbi`, `icici`, `indusind`, `united`; `--out` picks another place): the **upload CSV** `<INSURER>_UPLOAD_<yyyy-mm>.csv` - upload this one, the portal accepts only `.csv` - and, when there is anything to look at, **one review workbook** `<INSURER>_REVIEW_<yyyy-mm>.xlsx` with a sheet each: `Summary`, `RTO groups to create`, `Make groups to create`, `Not written`, `Lowest rate chosen`, `Council calls` and `Council call cells` (ICICI), `Manual review notes`. A sheet appears only when it has rows; with nothing to review there is just the CSV. In Colab both files are downloaded.
 
 ### Rows that repeat a key (all scripts)
 
@@ -116,10 +116,14 @@ If the grid gives one entry more than once, the same payin twice is one row, and
 
 ### Master lists (`master\`)
 
-The two workbooks exported from the portal - the RTO master (RTO name -> RTO codes) and the make / model master (make model name -> make model entries) - are the authority for names. RSA GCV, RSA Private
+The portal's two lists - the RTO master (RTO name -> RTO codes) and the make / model master (make model name -> make model entries) - are the authority for names.
+
+**The make / model master is read from the portal's API on every run.** Copy `.env.example` to `.env` and fill in the address and a *Make/Model API key* (made in the portal's admin). If the API cannot be read, the run stops and says why; it never uses the old Excel file instead. The RTO master is the export `master\rto_master.xlsx`.
+
+RSA GCV, RSA Private
 Car and United check every RTO group and make group they write against them: a name that is not in them is flagged in `remarks` (never replaced by a guess), and United also flags a master group
-that does not hold what the circular says (for example the RTO lists of Sub Annexure 3 and 4, or the models of the 7 makes). To refresh them, save the new exports in `master\` (any name with
-"rto" + "master", and "make" + "model" + "master"; the newest file wins). The rule is global: Liberty and Magma use it too. They write the master's group name for each geo / cluster
+that does not hold what the circular says (for example the RTO lists of Sub Annexure 3 and 4, or the models of the 7 makes). To refresh the RTO list, save the new export in `master\` (any name with
+"rto" + "master"; the newest file wins). The make / model export there (a name with "make" + "model" + "master") is used by the tests, the web app's name cards, the pre-upload check and `master_builder.py`. The rule is global: Liberty and Magma use it too. They write the master's group name for each geo / cluster
 (`MAGMA_APR26_<cluster>`; Liberty `LIBERTY_PC_TW_APR26_` / `LIBERTY_GCV_4W_<7.5T_APR26_` / `LIBERTY_GCV_4W>7.5T_APR26_` + the geo, chosen by the sheet; spaces become `_`), and a geo the master
 does not have is flagged in `remarks`, not mapped to another group.
 
@@ -162,7 +166,7 @@ The scripts themselves are unchanged for you: run from VS Code or a terminal the
 
 1. **File > Open Folder...** and choose `D:\harsh\grid_tools`. (If VS Code offers to install the *Python* extension, say yes.)
 2. First time only: double-click `setup.bat`. It builds a private Python environment in `.venv`.
-   Run it again if you ever move this folder.
+   Run it again if you ever move this folder. Then copy `.env.example` to `.env` and fill in its two lines (see "Master lists").
 3. Press **Ctrl+Shift+D** (Run and Debug), pick the insurer at the top, press **F5**. All eleven scripts are listed: Liberty, Magma, RSA GCV 4W Comp, RSA Private Car,
    United PDF, Shriram Broker Grid, Shriram Two-Wheeler, Go Digit, SBI General, ICICI Lombard, IndusInd General / Reliance. (If a list from before is still showing, close and reopen the folder in VS Code.)
 4. Answer in the **terminal** at the bottom of VS Code:
