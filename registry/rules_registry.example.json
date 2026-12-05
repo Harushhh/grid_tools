@@ -1,0 +1,92 @@
+{
+ "schema": "rules_registry.v1",
+ "taxonomy": {"blocker_categories": {
+   "confirm": {"label":"EXAMPLE: the converter wrote something the person confirms","next":"EXAMPLE: confirm or correct it once","resolver":"data rule"},
+   "no_column": {"label":"EXAMPLE: the upload cannot hold this note","next":"EXAMPLE: record the decision once","resolver":"data rule"}
+  }},
+ "insurers": {
+  "*": {
+   "aliases": [],
+   "wording_rules": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"category":"confirm","kind":"blocker_pattern","order":1,"pattern":"example wording to match"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"wr-5840a8016f65","key":"blocker_pattern|example wording to match","scope":{"script":null},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "standing_notes": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"explain","text":"EXAMPLE note that is explained in the review sheet"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"sn-2b2093b7d8ed","key":"explain|examplenotethatisexplainedinthereviewsheet","scope":{"script":null},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"},
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"ruling","date":"2000-01-01","pattern":"example wording to recognise","resolver":"data rule","ruling":"EXAMPLE ruling: what the person decided"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"sn-c2593990e491","key":"ruling|example wording to recognise","scope":{"script":null},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"},
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"ignore","text":"EXAMPLE note the person has resolved and that is never flagged again"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"sn-d36156bf9f8f","key":"ignore|examplenotethepersonhasresolvedandthatisneverflaggedagain","scope":{"script":null},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "qa_overrides": []
+  },
+  "godigit": {
+   "aliases": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"map","from":"EXAMPLE RTO CLUSTER","name_kind":"rto","to":"EXAMPLE_PORTAL_GROUP"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"al-b80661cdb5dc","key":"map|rto|example rto cluster","scope":{"script":"godigit"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "wording_rules": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"kind":"cd1_reading","rule":{"family":"cd1","id":"EXAMPLE-READING","shape":"EXAMPLE shape"}},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"wr-c2878d8a6ff2","key":"cd1_reading|EXAMPLE shape","scope":{"script":"godigit"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "standing_notes": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"keep_flagged","text":"EXAMPLE note that stays flagged on purpose"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"sn-4d4fe507f425","key":"keep_flagged|example note that stays flagged on purpose","scope":{"script":"godigit"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "qa_overrides": []
+  },
+  "icici": {
+   "aliases": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"keep","from":"EXAMPLE MAKE NAME","name_kind":"makes"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"al-66a6bdebdce6","key":"keep|makes|example make name","scope":{"script":"icici"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"error":"EXAMPLE error message","kind":"failure_note","match":"example error message"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"qa-2cc5756a953f","key":"failure_note|example error message","scope":{"script":null},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"},
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"answer":{"kind":"choose","labels":["EXAMPLE label"]},"fp":null,"kind":"answer","question":"EXAMPLE question the converter asked"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"qa-ac7aaab9e86a","key":"answer||EXAMPLE question the converter asked","scope":{"script":"icici"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ]
+  },
+  "indusind": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  },
+  "liberty": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  },
+  "magma": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  },
+  "rsa": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  },
+  "sbi": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  },
+  "shriram": {
+   "aliases": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"action":"map","from":"EXAMPLE OLD SPELLING","name_kind":"text","to":"EXAMPLE NEW SPELLING"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"al-6c9b71238541","key":"map|text|example old spelling","scope":{"script":"shriram_broker"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"disabled"}
+   ],
+   "wording_rules": [],
+   "standing_notes": [
+    {"approved":null,"created":"2000-01-01","data":{"action":"standing_reason","reason":"EXAMPLE: not yet reviewed","text":"EXAMPLE standing note"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"sn-7d2f8a2e2920","key":"standing_reason|examplestandingnote","scope":{"script":"shriram_broker"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"unreviewed"}
+   ],
+   "qa_overrides": [
+    {"approved":{"by":"user","on":"2000-01-01"},"created":"2000-01-01","data":{"column":"EXAMPLE label of a field","decision":"approve","grid_check":"EXAMPLE check against the grid","id":"EXAMPLE-REVIEW-ID","kind":"qa_correction","note":"EXAMPLE note","rows":0,"what":"EXAMPLE what was checked"},"explanation":"EXAMPLE: placeholder text, not a real rule","id":"qa-4df7ecd41928","key":"qa_correction|EXAMPLE-REVIEW-ID","scope":{"script":"shriram_broker"},"sources":[{"legacy_kind":"","ref":"example","store":"manual"}],"status":"approved"}
+   ]
+  },
+  "united": {
+   "aliases": [],
+   "wording_rules": [],
+   "standing_notes": [],
+   "qa_overrides": []
+  }
+ }
+}
