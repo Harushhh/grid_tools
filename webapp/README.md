@@ -40,7 +40,7 @@ They are the verified part: every converter reproduces its baseline byte for byt
 (`python -I -X utf8 <script> --no-prompt ...`), so the web path and the command line cannot drift apart - the end-to-end tests compare the downloaded CSV with the command line's
 baseline hash. The converters get a *service mode* (environment variables only; without them they behave exactly as before): a question is written to `GRID_QUESTIONS_FILE`
 instead of being asked, answers come from `GRID_ANSWERS_FILE`, name mappings from `GRID_ALIASES_FILE`, extra "no action needed" notes from `GRID_STANDING_NOTES_FILE`, and the
-run's report is written to `GRID_REPORT_FILE`. That block is shared and identical in every script (`sync_shared.py`, `tests/service_tests.py`).
+run's report is written to `GRID_REPORT_FILE`. That block is shared: one copy in `grid_core/engine.py` that the migrated scripts install, an identical copy in the others (`sync_shared.py`, `tests/service_tests.py`).
 
 ## Boundaries: a project of its own
 
@@ -78,7 +78,7 @@ Finished jobs (their uploads, outputs and logs) stay in `DATA_DIR\jobs` until yo
 | `GRID_APP_INSECURE` | - | `1` = no password, 127.0.0.1 only (development) |
 | `PORT`, `HOST` | `3000`, `0.0.0.0` | |
 | `DATA_DIR` | `webapp/data` | database, uploads, outputs - **put this on a persistent volume** |
-| `GRID_TOOLS_DIR` | the folder above | where the `*_to_config.py`, `master/` and `.venv` are |
+| `GRID_TOOLS_DIR` | the folder above | where the `*_to_config.py`, `grid_core/`, `master/` and `.venv` are |
 | `PYTHON` | `.venv`'s python | |
 | `SESSION_SECRET`, `SESSION_HOURS` | random per start, 12 | set the secret to stay signed in across restarts |
 | `COOKIE_SECURE`, `TRUST_PROXY` | - | `1` behind https / a reverse proxy |
@@ -161,7 +161,7 @@ Mount a volume at `/data`, and the master exports at `/app/master` so a new expo
 
 ## Adding or changing a converter
 
-1. The script needs the shared *service mode* block (it comes with `sync_shared.py`) and the `--no-prompt`, `--from-date`, `--to-date`, `--out` arguments.
+1. The script needs the shared *service mode* block (it comes with `grid_core/engine.py` through `grid_core.install(...)`, or with `sync_shared.py` for a script that still carries the copy) and the `--no-prompt`, `--from-date`, `--to-date`, `--out` arguments.
 2. Add it to `src/registry.js` (files it takes, options, secrets). That list is the only way a script can be started.
 3. Run `python check_regressions.py` and `python tests/service_tests.py`.
 

@@ -32,7 +32,11 @@ test('every registered script file exists and takes the arguments the runner pas
     for (const flag of ['--no-prompt', '--from-date', '--to-date', '--out', '--ref', ...s.inputs.map((i) => i.flag), ...s.options.map((o) => o.flag)]) {
       assert.ok(text.includes(`"${flag}"`), `${s.file} has ${flag}`);
     }
-    assert.ok(text.includes('GRID_SERVICE'), `${s.file} has the service mode`);
+    // the service mode is part of the shared block: in the script itself, or - for a script that installs grid_core - in grid_core/engine.py (PLAN_90_AUTOMATION.md, section 11)
+    const engine = path.join(root, 'grid_core', 'engine.py');
+    const installsCore = /^grid_core\.install\(globals\(\)/m.test(text);
+    const carriesService = text.includes('GRID_SERVICE') || (installsCore && fs.existsSync(engine) && fs.readFileSync(engine, 'utf8').includes('GRID_SERVICE'));
+    assert.ok(carriesService, `${s.file} has the service mode`);
   }
 });
 

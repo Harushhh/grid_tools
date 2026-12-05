@@ -13,7 +13,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-QUICK = ["cluster_names_tests.py", "resolved_notes_tests.py", "layout_shift_tests.py", "master_pipeline_tests.py", "rsa_tests.py", "rsa_tests_notes.py", "pvtcar_tests.py", "united_tests.py", "united_aug_tests.py", "united_oct_tests.py", "united_apr_tests.py", "shriram_tests.py", "shriram_2w_tests.py", "godigit_tests.py", "godigit_cd1_tests.py", "godigit_wording_tests.py", "godigit_d_tests.py", "wording_proposer_tests.py", "llm_proposer_tests.py", "approve_tests.py", "insurer_review_tests.py", "sbi_tests.py", "icici_tests.py", "indusind_tests.py", "working_list_tests.py", "lowest_rate_tests.py", "stp_rule_tests.py", "zd_rule_tests.py", "skills_tests.py", "insurer_docs_tests.py", "review_tests.py", "service_tests.py", "united_shift_tests.py", "twin_column_tests.py", "structure_helpers_tests.py", "edge_cases_tests.py", "preflight_tests.py", "feedback_tests.py", "master_api_tests.py", "registry_tests.py"]
+QUICK = ["cluster_names_tests.py", "resolved_notes_tests.py", "layout_shift_tests.py", "master_pipeline_tests.py", "rsa_tests.py", "rsa_tests_notes.py", "pvtcar_tests.py", "united_tests.py", "united_aug_tests.py", "united_oct_tests.py", "united_apr_tests.py", "shriram_tests.py", "shriram_2w_tests.py", "godigit_tests.py", "godigit_cd1_tests.py", "godigit_wording_tests.py", "godigit_d_tests.py", "wording_proposer_tests.py", "llm_proposer_tests.py", "approve_tests.py", "insurer_review_tests.py", "sbi_tests.py", "icici_tests.py", "indusind_tests.py", "working_list_tests.py", "lowest_rate_tests.py", "stp_rule_tests.py", "zd_rule_tests.py", "skills_tests.py", "insurer_docs_tests.py", "review_tests.py", "service_tests.py", "united_shift_tests.py", "twin_column_tests.py", "structure_helpers_tests.py", "edge_cases_tests.py", "preflight_tests.py", "feedback_tests.py", "master_api_tests.py", "registry_tests.py", "grid_core_tests.py"]
 SLOW = ["magma_interactive_tests.py", "liberty_tests.py", "liberty_interactive_tests.py", "env_tests.py", "insurer_review_dry_runs.py"]
 SHIFT = ["structure_shift_tests.py"]        # the structure-shift suite (11 Nov 2026): --shift = every script x every operator; --all = the small grids only (SHIFT_QUICK=1)
 FUZZ = [("fuzz_rsa.py", ["300", "1", "5"]), ("fuzz_pvtcar.py", ["200", "1", "4"]), ("fuzz_united.py", ["200", "1", "4"]), ("fuzz_united.py", ["200", "1", "4", "apr"]),
@@ -25,7 +25,8 @@ CLUSTER_SUITES = {"cluster_names_tests.py"}       # the suites of the RTO name r
 
 def run(script, args=()):
     env = dict(os.environ, GRID_RTO_NAMES="cluster" if script in CLUSTER_SUITES else "group",
-               GRID_MASTER_SOURCE="excel")      # every suite reads the exported master workbooks, never the portal's API (master_api_tests.py tests that against a server of its own)
+               GRID_MASTER_SOURCE="excel",      # every suite reads the exported master workbooks, never the portal's API (master_api_tests.py tests that against a server of its own)
+               GRID_REGISTRY="off")             # ... and never the person's rule registry (grid_core.rules): grid_core_tests.py switches it on itself, with registries it builds
     p = subprocess.run([sys.executable, "-I", "-u", os.path.join(HERE, script), *args], capture_output=True, text=True,
                        encoding="utf-8", errors="replace", cwd=os.path.dirname(HERE), timeout=3600, env=env)
     return p.returncode, p.stdout + p.stderr

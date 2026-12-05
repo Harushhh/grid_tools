@@ -21,6 +21,8 @@ RUN python3 -m venv .venv && .venv/bin/pip install --no-cache-dir -r requirement
 
 # the converters and the master lists (mount ./master over this to update the lists without a new image)
 COPY *_to_config.py ./
+# the shared block the migrated converters install (grid_core.install): without this folder they stop at "No module named grid_core" (PLAN_90_AUTOMATION.md, Phase 2)
+COPY grid_core ./grid_core
 COPY master ./master
 
 # the web app

@@ -22,11 +22,29 @@ CASES = os.path.join(HERE, "regression", "cases.json")
 BASELINE = os.path.join(HERE, "regression", "baseline.json")
 
 
+CORE = os.path.join(HERE, "grid_core", "engine.py")
+INSTALL = re.compile(r"^grid_core\.install\(globals\(\)", re.M)
+
+
 def shared_block(script):
-    """The question layer every script must carry identically (between the QUESTIONS and READING headings)."""
+    """The question layer a script that still carries a private copy holds (between the QUESTIONS and READING headings); None when it has none."""
     text = open(os.path.join(HERE, script), encoding="utf-8").read()
     m = re.search(r"^# %% -+ QUESTIONS\n(.*?)^# %% -+ READING THE ", text, re.S | re.M)
     return m.group(1) if m else None
+
+
+def installs_core(script):
+    """True when the script puts grid_core/engine.py into its own namespace (grid_core.install(globals(), ...)) instead of carrying a private copy of the block."""
+    return bool(INSTALL.search(open(os.path.join(HERE, script), encoding="utf-8").read()))
+
+
+def core_block():
+    """The block of grid_core/engine.py, cut the way shared_block() cuts a script (after the QUESTIONS heading line); None when there is no engine."""
+    if not os.path.isfile(CORE):
+        return None
+    text = open(CORE, encoding="utf-8").read()
+    m = re.search(r"^# %% -+ QUESTIONS\n", text, re.M)
+    return text[m.end():] if m else None
 
 
 def values_hash(path):
@@ -58,6 +76,7 @@ def run_case(case):
         os.remove(os.path.join(HERE, out))
     cmd = [sys.executable, "-I", case["script"], *case["args"], "--out", out]
     env = dict(os.environ, PYTHONIOENCODING="utf-8", GRID_LEARNED_READINGS="off",   # a blessed month never depends on the learned-readings file: approving a rule cannot move a baseline
+               GRID_REGISTRY="off",                                                 # ... nor on the rule registry (grid_core.rules): approving an entry cannot move a baseline either
                GRID_MASTER_SOURCE="excel")                                          # ... nor on the portal's live master: the exported workbooks in master\ (the user, 30 Nov 2026)
     p = subprocess.run(cmd, cwd=HERE, env=env, input="\n".join(case["answers"]) + "\n",
                        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
@@ -91,13 +110,31 @@ def main():
     baseline = json.load(open(BASELINE)) if os.path.exists(BASELINE) else {}
     failed = 0
     scripts = sorted(os.path.basename(p) for p in glob.glob(os.path.join(HERE, "*_to_config.py")))
-    blocks = {s: shared_block(s) for s in scripts}
-    if None in blocks.values() or len(set(blocks.values())) != 1:
+    # The shared block is ONE copy, grid_core/engine.py (PLAN_90_AUTOMATION.md, section 11). A script either installs it and carries no copy, or still carries a private copy
+    # between its QUESTIONS and READING THE ... headings; every such copy must equal the engine's block (after an edit of the engine: python sync_shared.py grid_core/engine.py).
+    engine = core_block()
+    installing = [s for s in scripts if installs_core(s)]
+    carrying = {s: shared_block(s) for s in scripts if s not in installing}
+    for name in installing:
+        if shared_block(name) is not None or engine is None:
+            failed += 1
+            print(f"FAIL  {name} installs grid_core but " + ("still carries a private copy of the block - delete it" if engine is not None else "grid_core/engine.py is missing"))
+        else:
+            print(f"ok    {name} installs grid_core/engine.py and carries no copy of the block")
+    for name in [s for s, b in carrying.items() if b is None]:                  # neither an install call nor a block: say so, instead of listing every other script as 'different'
         failed += 1
-        print("FAIL  shared question block differs between the scripts " + str([s for s, b in blocks.items() if b != next(iter(blocks.values()))] or scripts)
-              + " - make the same edit in all of them (the text between '# %% --- QUESTIONS' and '# %% --- READING THE ...')")
-    else:
-        print(f"ok    shared question block identical in all {len(scripts)} scripts")
+        print(f"FAIL  {name} neither installs grid_core (grid_core.install(globals(), ...)) nor carries the shared question block")
+    carrying = {s: b for s, b in carrying.items() if b is not None}
+    if carrying:
+        if len(set(carrying.values())) != 1:
+            failed += 1
+            print("FAIL  shared question block differs between the scripts " + str([s for s, b in carrying.items() if b != next(iter(carrying.values()))] or sorted(carrying))
+                  + " - make the same edit in all of them (the text between '# %% --- QUESTIONS' and '# %% --- READING THE ...'): edit grid_core/engine.py, then python sync_shared.py grid_core/engine.py")
+        elif engine is not None and next(iter(carrying.values())) != engine:
+            failed += 1
+            print(f"FAIL  the {len(carrying)} scripts that still carry the shared question block differ from grid_core/engine.py - python sync_shared.py grid_core/engine.py")
+        else:
+            print(f"ok    shared question block identical in all {len(carrying)} scripts that still carry it" + (" and equal to grid_core/engine.py" if engine is not None else ""))
     # every script must carry the manual-review safeguard: text rules it cannot apply go to the remarks column, never a guess or a stop
     for name in scripts:
         text = open(os.path.join(HERE, name), encoding="utf-8").read()

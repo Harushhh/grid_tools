@@ -18,9 +18,8 @@ then record what was learned. A fix is only done when `python check_regressions.
    with `short=`/`memo` so the same question is asked once per run. Find columns by header text (ignoring spaces and
    capitals via `label_key` / `slab_key`), never by position.
 4. **Smallest change.** Edit the function that failed, not the whole file. Do not restructure or rename.
-5. **All scripts share one block** (between the `# %% ---- QUESTIONS` and `# %% ---- READING THE ...` headings). Edit it in ONE
-   script and run `sync_shared.py` so the others get the identical text; `check_regressions.py` fails when they differ
-   (and run `tests/service_tests.py`: the web app depends on the service mode in that block).
+5. **All scripts share one block, and it lives once in `grid_core/engine.py`.** A converter that calls `grid_core.install(globals(), ...)` carries no copy of it; edit the engine there and run `python sync_shared.py grid_core/engine.py`, which refreshes any converter that still carries the copy (between the `# %% ---- QUESTIONS` and `# %% ---- READING THE ...` headings). `check_regressions.py` fails when a copy differs from the engine
+   (and run `tests/service_tests.py`: the web app depends on the service mode in that block). A script's own lines after the install (`RTO_NAMES`, `MAKE_DEFINITIONS`, a `global` write) stay in the script: the engine runs in the script's own namespace and sees them.
 6. **Back up before editing**: copy the script to `backups\<name>.<yyyymmdd-hhmm>.py` (this folder is not under git).
 7. **Spot-check against the Excel itself**, independently of the script: pick 3-5 cells in the new grid with openpyxl and
    confirm the matching output rows carry the same rate (remember Liberty x100 and PO = PI - 7). Pick each cell BY LABELS - the row's label cell and the column's header chain, found by searching the sheet for those texts - never by a typed address: the next grid moves every address.

@@ -18,7 +18,7 @@ DEFAULT_HOSTS = {"openai": "api.groq.com", "anthropic": "api.anthropic.com"}    
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 HOSTED = re.compile(r"api\.(?:groq|anthropic|openai|mistral|cohere)\.(?:com|ai)|openrouter\.ai|generativelanguage\.googleapis|api\.together\.xyz", re.I)
 SDK = re.compile(r"^\s*(?:from|import)\s+(openai|anthropic|groq|cohere|mistralai|google\.generativeai|google\.genai)\b", re.M)
-RUNTIME = ["*.py", "tools/**/*.py", "webapp/server.js", "webapp/src/**/*.js", "webapp/py/**/*.py"]
+RUNTIME = ["*.py", "grid_core/**/*.py", "tools/**/*.py", "webapp/server.js", "webapp/src/**/*.js", "webapp/py/**/*.py"]
 GATED = {"webapp/src/advisor.js": "the web app's advisor: it runs only with ADVISOR=1 and a key (checked above)"}
 SELF = "tools/preflight/local_only_check.py"
 
@@ -84,7 +84,7 @@ def check_code(root):
             found = sorted({m.group(0).lower() for m in HOSTED.finditer(text)} | {f"library {m.group(1)}" for m in SDK.finditer(text)})
             if found:
                 (notes if rel in GATED else problems).append(f"{rel}: {', '.join(found)}" + (f" - {GATED[rel]}" if rel in GATED else ""))
-            if re.search(r"google\.colab|colab_files", text) and rel.endswith("_to_config.py"):
+            if re.search(r"google\.colab|colab_files", text) and (rel.endswith("_to_config.py") or rel == "grid_core/engine.py"):      # the engine holds the converters' Colab code
                 seen.add("colab")
     if "colab" in seen:
         notes.append("the converters can also run in Google Colab, which would upload a grid to Google: run them on this machine")
