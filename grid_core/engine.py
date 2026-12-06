@@ -6,8 +6,8 @@
 # The converter defines, above its install call: EXCEL_EXTS, IN_COLAB, KEY_COLUMNS, OUTPUT_FOLDER, colab_files, and imports difflib, datetime as dt, math, numpy as np, os,
 # pandas as pd, re, sys, time, traceback.
 #
-# Edit the text below ONCE, here. A converter that still carries a private copy of it between its QUESTIONS and READING THE ... headings gets it by
-# `python sync_shared.py grid_core/engine.py`, and check_regressions.py demands that every such copy equals this one.
+# Edit the text below ONCE, here: every converter installs it and carries no copy (nothing to sync; sync_shared.py is retired). check_regressions.py
+# fails when a converter carries a private copy of it between its QUESTIONS and READING THE ... headings again.
 # No docstring above the marker line: the first string of an executed file would replace the converter's own __doc__.
 # %% ---------------------------------------------------------------- QUESTIONS
 # (this block, down to the "READING THE ..." heading, is identical in the other script)

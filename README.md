@@ -218,6 +218,8 @@ RSA only: `--prefix ROYAL_SEPT26_` sets the start of every `new_rto_list` (the p
 
 Add `--no-prompt` to never be asked anything (it stops with the question as the error instead).
 
+**One folder, not one file.** The question layer, the cell readers, the CSV writer and the master checks are shared by all the scripts and live once in the `grid_core\` folder beside them; they are no longer pasted into each script. Keep the scripts and `grid_core\` together: copy the whole `grid_tools` folder, and in Colab upload the script **together with the `grid_core` folder** (a script started without it stops with `No module named 'grid_core'`; a script pasted into a notebook cell looks for the folder in the notebook's working folder).
+
 ## Notes the scripts cannot apply: the `remarks` column
 
 Insurers write rules in plain text (notes, guidelines, remarks) that no script can always turn into logic. In **every** script, such a note is

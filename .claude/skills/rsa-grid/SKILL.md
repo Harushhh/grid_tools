@@ -33,6 +33,7 @@ Outputs `output\rsa\RSA_GCV4W_COMP_UPLOAD_<yyyy-mm>.csv` and `RSA_PVTCAR_UPLOAD_
 
 ## Status
 GCV 4W: regression `rsa_gcv4w_oct26` and `rsa_gcv4w_v2_oct22`. Private Car: `rsa_pvtcar_oct26`, `rsa_pvtcar_sep26` (checked against the user's uploads; the `OTHER_MAKES_NEW = "write"` rows are new against the October upload by the user's choice of 24 Oct 2026).
+- (5 Dec 2026) The shared block (question layer, cell readers, ManualReview, CSV writer, masters) is no longer pasted into rsa_gcv4w_comp_to_config.py and rsa_pvtcar_to_config.py: it lives once in grid_core/engine.py and each script installs it where the block used to be (grid_core.install(globals(), insurer, script), after a path bootstrap because python -I leaves the folder of the script off the module path). Names, run state and the scripts' own overrides behave as before; edit shared code in the engine (sync_shared.py is retired; check_regressions.py fails on a private copy). Every regression output stayed byte-identical (PLAN_90_AUTOMATION.md, Phase 2).
 
 ## Rules the user has set (do not re-ask)
 - The NORTH region discount notes are NOT applied (flagged); the user will brief a skill - do not guess their encoding. `OTHER_MAKES_NEW = "write"`: New rows for the other makes at the note's flat rate (24 Oct). Rates are rounded from the full-precision cell. When a note is reworded, add a pattern and a test - never a hard-coded number.

@@ -5,7 +5,7 @@ agentic AI) as its context, and it is meant to grow: section 12 says how the age
 It is a summary of the repository, not a replacement: the scripts, `lessons_learned.md`, `CLAUDE.md` with the documents it indexes (`docs/`, the insurer `.md` files) and the regression harness are the
 ground truth. When this file and a script disagree, trust the script and fix this file (that is a lesson - record it).
 
-Last updated: 5 Dec 2026 (Phase 2 pilot of `PLAN_90_AUTOMATION.md`: the shared block is `grid_core/engine.py` for Go Digit, ICICI and Shriram broker; before that, 2 Dec 2026: Shriram colliding discount slabs set, zero-dep vocabulary in the shared block).
+Last updated: 5 Dec 2026 (Phase 2 of `PLAN_90_AUTOMATION.md`: the shared block is `grid_core/engine.py`, installed by all 11 converters, `sync_shared.py` retired; before that, 2 Dec 2026: Shriram colliding discount slabs set, zero-dep vocabulary in the shared block).
 
 **`MASTER_SCHEMA.md` explains the LOGIC of every column of the upload CSV** (the user's own schema, given for the agent that will maintain this automation; feed it together with this file): Part 1 their rules, Part 2 the ideas behind them, Part 3 column by column what the scripts write today, Part 4 worked examples from real rows, Part 5 rules for the agent. Where the scripts' conventions look different from the schema's wording (a `1` in `id`, `0` in unused rate columns, `TW` for the product ...) they are deliberate and the user decided to keep them - section 2 below describes the scripts as they are; do not 'fix' them.
 
@@ -161,9 +161,9 @@ python grid_doctor.py dump <grid>                       compact layout of every 
 python grid_doctor.py check <grid>                      diff against the closest remembered layout in layouts\ (exit 1 = changed)
 python grid_doctor.py snapshot <grid> --name <insurer_monYY>
 python <script>.py --grid <file> --from-date DD/MM/YYYY --to-date DD/MM/YYYY [--ref <old upload.csv>] [--out f.csv] [--no-prompt]
-python check_regressions.py [--only <case>] [--bless]   known-good grids must reproduce byte-identically (it also checks the shared block, installed from grid_core or equal to it, + safeguard)
+python check_regressions.py [--only <case>] [--bless]   known-good grids must reproduce byte-identically (it also checks that every converter installs the shared block from grid_core and carries no copy, + safeguard)
 python tests/run_tests.py [--all] [--fuzz]               behaviour suites (quick ~4 min; --all adds Liberty/Magma/env ~15; --fuzz the corruption fuzzers)
-python sync_shared.py grid_core/engine.py                after editing the shared block (it lives once, in grid_core/engine.py), copy it into the scripts that still carry a copy
+python sync_shared.py                                    RETIRED (5 Dec 2026): nothing left to sync - the shared block lives once in grid_core/engine.py, edit it there; check_regressions.py fails on a private copy
 python .claude/skills/grid-converter/scripts/learn.py ... capture a lesson / a regression case / a note / a fact for ONE insurer's skill (`learn.py skill`, section 12)
 python .claude/skills/grid-converter/scripts/render_pages.py <pdf> [--crop-images]   render PDF pages to PNG so they can be looked at (scans, cover letters)
 ```
@@ -188,11 +188,12 @@ edit (prefer a question over a hard-coded answer), re-run, spot-check, `check_re
    at it - scanned pages have no usable text (section 8, F-20).
 2. Ask the user for the answer key if one exists (their own upload CSV for that grid, `rates_export (NN).csv`). A brand-new insurer's first month needs one; without
    it the first build is unverified: say so.
-3. Pick the nearest existing script as the template (section 7) and copy it to `<insurer>_<product>_to_config.py`. Take the shared block the way the template does: from a migrated
-   template (Go Digit, ICICI, Shriram broker) keep its `grid_core.install(globals(), ...)` stanza with the new insurer and script names; from a template that still carries the copy keep the block
-   byte-identical (`sync_shared.py grid_core/engine.py`). Required skeleton (check_regressions enforces some of it):
+3. Pick the nearest existing script as the template (section 7) and copy it to `<insurer>_<product>_to_config.py`. Keep the template's `grid_core.install(globals(), ...)` stanza
+   (the folder bootstrap, the import, the install call) with the new insurer (the registry slug the file name starts with) and the new script id (the one the web app registry gives it); never paste
+   the block (`check_regressions.py` fails on a private copy), and add the converter's row to `CONVERTERS` in `tests/grid_core_tests.py` (that suite fails when a converter is missing there).
+   Required skeleton (check_regressions enforces some of it):
    - settings block (sheet names, prefixes, constants) - everything that changes monthly lives here, nothing hard-coded below;
-   - the shared QUESTIONS block (Asker, read_number, check_dates, resolve_duplicates, write_csv, ManualReview, Masters/check_names, colab helpers);
+   - the `grid_core.install(globals(), ...)` stanza, which brings in the shared QUESTIONS block (Asker, read_number, check_dates, resolve_duplicates, write_csv, ManualReview, Masters/check_names, colab helpers);
    - READING (header-text lookups, `label_key`/`slab_key`), BUILD (`build()` returns `(df, warnings)`), OUTPUT AND CHECKS (`fmt`, `to_csv_frame`,
      `diff_against_reference`, `report`, `main`), entry points `cli()` and `colab_main()`;
    - in `build`: `review = ManualReview()`, flag unapplied notes, `check_names(df, review, load_masters(ask), log)`, then `review.report(df, log)`;
@@ -258,7 +259,7 @@ P-30 ****A payout with no percentage form: IRDA without a TP rate is listed, a f
 P-31 ****Cross-workbook rule with a dated fallback (PAN India declines).**.** The TW workbook has no decline list; the broker grid's `PAN India` sheet does. `read_declines(--broker-grid)` reads it; without the file a built-in copy (STANDING_PAN, October 2026) is used and the run says so. Reuse the broker script's `Declines` / `Rtos` by copying them (scripts stay isolated).
 P-32 ****An override file replaces by coverage, per policy part (Shriram addendum).**.** `apply_addendum`: an override row replaces a base row when the union of the override bands of the same state and policy type covers the base band (adjacent bands meet: 20000.01 = 20000.01); the replaced part is recorded on the base row (`drop`), the rest of the row (the other policy type) stays. Partial overlap is never trimmed by guesswork: both rows written, both flagged.
 P-33 ****One entry, one rate: the lowest wins, and the choice is listed.**.** `settle_duplicates` groups rows by the card key; identical payins collapse, different payins keep the row with the lowest payin value (od + tp + net + flat) and drop the rest, and `write_lowest` writes the sheet `Lowest rate chosen` of the review workbook (grid rows, the rates found, the one written) so a business rule that silently drops higher rates stays auditable. Clearing a column that does not apply (STP: NCB / ZD = NA) is what makes the pairs meet on one key.
-P-34 ****A rule for every script goes into the shared block and is tested against all copies.**.** `tests/lowest_rate_tests.py` loads every script and runs the same checks on each one's `resolve_duplicates` / `write_csv`; `sync_shared.py grid_core/engine.py` copies the edited block into the scripts that still carry a copy (the migrated ones install `grid_core/engine.py` and carry none) and `check_regressions.py` fails when a copy differs from the engine. Edit `grid_core/engine.py`, sync, run the suite.
+P-34 ****A rule for every script goes into the shared block and is tested against every converter.**.** `tests/lowest_rate_tests.py` loads every script and runs the same checks on each one's `resolve_duplicates` / `write_csv`; the block lives once, in `grid_core/engine.py`, and every converter installs it (`sync_shared.py` is retired); `check_regressions.py` fails when a converter carries a private copy. Edit `grid_core/engine.py`, run the suite.
 P-35 ****Label cells and their rows: carry down, then complete by band.**.** `extract_sections` (United): a blank class / band takes the one above it in the same table; afterwards the records of one (page, section, band) that disagree only by a blank class take the band's class. Payouts of one band share a block ('Other than above States' = the states the other payouts of the band do not name), so the block key must be stable.
 P-36 **The file name can lie: an encrypted .xlsx called .xls (Go Digit).** A '.xls' whose OLE container holds the streams EncryptionInfo / EncryptedPackage is an encrypted .xlsx, not BIFF: xlrd stops with "Can't find workbook in OLE2 compound document". book_from_bytes sniffs the bytes (PK = zip, D0CF11E0 = OLE), asks msoffcrypto-tool whether the OLE file is encrypted, decrypts it and reads what is inside; xlrd is only for a genuine old .xls. The password comes from --password, the environment variable GRID_PASSWORD or a hidden prompt and is NEVER written to a file, a doc or a memory. Developer tip: Excel's SaveAs keeps the password unless Workbook.Password is cleared first, so a 'decrypted' copy saved from Excel can still be encrypted.
 P-37 **Hidden sheets are older versions; find a sheet by what its header row SAYS, never by its name (Go Digit).** Read only visible sheets (Sheet.visible; October: 14 of 26 hidden; November: none). `find_table(book, SPEC_*)` (P-56) takes the visible sheet whose header row says the most of the table's fields; the name only breaks a tie. Labels are EXACT label keys (or explicit patterns), never prefixes: a prefix match ('cluster' inside 'clustersegment') took the commercial-vehicle grid for the SAOD sheet when that sheet was missing (F-36). `find_sheet` (name words, then exact headers) stays for the CV-remarks fallback. Corrected 10 Nov 2026: the earlier text said 'by name words first' - after a rename that fell back to a header test too weak to tell the 1+1 sheet from the 1+5 sheet (F-48).
@@ -716,9 +717,9 @@ CLAUDE.md                    lean index for Claude Code: guardrails, main comman
 docs\                        topic references moved out of CLAUDE.md (conventions, fixing a grid, names, remarks, structure shifts, web app, tools)
 README.md                    how a person runs the scripts (VS Code / terminal / Colab)
 lessons_learned.md           chronological lessons + the user's standing rules (read before changing any script)
-*_to_config.py               one script per insurer/product (the shared QUESTIONS block: installed from grid_core in the migrated scripts, an identical copy in the others)
-grid_core\                   engine.py = the shared block (one copy, executed into each migrated script's own namespace), rules.py = approved registry entries -> the legacy alias / standing-note channels, flags.py = flag-cluster export
-sync_shared.py               copies the shared block from grid_core/engine.py into the scripts that still carry a copy
+*_to_config.py               one script per insurer/product (the shared QUESTIONS block is installed from grid_core in every script; none carries a copy)
+grid_core\                   engine.py = the shared block (one copy, executed into each converter's own namespace), rules.py = approved registry entries -> the legacy alias / standing-note channels, flags.py = flag-cluster export
+sync_shared.py               RETIRED stub (5 Dec 2026): nothing left to sync; it changes no file
 check_regressions.py         known-good grids must reproduce byte-identically (+ shared block + safeguard checks)
 grid_doctor.py               dump / check / snapshot a grid's layout (xlsx/xlsb only)
 master\                      rto_master.xlsx, make_model_master.xlsx (the portal's masters)

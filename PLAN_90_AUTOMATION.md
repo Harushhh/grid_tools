@@ -1,6 +1,6 @@
 # Plan: from about 65% to 90%+ automation (branch `automation-90-v1`)
 
-Written 5 Dec 2026, before any work started; the status line of each phase is kept true as it is built. **Phases 0 and 1 are executed first. Work then stops for the user's GO before Phase 2.** *Checkpoint of 5 Dec 2026 passed: the user approved Phases 0 and 1, answered the four questions of section 10, and gave the GO for Phase 2 on the three pilot converters first (section 6); the other eight wait for a second GO.*
+Written 5 Dec 2026, before any work started; the status line of each phase is kept true as it is built. **Phases 0 and 1 are executed first. Work then stops for the user's GO before Phase 2.** *Checkpoint of 5 Dec 2026 passed: the user approved Phases 0 and 1, answered the four questions of section 10, and gave the GO for Phase 2 on the three pilot converters first (section 6); the other eight wait for a second GO.* *The pilot passed its own checkpoint the same day; the user approved it with six decisions (section 11, "Decisions at the pilot checkpoint"), the pilot was committed (`cca30fa`, not pushed) and `grid_core/` was rolled out to the other eight converters. Phase 2 is now built and verified on all eleven (section 11, "Result of the rollout"); work stops again for the user's GO to commit the rollout and to start Phase 3.*
 
 ## 0. What this is, and the pilot
 
@@ -234,9 +234,9 @@ then the three baseline commands again in a refreshed copy (section 3), with `re
 
 ## 6. Phase 2: `grid_core\` replaces the copied shared block
 
-**Status: GO given 5 Dec 2026, for the three pilot converters first (`godigit_agency_to_config.py`, `icici_grid_to_config.py`, `shriram_broker_grid_to_config.py`). Work stops after them, with the test diff and the lines removed per converter, and the other eight wait for a second GO.** Built and verified on the three pilots on 5 Dec 2026 (the as-built design and the results are in section 11); nothing is committed yet.
+**Status: GO given 5 Dec 2026 for the three pilot converters first (`godigit_agency_to_config.py`, `icici_grid_to_config.py`, `shriram_broker_grid_to_config.py`); the pilot was verified, approved by the user and committed (`cca30fa`), and the other eight converters were migrated the same way. All eleven converters install `grid_core/` (the as-built design and the results of both steps are in section 11). The rollout is verified but NOT committed: work stops for the user's GO to commit it and to start Phase 3.**
 
-Today the question block, the table finder, the master loaders and `ManualReview` are copied into all 11 `*_to_config.py` files and kept equal by `sync_shared.py`, with `check_regressions.py` failing when they differ. The 11 files, one shared copy: every edit is an 11-file edit.
+Before this phase the question block, the table finder, the master loaders and `ManualReview` were copied into all 11 `*_to_config.py` files and kept equal by `sync_shared.py`, with `check_regressions.py` failing when they differed: every edit was an 11-file edit. Now there is one copy and `sync_shared.py` is a retired stub.
 
 New files as first proposed: `grid_core\__init__.py`; `grid_core\tables.py` (`find_tables`, `pick_table`, `find_uw_header`, `sheet_by_columns`: tables found by what they say); `grid_core\masters.py` (the master workbook and portal-API loaders, the `GRID_MASTER_SOURCE` switch, name folding); `grid_core\review.py` (`ManualReview`, `notes_of`, `fold_note`); `grid_core\rules.py` (registry lookups: a resolved note, an alias, a kept name, answered by the registry and never asked again); `grid_core\flags.py` (the exporter of deduplicated flag clusters, the same shape the Pareto uses); `tests\grid_core_tests.py`. **As built for the pilot (section 11):** `__init__.py` (`install`), `engine.py` (the whole block, moved verbatim; the tables, masters and review parts stay inside it), `rules.py`, `flags.py` and `tests\grid_core_tests.py`. The topic modules (`tables`, `masters`, `review`) wait until all eleven converters are migrated.
 
@@ -341,7 +341,74 @@ Also decided: the three causes that are red before this job (the RSA "valid till
 4. **The review flows lint a converter, not the engine.** `review_tool.py lint-code` takes any `--file`, but each insurer's profile names only its own scripts; a fix to shared logic now lands in `grid_core/engine.py`. At rollout, add the engine to the profiles' lint line through `profile_facts.py` (regenerating profiles would also rewrite the stale Shriram profile, a pre-existing red that is not to be fixed unasked, so it was left alone for the pilot).
 5. **`grid_core.bare_engine()` is not built** (see above): the review tools keep loading a converter, which works unchanged.
 6. **The running web app uses the working tree.** Its next job on a pilot insurer runs the migrated converter (byte-identical on every regression grid and in the end-to-end tests); it was idle, and its database was not touched.
-7. **Proposed, not edited: guardrail 8 of `CLAUDE.md`.** While any converter still carries a copy: "edit the shared block in `grid_core/engine.py`, then `python sync_shared.py grid_core/engine.py`"; once all eleven are migrated `sync_shared.py` is retired and the sentence shrinks to "edit `grid_core/engine.py`".
+7. **Proposed, not edited: guardrail 8 of `CLAUDE.md`.** While any converter still carries a copy: "edit the shared block in `grid_core/engine.py`, then `python sync_shared.py grid_core/engine.py`"; once all eleven are migrated `sync_shared.py` is retired and the sentence shrinks to "edit `grid_core/engine.py`". **Applied:** the interim wording went into the pilot commit and, after the rollout, `CLAUDE.md` guardrail 8 reads "edit the shared block ONCE, in `grid_core/engine.py` (all 11 converters install it and carry no copy; `sync_shared.py` is retired, `check_regressions.py` fails on a private copy)".
 8. **Committing:** the tree holds 42 untracked leftovers under `tests/` from older runs, next to the new `tests/grid_core_tests.py` (which belongs to the pilot); stage the pilot by path, never by `git add -A`.
 
-**Next, after the user's GO:** commit the pilot by path; migrate the other eight one at a time with the same stanza, a backup first and `--only <case>` while iterating (`check_regressions.py` already accepts any mix of migrated and carrying converters); one full verification at the end; retire `sync_shared.py` and the block-identity check when the last converter has moved; then the topic split of `engine.py`.
+**Next, after the user's GO (done 5 Dec 2026, see the result of the rollout below):** commit the pilot by path; migrate the other eight one at a time with the same stanza, a backup first and `--only <case>` while iterating (`check_regressions.py` already accepts any mix of migrated and carrying converters); one full verification at the end; retire `sync_shared.py` and the block-identity check when the last converter has moved; then the topic split of `engine.py`.
+
+
+### Decisions at the pilot checkpoint (the user, 5 Dec 2026)
+
+"GO - Pilot is approved." Six decisions on the six points of the pilot report:
+
+1. **`GRID_REGISTRY` stays ON by default for command-line runs**, with `GRID_REGISTRY=off` as the escape hatch; regression runs stay isolated from the local registry file.
+2. **The live web app is fine as it is** (it sets both legacy channels itself).
+3. **`webapp/test/runner.test.js` and the `Dockerfile` changes are approved.**
+4. **The insurer-review profiles stay untouched for now**: no regeneration and no clearing of the stale Shriram red during Phase 2.
+5. **`CLAUDE.md` guardrail 8**: the proposed interim wording for the pilot commit, simplified once all eleven converters are migrated; `sync_shared.py` is retired at the end of Phase 2.
+6. **Commit hygiene**: commit strictly by explicit file paths, never `git add -A`; the 42 untracked leftovers under `tests/` stay untouched.
+
+Then the order of work: commit the pilot, migrate the other eight one at a time (backup first, `--only <case>` while iterating), one full verification, and stop for the next GO (commit the rollout, start Phase 3).
+
+
+### Result of the rollout (5-6 Dec 2026)
+
+**Status:** all eleven converters install `grid_core`, verified in disposable copies on the very files that are in the working folder now. **Nothing of the rollout is committed, blessed or pushed**; the user decides the commit and Phase 3 (the GO asked for at the end of the report). The converters as they were before the last fix of this step are kept in `.tmp_automation90/backups/` (not in `backups\`, which did not move).
+
+**Lines removed per converter** (`wc -l` of the file at the Phase 1 commit `0f2ee23` and of the file now; each converter lost the whole 1,747-line shared block and carries the same 11-line stanza):
+
+| Converter | Lines before | Lines after | Net |
+|---|---|---|---|
+| `godigit_agency_to_config.py` | 5,212 | 3,476 | -1,736 |
+| `icici_grid_to_config.py` | 4,319 | 2,583 | -1,736 |
+| `indusind_grid_to_config.py` | 3,393 | 1,657 | -1,736 |
+| `liberty_grid_to_config.py` | 2,744 | 1,008 | -1,736 |
+| `magma_grid_to_config.py` | 2,871 | 1,135 | -1,736 |
+| `rsa_gcv4w_comp_to_config.py` | 2,882 | 1,146 | -1,736 |
+| `rsa_pvtcar_to_config.py` | 2,825 | 1,089 | -1,736 |
+| `sbi_grid_to_config.py` | 3,543 | 1,807 | -1,736 |
+| `shriram_2w_to_config.py` | 3,181 | 1,445 | -1,736 |
+| `shriram_broker_grid_to_config.py` | 4,030 | 2,294 | -1,736 |
+| `united_commission_to_config.py` | 3,302 | 1,566 | -1,736 |
+| **Eleven converters** | **38,302** | **19,206** | **-19,096** |
+
+`git diff --numstat 0f2ee23` over the eleven converters reads 100 lines added and 19,196 deleted (+9 / -1,745 per file, Magma +10 / -1,746). 19,217 lines of copies (11 x 1,747) became one engine of 1,758 lines.
+
+**Proof that the move is mechanical** (`.tmp_automation90/phase2_scan/verify_block_equality.py`, read-only): the block in `grid_core/engine.py` is character-identical to the block each of the eleven converters carried at the Phase 1 commit (1,745 lines once the trailing blank lines are dropped; 0 differing lines in all eleven). With the engine block put back in place of the stanza, ten converters equal their Phase 1 file byte for byte, and Magma differs by the one moved `EXCEL_EXTS` line (finding 3).
+
+**Verification against the baseline** (disposable copies under `.tmp_automation90/`, the venv interpreter; the baseline is a copy made before this job and never touched; each run uses the environment the runners set, and `check_regressions.py` is never given `GRID_RTO_NAMES`):
+- `check_regressions.py`, clean environment: 26 cases, 24 ok and identical to their baselines; `godigit_oct26` and `godigit_nov26` fail exactly as before (the unblessed Go Digit v3), so the run ends with "2 case(s) need attention", as the baseline did. The text equals the baseline text line for line except that the one line "shared question block identical in all 11 scripts" became eleven "installs grid_core/engine.py and carries no copy of the block" lines. All 26 regression CSVs are byte-identical to the baseline copies, the two red ones included.
+- `tests/run_tests.py` (quick set): 41 suites, 39 ok, 2 FAIL: the same two as the baseline (`rsa_tests_notes.py`, 1 check, the "valid till" wording; `insurer_review_tests.py`, 1 check, the stale Shriram profile). Every suite the baseline ran gives the same result; the only differences are the two new suites, `registry_tests.py` (132 checks with the person's registry file in the copy; Phase 1) and `grid_core_tests.py` (174). Checks passed: 3,143 on the baseline, 3,449 now (3,143 + 132 + 174); failed: 2 both times.
+- `tests/grid_core_tests.py`: 174 checks, 0 FAIL: all eleven converters (no private block, one install call with the right names, the web app's id for the very file, `python -I` start from another folder, own namespace, master folder), the eleven stanzas equal apart from two names, a stanza that needs no `__file__`, `check_structure` on a fake folder (ok, copy, both, neither), the stub, the registry hook and the exporter.
+- `npm test --prefix webapp` (with `PYTHON` set to the venv interpreter): 101 tests, 100 pass, 1 FAIL, as on the baseline: the password-protected workbook test, with the same download hash (`d98eb262...`) and the same expected hash.
+- Structure-shift matrix (quick set, every subject): 120 passed, 1 failed; the 121 result lines are the same set as on the baseline copy. The one failure, `rsa_pvtcar / header_noise` (19,620 rows, DIFFERENT), is red on the baseline too and is on record from 2 Dec.
+- Slow suites (`liberty_tests`, `liberty_interactive_tests`, `magma_interactive_tests`, `env_tests`, `insurer_review_dry_runs`): exit codes 0, 0, 1, 0, 0, as on the baseline, with the same result lines. `liberty_tests`: 21 lines with its one known FAIL ("PC columns in grid ignored"). `liberty_interactive_tests`: 47 lines with its five known FAIL lines (the EV column and the slab names); the one difference is the wording of the check that was adapted, which passes. `magma_interactive_tests`: 61 PASS lines, then the crash in the suite's own file read (it reads a downloaded review workbook as text). `env_tests`: 77 result lines identical, 0 failures. `insurer_review_dry_runs`: 18 passed, 0 failed, run in the copy that holds the regression outputs it reads (a fresh copy has none and skips every insurer).
+- Insurer-review profiles: the hash of each of the nine profiles equals the baseline and only the Shriram profile is STALE, as before; no profile was regenerated (decision 4).
+- The registry hook (on by default for command-line runs, decision 1) with the person's real registry file, all 26 cases rerun with `GRID_REGISTRY` unset and compared cell for cell with the hook-off output (`.tmp_automation90/phase2_scan/registry_effect.py`): only the `remarks` column ever moves, in 5 cases and the same two insurers the pilot report named (Shriram broker 40 / 40 / 30 rows, with the flagged count falling from 343 to 303, from 367 to 327 and from 432 to 402; Go Digit 3 rows in each of its two cases, flagged from 90 to 87 and from 828 to 825). The other 21 cases, which cover every other converter, do not move in any cell, although the real registry holds 96 entries for all nine insurers and the global section (77 approved, 19 unreviewed and inert): no approved entry changes those grids.
+- Lints: `cellref_lint.py` finds 0 cell references in 37 files; `local_only_check.py` searched 59 runtime files and found no hosted channel.
+- `output\` (24 files) and `webapp\data` (95 files, the live database and its write-ahead log included): size, UTC time stamp and SHA-256 identical to the start of Phase 2 (`.tmp_automation90/phase2_scan/manifest.ps1`, taken again at the end); nothing in `output\`, `backups\` or `regression\out` is dated today.
+
+**What the rollout found (each is a decision or a follow-up):**
+1. **The stanza's first line read `__file__` bare**, while the engine and `install()` guard every use of it: a converter pasted into a notebook cell would have died with a `NameError` before it reached `install`. It was found while reading the stanza against the engine's idioms during verification (every test starts a converter as a file, so none could see it) and fixed in all eleven the same evening (`globals().get("__file__", "scripts")`, one line each; the converters before the fix are in `.tmp_automation90/backups/`, stamp 20261206-2007). A new check runs the stanza under `python -I -c`, which has no `__file__` and puts no folder on `sys.path`; putting the bare line back into one converter fails it and the stanza-equality check. Every result below the proof of the move was taken on the fixed text.
+2. **The pilot stanzas had a typo in their heading** (`# %` for `# %%`; the `%` operator ate one): fixed in the three pilots, and `tests/grid_core_tests.py` now requires all eleven stanzas to be the same text apart from their two names.
+3. **Magma defined `EXCEL_EXTS` below the stanza.** `install` refuses a converter that lacks a name the engine needs above the call, so that one literal moved into the settings above it (apart from the stanza, the only text difference between Magma and its Phase 1 file).
+4. **A second existing test changed** (after `webapp/test/runner.test.js`): `tests/liberty_interactive_tests.py` compared the pasted question layer of the Liberty and Magma scripts and crashed once there was none to compare; it now checks that both scripts install the engine and carry no block of their own.
+5. **`check_regressions.py`** replaced the block-identity check by `check_structure` (every converter installs `grid_core` and carries no copy), tested on a fake folder; `sync_shared.py` is a retired stub that changes nothing; `CLAUDE.md` guardrail 8 now says "edit the shared block ONCE, in `grid_core/engine.py`".
+6. **Docs and skills say the same everywhere** (`AGENT_CONTEXT.md`, `docs/`, the README with the Colab note, `lessons_learned.md`, ten skills, nine insurer references, the fix-grid command, the review-engine workflow); historical entries stay as they were.
+7. **Pre-existing and left alone:** Liberty and Magma print a `SyntaxWarning` for an invalid escape in their header docstring (it is in the Phase 1 files); Go Digit's own code reads `__file__` bare once (its learned-readings lookup).
+8. **Open, by the user's decisions:** the profiles' lint line does not include `grid_core/engine.py` yet, so a fix to shared logic lands outside every profile's lint scope; the Docker image was never built (no Docker here); the topic split of `engine.py` waits.
+9. **Committing:** 47 tracked files are modified; stage them by path, never `git add -A` (the 42 untracked leftovers under `tests/` stay out).
+
+**Red before, red now, none new** (do not bless or fix unasked): `rsa_tests_notes.py` (1 check, the "valid till" wording); `insurer_review_tests.py` (1 check, the stale Shriram profile); `check_regressions.py` cases `godigit_oct26` and `godigit_nov26` (the unblessed Go Digit v3 of 18 Nov: 90 flagged where 10 were expected; 134,310 rows and 828 flagged where 134,179 and 436 were expected); the web test of the password-protected workbook (download hash `d98eb262...`); the shift check `rsa_pvtcar / header_noise`; in the slow suites the Liberty EV-column and slab-name checks and the Magma interactive suite's own file read. **Nothing that was green before is red now, and nothing that was red before has changed.**
+
+**Next, after the user's GO:** commit the rollout by path (the 47 tracked files), then Phase 3 (generalising the local-model triage).

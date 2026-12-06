@@ -40,7 +40,7 @@ They are the verified part: every converter reproduces its baseline byte for byt
 (`python -I -X utf8 <script> --no-prompt ...`), so the web path and the command line cannot drift apart - the end-to-end tests compare the downloaded CSV with the command line's
 baseline hash. The converters get a *service mode* (environment variables only; without them they behave exactly as before): a question is written to `GRID_QUESTIONS_FILE`
 instead of being asked, answers come from `GRID_ANSWERS_FILE`, name mappings from `GRID_ALIASES_FILE`, extra "no action needed" notes from `GRID_STANDING_NOTES_FILE`, and the
-run's report is written to `GRID_REPORT_FILE`. That block is shared: one copy in `grid_core/engine.py` that the migrated scripts install, an identical copy in the others (`sync_shared.py`, `tests/service_tests.py`).
+run's report is written to `GRID_REPORT_FILE`. That block is shared: one copy in `grid_core/engine.py`, installed by every script (`tests/service_tests.py` checks it).
 
 ## Boundaries: a project of its own
 
@@ -161,7 +161,7 @@ Mount a volume at `/data`, and the master exports at `/app/master` so a new expo
 
 ## Adding or changing a converter
 
-1. The script needs the shared *service mode* block (it comes with `grid_core/engine.py` through `grid_core.install(...)`, or with `sync_shared.py` for a script that still carries the copy) and the `--no-prompt`, `--from-date`, `--to-date`, `--out` arguments.
+1. The script needs the shared *service mode* block (it comes with `grid_core/engine.py` through `grid_core.install(...)`: copy the install stanza of any converter) and the `--no-prompt`, `--from-date`, `--to-date`, `--out` arguments.
 2. Add it to `src/registry.js` (files it takes, options, secrets). That list is the only way a script can be started.
 3. Run `python check_regressions.py` and `python tests/service_tests.py`.
 

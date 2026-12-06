@@ -13,7 +13,7 @@ The scripts stay the engine - the app runs them as child processes (`python -I -
 - A script the app should run must be listed in `webapp\src\registry.js` (its files, options, secrets; and its id in the expected list of `webapp\test\api.test.js`) and keep `--no-prompt --from-date --to-date --out --ref`; never ask anything outside `Asker`
   (the app only sees questions that go through it). A password is read from an environment variable the app sets (Go Digit: `GRID_PASSWORD`) and is never stored.
 - `NOTES_SILENCED` / `GRID_NOTES` / `ALIAS_USED` in the shared block feed the report; the standing notes of the web app match by EQUALITY (`unknown_notes`), the scripts' own `STANDING_NOTES` by containment.
-- After touching the shared block (it lives in `grid_core/engine.py`): `sync_shared.py grid_core/engine.py`, `check_regressions.py` ALL OK, `tests/run_tests.py --all`, and `npm test --prefix webapp`.
+- After touching the shared block (it lives in `grid_core/engine.py`): `check_regressions.py` ALL OK, `tests/run_tests.py --all`, and `npm test --prefix webapp`.
 - **The web app and the Django portal are two separate projects** (the user's architecture goal, 29 Oct 2026): own folders, codebases, environments, databases; no shared code, no imports, no copied
   files, no shared settings. The only hand-offs are files a person moves (master exports in, upload CSV out). Any future data exchange is a clean API, built on request as ONE explicit client module
   in the web app plus a key-protected endpoint in the portal - never a shortcut into the other's code or database. `webapp\test\isolation.test.js` enforces it; change it together with any such link.

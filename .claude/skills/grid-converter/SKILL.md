@@ -60,13 +60,13 @@ Known scripts: Liberty, Magma, RSA GCV 4W comprehensive, RSA Private Car, United
 Follow `/fix-grid` (`.claude/commands/fix-grid.md`): reproduce with `--no-prompt`, copy the `STOPPED - ...` line, diagnose in one sentence, show the diagnosis,
 back up the script to `backups\`, make the smallest edit, prove it (re-run, spot-check, `check_regressions.py` = `ALL OK`), report, then learn.
 Prefer making the script ask a question over hard-coding this month's answer; a note that cannot be turned into logic needs no code - it is flagged in `remarks`.
-The shared block lives once, in `grid_core/engine.py` (a converter that calls `grid_core.install(globals(), ...)` carries no copy): edit it there and run `sync_shared.py grid_core/engine.py`, which refreshes any converter that still carries the copy (between `# %% ---- QUESTIONS` and `# %% ---- READING THE ...`).
+The shared block lives once, in `grid_core/engine.py`, and every converter installs it with `grid_core.install(globals(), ...)`: edit it there (`sync_shared.py` is retired, there is nothing to copy). `check_regressions.py` fails when a converter carries a private copy again (between `# %% ---- QUESTIONS` and `# %% ---- READING THE ...`).
 Checklist for any NEW reader, or a rule that reads a note or a column: it finds them by their words (never by a sheet's name alone), takes the LOWEST of twin columns (a heading written twice, never the first), and passes the structure-shift suite for that script (`SHIFT_ONLY=<subject>`) before the other tests.
 
 ## 4. Job C - a new insurer or product
 
-Follow `AGENT_CONTEXT.md` section 5.3. In short: look at every page/sheet, get the user's answer-key CSV, copy the nearest script as the template, keep the shared block
-identical, reverse-engineer until you reproduce the answer key row for row, list real differences between their upload and the document, then add tests, a regression case,
+Follow `AGENT_CONTEXT.md` section 5.3. In short: look at every page/sheet, get the user's answer-key CSV, copy the nearest script as the template, keep its `grid_core.install(...)` stanza
+unchanged (never paste the block), reverse-engineer until you reproduce the answer key row for row, list real differences between their upload and the document, then add tests, a regression case,
 a layout snapshot and docs - and the entries the user starts it from (`.vscode\launch.json`, `.vscode\tasks.json`, `webapp\src\registry.js` - the id also goes into the expected list of `webapp\test\api.test.js` ('the scripts the page can offer are exactly the registry' fails without it: it did for ICICI, 4 Nov 2026); a script without them is invisible in VS Code). Every new script must create `review = ManualReview()`, call `check_names(df, review, load_masters(ask), log)` and `review.report(df, log)`
 before returning - `check_regressions.py` fails a script without the safeguard. One isolated script per insurer/product is intentional: never merge or refactor scripts into a common module.
 **A new script also gets its insurer's dedicated reference `<INSURER>_GRID.md` in the project root (copy the nearest insurer's file; `check_regressions.py` fails without it) and its insurer's skill**: `.claude/skills/<insurer>-grid/SKILL.md` (`<insurer>` = the first word of the script's file name; copy the nearest insurer's skill): frontmatter `name` = the folder name and a `description` that names the insurer, the file types and when to load it; then
@@ -164,4 +164,4 @@ a `STOPPED - expected ... found ...`, never a different file in silence. A new r
 - `<INSURER>_GRID.md` (project root) - one dedicated reference per insurance company: the whole grid and script in one rule-based file; read it for the detail the skill leaves out and edit it when the grid, the mapping or the rules change.
 - `scripts/cellref_lint.py` - finds cell addresses, column ranges, row numbers and column letters in the documentation and the skills (they are rule-based); used by `learn.py`, `check_regressions.py` and `tests/insurer_docs_tests.py`.
 - `scripts/render_pages.py` - PDF pages -> PNG (with `--crop-images` a scanned table page is cropped to its picture); needs pdfplumber, i.e. the grid_tools venv.
-- `*_to_config.py`, `grid_core\`, `check_regressions.py`, `grid_doctor.py`, `sync_shared.py`, `tests\`, `regression\`, `master\`, `layouts\` - the tools.
+- `*_to_config.py`, `grid_core\`, `check_regressions.py`, `grid_doctor.py`, `sync_shared.py` (retired stub), `tests\`, `regression\`, `master\`, `layouts\` - the tools.

@@ -11,6 +11,7 @@ Detail: `AGENT_CONTEXT.md` section 7.1, `LIBERTY_GRID.md` (section "Current-stat
 
 ## Status and checks
 Regression cases `liberty_sep26` (23,690 rows) and `liberty_jul26` (23,154 rows); tests `tests/liberty_tests.py`, `tests/liberty_interactive_tests.py` (run in `--all`). Master flags on the CV >7.5T sheet: ASSAM and TELANGANA (the master's spelling differs) - flagged by `check_names`, never mapped.
+- (5 Dec 2026) The shared block (question layer, cell readers, ManualReview, CSV writer, masters) is no longer pasted into liberty_grid_to_config.py: it lives once in grid_core/engine.py and the script installs it where the block used to be (grid_core.install(globals(), insurer, script), after a path bootstrap because python -I leaves the folder of the script off the module path). Names, run state and the script's own overrides behave as before; edit shared code in the engine (sync_shared.py is retired; check_regressions.py fails on a private copy). Every regression output stayed byte-identical (PLAN_90_AUTOMATION.md, Phase 2).
 
 ## Run it
 ```

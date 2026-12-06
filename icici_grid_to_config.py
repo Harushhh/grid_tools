@@ -207,10 +207,10 @@ KEEP_REF_DATES = False
 OUTPUT_FOLDER = "icici"              # the folder of this insurer under output\ (default_output)
 
 
-# % ---------------------------------------------------------------- SHARED CORE (grid_core)
+# %% ---------------------------------------------------------------- SHARED CORE (grid_core)
 # The question layer, the cell readers, ManualReview, the CSV writer, the masters ... are ONE copy, grid_core/engine.py (PLAN_90_AUTOMATION.md, section 11); install() executes it
 # inside THIS module's namespace, so every name below behaves as when the block was pasted here. `python -I` leaves this script's folder off sys.path: it is put first by hand.
-_core_dir = os.path.dirname(os.path.abspath(__file__))
+_core_dir = os.path.dirname(os.path.abspath(globals().get("__file__", "scripts")))   # a notebook cell has no __file__: the working folder then
 if sys.path[:1] != [_core_dir]:
     sys.path.insert(0, _core_dir)
 del _core_dir

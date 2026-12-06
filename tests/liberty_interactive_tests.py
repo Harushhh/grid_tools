@@ -480,9 +480,8 @@ df, w = lg.build(edit_copy("i15.xlsx", respace), F, T, quiet, s.asker())
 check(same(df, base) and s.questions() == 0 and w == [], "slab names '<1.5L' / ' < 1.5L ' / '50K-1.5L' and headers '7.5-12T' (other spaces, capitals) -> matched, no question, identical output")
 
 # ---------------------------------------------------------------- 11. the two scripts share one question layer
-def shared(path):
+def installs_engine(path):
+    """5 Dec 2026: the question layer is ONE copy, grid_core/engine.py, that both scripts install; neither carries a block of its own (it used to be compared between the two texts)."""
     t = open(path, encoding="utf-8").read()
-    a = re.search(r"^# %% -+ QUESTIONS\s*$", t, re.M).start()
-    b = re.search(r"^# %% -+ READING THE ", t, re.M).start()
-    return t[a:b]
-check(shared(SRC) == shared(SRC_M), "question layer is identical in the Liberty and Magma scripts")
+    return len(re.findall(r"^grid_core\.install\(globals\(\)", t, re.M)) == 1 and not re.search(r"^# %% -+ QUESTIONS\s*$", t, re.M)
+check(installs_engine(SRC) and installs_engine(SRC_M), "question layer is one copy (grid_core/engine.py) installed by the Liberty and Magma scripts, neither carries a block of its own")

@@ -1,6 +1,6 @@
 """grid_core\\: the shared engine, the registry hook and the flag-cluster export (Phase 2 of PLAN_90_AUTOMATION.md, section 11).
 The engine is the old shared block moved verbatim and executed inside each converter's own namespace; these checks hold the properties that make that safe (one namespace, a
-state of its own per converter module, real file names in tracebacks), the three migrated pilots, the guards that read converter text (check_regressions.py, sync_shared.py,
+state of its own per converter module, real file names in tracebacks), the eleven converters that install it, the guards that read converter text (check_regressions.py, the retired sync_shared.py,
 local_only_check.py), the registry hook (neutral off / missing / empty / unapproved; the web app's file always wins) and the flag-cluster export (settled B* apart from unresolved).
 Registries are built in a temporary folder; nothing under output\\ is written (the suite checks that too).
 Run:  .venv\\Scripts\\python.exe tests\\grid_core_tests.py"""
@@ -28,14 +28,17 @@ import pandas
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-os.environ["GRID_REGISTRY"] = "off"                  # the pilots imported below see no registry unless a check builds one
+os.environ["GRID_REGISTRY"] = "off"                  # the converters imported below see no registry unless a check builds one
 import grid_core
 import registry as R
 from grid_core import flags, rules
 
 results = []
 tmp = tempfile.mkdtemp(prefix="grid_core_tests_")
-PILOTS = {"godigit_agency_to_config.py": ("godigit", "godigit"), "icici_grid_to_config.py": ("icici", "icici"), "shriram_broker_grid_to_config.py": ("shriram", "shriram_broker")}
+CONVERTERS = {"godigit_agency_to_config.py": ("godigit", "godigit"), "icici_grid_to_config.py": ("icici", "icici"), "indusind_grid_to_config.py": ("indusind", "indusind"),
+              "liberty_grid_to_config.py": ("liberty", "liberty"), "magma_grid_to_config.py": ("magma", "magma"), "rsa_gcv4w_comp_to_config.py": ("rsa", "rsa_gcv4w"),
+              "rsa_pvtcar_to_config.py": ("rsa", "rsa_pvtcar"), "sbi_grid_to_config.py": ("sbi", "sbi"), "shriram_2w_to_config.py": ("shriram", "shriram_2w"),
+              "shriram_broker_grid_to_config.py": ("shriram", "shriram_broker"), "united_commission_to_config.py": ("united", "united")}   # converter -> (its registry insurer, its web app script id)
 
 
 def check(name, cond, detail=""):
@@ -154,61 +157,94 @@ exec("def script_function():\n    global LAST_LOWEST\n    LAST_LOWEST = ['kept t
 a["script_function"]()
 check("'global LAST_LOWEST' in a script function rebinds the name the engine's writers read", a["resolve_duplicates"].__globals__["LAST_LOWEST"] == ["kept the lowest"])
 
-# ------------------------------------------------------------------ the three migrated pilots
-mods = {}
-for script, (insurer, script_id) in PILOTS.items():
+# ------------------------------------------------------------------ the eleven converters that install grid_core
+on_disk = sorted(f for f in os.listdir(ROOT) if f.endswith("_to_config.py"))
+check(f"this suite lists every converter in the folder ({len(on_disk)}): a new converter gets its row in CONVERTERS, with its registry insurer and its web app script id", on_disk == sorted(CONVERTERS),
+      sorted(set(on_disk) ^ set(CONVERTERS)))
+web_registry = open(os.path.join(ROOT, "webapp", "src", "registry.js"), encoding="utf-8").read()
+STANZA = re.compile(r"^# %% -+ SHARED CORE \(grid_core\)\n.*?^grid_core\.install\(globals\(\), insurer=\"[^\"]*\", script=\"[^\"]*\"\)\n\n\n", re.S | re.M)
+mods, stanzas = {}, {}
+for script, (insurer, script_id) in CONVERTERS.items():
     src = open(os.path.join(ROOT, script), encoding="utf-8").read()
     check(f"{script}: carries no private copy of the block", not re.search(r"^# %% -+ QUESTIONS$", src, re.M))
     check(f"{script}: installs grid_core exactly once, with its insurer and its script", src.count("grid_core.install(globals()") == 1 and f'insurer="{insurer}", script="{script_id}"' in src)
-    check(f"{script}: puts its own folder first on sys.path before the import ('python -I' leaves it off)", src.index("sys.path.insert(0, _core_dir)") < src.index("import grid_core"))
-    check(f"{script}: the READING heading still follows the install", src.index("grid_core.install(globals()") < src.index("# %% ---------------------------------------------------------------- READING THE"))
+    check(f"{script}: its insurer is a registry insurer (the file-name prefix) and its script id is the web app's id for this very file",
+          script.startswith(insurer) and insurer in R.INSURERS and re.search(r"\bid:\s*'" + re.escape(script_id) + r"',(?:(?!\bid:)[\s\S])*?\bfile:\s*'" + re.escape(script) + "'", web_registry))
+    m = STANZA.search(src)
+    stanzas[script] = m and m.group(0).replace(f'insurer="{insurer}", script="{script_id}"', 'insurer="<INSURER>", script="<SCRIPT>"')
+    check(f"{script}: puts its own folder first on sys.path before the import ('python -I' leaves it off)", 0 <= src.find("sys.path.insert(0, _core_dir)") < src.find("import grid_core"))
+    reading = re.search(r"^# %% -+ READING THE ", src, re.M)
+    check(f"{script}: the READING heading still follows the install", reading and 0 <= src.find("grid_core.install(globals()") < reading.start())
     cp = subprocess.run([sys.executable, "-I", os.path.join(ROOT, script), "--help"], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=tempfile.gettempdir(), timeout=300,
                         env=dict(os.environ, GRID_REGISTRY="off"))
     check(f"{script}: 'python -I' starts it from another folder (the path bootstrap works)", cp.returncode == 0 and "usage:" in cp.stdout, (cp.stdout + cp.stderr)[-300:])
-    mod = mods[script] = load_module(script, "pilot_" + script[:-3])
+    mod = mods[script] = load_module(script, "converter_" + script[:-3])
     check(f"{script}: every name of the engine is in the module", set(grid_core.engine_names()) <= set(dir(mod)))
     check(f"{script}: its functions run in the module's own namespace", mod.say.__globals__ is vars(mod) and mod.ManualReview.report.__globals__ is vars(mod))
     if not os.environ.get("GRID_MASTER_DIR"):
         check(f"{script}: MASTER_DIR is still the master folder beside the script", os.path.normcase(mod.MASTER_DIR) == os.path.normcase(os.path.join(ROOT, "master")), mod.MASTER_DIR)
+first_stanza = next(iter(stanzas.values()))
+check(f"the {len(CONVERTERS)} install stanzas are the same text apart from their two names (the heading a cell marker like the others, the folder bootstrap, the install call)",
+      all(stanzas.values()) and len(set(stanzas.values())) == 1 and first_stanza.startswith("# %% ---"), sorted(s for s, v in stanzas.items() if v != first_stanza))
+# A converter pasted into a notebook cell has no __file__ (the engine guards every use of it and install() reads ns.get("__file__")): the stanza must not need one. `python -I -c` is such a
+# cell: no __file__, and -I leaves the working folder off sys.path, so grid_core is found only through the stanza's own fallback (the working folder).
+cell = ("import difflib, math, os, re, sys, time, traceback\nimport datetime as dt\nimport numpy as np\nimport pandas as pd\n"
+        "EXCEL_EXTS = ('.xlsx',)\nIN_COLAB = False\nKEY_COLUMNS = ['a']\nOUTPUT_FOLDER = 'probe'\ncolab_files = lambda: None\n"
+        + first_stanza.replace('insurer="<INSURER>", script="<SCRIPT>"', 'insurer="united", script="united"')
+        + "print('CELL', '__file__' in globals(), callable(globals().get('say')), 'grid_core' in sys.modules)\n")
+cp = subprocess.run([sys.executable, "-I", "-c", cell], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=ROOT, timeout=300, env=dict(os.environ, GRID_REGISTRY="off"))
+check("the stanza needs no __file__: a converter run without one (a script pasted into a notebook cell) finds grid_core in the working folder and installs it",
+      cp.returncode == 0 and "CELL False True True" in cp.stdout, (cp.stdout + cp.stderr)[-300:])
 check("Go Digit's own MAKE_DEFINITIONS override replaced the engine's empty default", "TAXI_ALL_EX_HINDUSTAN" in mods["godigit_agency_to_config.py"].MAKE_DEFINITIONS)
 check("ICICI and Shriram keep the engine's empty MAKE_DEFINITIONS", mods["icici_grid_to_config.py"].MAKE_DEFINITIONS == {} and mods["shriram_broker_grid_to_config.py"].MAKE_DEFINITIONS == {})
 check("Shriram's own RTO_NAMES line (default 'master') is what its module holds", mods["shriram_broker_grid_to_config.py"].RTO_NAMES == os.environ.get("GRID_RTO_NAMES", "master"))
 state = [m.RUN_WARNINGS for m in mods.values()]
-check("the three pilot modules, loaded in one process, keep separate run state", len({id(s) for s in state}) == 3)
+check(f"the {len(CONVERTERS)} converter modules, loaded in one process, keep separate run state", len({id(s) for s in state}) == len(CONVERTERS))
 
 # ------------------------------------------------------------------ the guards that read converter text
 cr = load_tool("check_regressions.py", "check_regressions_probe")
-everything = sorted(f for f in os.listdir(ROOT) if f.endswith("_to_config.py"))
-legacy = [s for s in everything if not cr.installs_core(s)]                 # the converters that still carry a private copy: all but the migrated ones (it empties as the rollout goes on)
-check("check_regressions: the migrated pilots install grid_core and carry no block", all(cr.installs_core(s) and cr.shared_block(s) is None for s in PILOTS))
-check("check_regressions: every converter that still carries the block holds exactly grid_core/engine.py's block (the verbatim move, and the guard against drift)",
-      all(cr.shared_block(s) == cr.core_block() for s in legacy), [s for s in legacy if cr.shared_block(s) != cr.core_block()])
-check("grid_core.engine_block() is the block the legacy copies hold (heading included)", all(grid_core.engine_block().endswith(cr.shared_block(s)) for s in legacy))
-check(f"no converter has a 'from __future__' import: install() compiles the engine with dont_inherit, so a converter's future flags would not reach the engine ({len(everything)} converters)",
-      not [s for s in everything if re.search(r"^from __future__ import", open(os.path.join(ROOT, s), encoding="utf-8").read(), re.M)])
+check("check_regressions: every converter installs grid_core and carries no block", all(cr.installs_core(s) and cr.shared_block(s) is None for s in CONVERTERS))
+bad, lines = cr.check_structure(sorted(CONVERTERS))
+check("check_regressions.check_structure passes on the real folder: one 'ok' line per converter, no failure", bad == 0 and len(lines) == len(CONVERTERS) and all(ln.startswith("ok    ") for ln in lines), lines)
+check(f"no converter has a 'from __future__' import: install() compiles the engine with dont_inherit, so a converter's future flags would not reach the engine ({len(CONVERTERS)} converters)",
+      not [s for s in CONVERTERS if re.search(r"^from __future__ import", open(os.path.join(ROOT, s), encoding="utf-8").read(), re.M)])
 
 mini = os.path.join(tmp, "mini")
 os.makedirs(os.path.join(mini, "grid_core"))
-shutil.copy(os.path.join(ROOT, "sync_shared.py"), mini)
 heading = "# %% ---------------------------------------------------------------- QUESTIONS\n"
 reading = "# %% ---------------------------------------------------------------- READING THE X\n"
-with open(os.path.join(mini, "grid_core", "engine.py"), "w", encoding="utf-8", newline="\n") as fh:
+install = "grid_core.install(globals(), insurer='x', script='x')\n"
+fakes = {"ok_to_config.py": "top = 1\n" + install + reading + "rest = 3\n",                                                     # installs, carries nothing: what every converter must be
+         "copy_to_config.py": "top = 1\n" + heading + "OLD = 1\n\n\n" + reading + "rest = 2\n",                                    # carries a private copy and does not install
+         "both_to_config.py": "top = 1\n" + install + heading + "OLD = 1\n\n\n" + reading + "rest = 2\n",                          # installs AND still carries a copy
+         "neither_to_config.py": "top = 1\n"}                                                                                  # does neither
+engine_file = os.path.join(mini, "grid_core", "engine.py")
+with open(engine_file, "w", encoding="utf-8", newline="\n") as fh:
     fh.write("# header\n" + heading + "NEW = 1\n\n\n")
-with open(os.path.join(mini, "old_to_config.py"), "w", encoding="utf-8", newline="\n") as fh:
-    fh.write("top = 1\n" + heading + "OLD = 1\n\n\n" + reading + "rest = 2\n")
-with open(os.path.join(mini, "new_to_config.py"), "w", encoding="utf-8", newline="\n") as fh:
-    fh.write("top = 1\ngrid_core.install(globals(), insurer='x', script='x')\n" + reading + "rest = 3\n")
-sync = lambda *arg: subprocess.run([sys.executable, os.path.join(mini, "sync_shared.py"), *arg], capture_output=True, text=True, encoding="utf-8", cwd=mini)
-cp = sync("grid_core/engine.py")
-old_text, new_text = open(os.path.join(mini, "old_to_config.py"), encoding="utf-8").read(), open(os.path.join(mini, "new_to_config.py"), encoding="utf-8").read()
-check("sync_shared.py grid_core/engine.py copies the engine's block into a converter that still carries one", cp.returncode == 0 and "NEW = 1" in old_text and "OLD = 1" not in old_text and "rest = 2" in old_text, cp.stdout + cp.stderr)
-check("... and leaves a converter that installs grid_core alone (it carries no copy)", new_text == "top = 1\ngrid_core.install(globals(), insurer='x', script='x')\n" + reading + "rest = 3\n" and "skipped new_to_config.py" in cp.stdout, cp.stdout)
-with open(os.path.join(mini, "old_to_config.py"), "w", encoding="utf-8", newline="\n") as fh:
-    fh.write("top = 1\n" + heading + "EDITED = 1\n\n\n" + reading + "rest = 2\n")
-cp = sync("old_to_config.py")
-check("sync_shared.py <converter that carries the block> also brings the engine up to that edit", cp.returncode == 0 and "EDITED = 1" in open(os.path.join(mini, "grid_core", "engine.py"), encoding="utf-8").read(), cp.stdout + cp.stderr)
-cp = sync("new_to_config.py")
-check("sync_shared.py refuses a converter that installs grid_core as the source", cp.returncode != 0 and "grid_core/engine.py" in (cp.stdout + cp.stderr), cp.stdout + cp.stderr)
+for name, body in fakes.items():
+    with open(os.path.join(mini, name), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(body)
+real_here, real_core = cr.HERE, cr.CORE
+cr.HERE, cr.CORE = mini, engine_file
+try:
+    bad, lines = cr.check_structure(sorted(fakes))
+    os.remove(engine_file)
+    bad_no_engine, lines_no_engine = cr.check_structure(["ok_to_config.py"])
+finally:
+    cr.HERE, cr.CORE = real_here, real_core
+line_of = {ln.split()[1]: ln for ln in lines}
+check("check_structure: a converter that installs grid_core and carries no block passes", line_of["ok_to_config.py"].startswith("ok    "), lines)
+check("... one that carries a private copy and does not install grid_core fails, and the line says how to replace the copy", line_of["copy_to_config.py"].startswith("FAIL  ") and "grid_core.install" in line_of["copy_to_config.py"], lines)
+check("... one that installs grid_core AND still carries a copy fails (the copy would be dead text that drifts)", line_of["both_to_config.py"].startswith("FAIL  ") and "private copy" in line_of["both_to_config.py"], lines)
+check("... one that does neither fails", line_of["neither_to_config.py"].startswith("FAIL  "), lines)
+check("... the failures are counted (three of the four)", bad == 3, bad)
+check("... a converter that installs grid_core fails when grid_core/engine.py is missing", bad_no_engine == 1 and "engine.py is missing" in lines_no_engine[0], lines_no_engine)
+
+stub = os.path.join(mini, "sync_shared.py")
+shutil.copy(os.path.join(ROOT, "sync_shared.py"), stub)
+before = tree_state(mini)
+cp = subprocess.run([sys.executable, stub, "grid_core/engine.py"], capture_output=True, text=True, encoding="utf-8", cwd=mini)
+check("sync_shared.py is a retired stub: it says so, exits 0 and changes no file (an old habit gets an answer, never a rewrite)", cp.returncode == 0 and "RETIRED" in cp.stdout and tree_state(mini) == before, cp.stdout + cp.stderr)
 
 lo = load_tool("tools/preflight/local_only_check.py", "local_only_probe")
 check("local_only_check searches grid_core\\ too", "grid_core/**/*.py" in lo.RUNTIME)
@@ -296,7 +332,7 @@ with env(GRID_REGISTRY=None, GRID_REGISTRY_FILE=reg_path):
     check("end to end: resolved_keys holds the registry's resolved note with its numbers folded (7% matches the 5% wording)", ns["fold_key"]("Some resolved note with 7% extra") in keys, keys)
 
     ns2 = load_module("godigit_agency_to_config.py", "godigit_with_registry")
-    check("a migrated pilot attaches the hook at import when a registry applies to it", hasattr(ns2._env_json, "__wrapped__") and ns2._env_json("GRID_ALIASES_FILE", {})["rto"] == {"ZZ Old Name": "ZZ New Group"})
+    check("a converter attaches the hook at import when a registry applies to it", hasattr(ns2._env_json, "__wrapped__") and ns2._env_json("GRID_ALIASES_FILE", {})["rto"] == {"ZZ Old Name": "ZZ New Group"})
     icici_mod = load_module("icici_grid_to_config.py", "icici_with_registry")
     check("... and ICICI sees the global entries and its own, not Go Digit's", icici_mod._env_json("GRID_ALIASES_FILE", {})["rto"] == {"ZZ Old Name": "ZZ Global Group", "ICICI Only": "ICICI Group"})
 

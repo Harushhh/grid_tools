@@ -35,7 +35,7 @@ Work in this order and keep every step short. The `CLAUDE.md` guardrails apply, 
 
 5. **Back up and fix.** Copy the script into `backups\`, then make the smallest edit (grep for the function in the error;
    do not read the whole file). Prefer making the script ask a question over hard-coding this month's answer.
-   Shared block edits go into both scripts.
+   Shared block edits go ONCE into `grid_core/engine.py` (every converter installs it; there is no copy to sync).
 
 6. **Prove it.**
    - Re-run the failing command; if the script now asks a question, answer it with piped input and record the answers.

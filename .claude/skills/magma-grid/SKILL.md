@@ -11,6 +11,7 @@ Detail: `AGENT_CONTEXT.md` section 7.2, `MAGMA_GRID.md` (section "Current-state 
 
 ## Status and checks
 Regression `magma_oct26` (39,102 rows, 0 flagged); all 114 clusters of the October grid exist in the master and equal the user's re-upload. Tests: `tests/magma_interactive_tests.py` (in `--all`).
+- (5 Dec 2026) The shared block (question layer, cell readers, ManualReview, CSV writer, masters) is no longer pasted into magma_grid_to_config.py: it lives once in grid_core/engine.py and the script installs it where the block used to be (grid_core.install(globals(), insurer, script), after a path bootstrap because python -I leaves the folder of the script off the module path). Names, run state and the script's own overrides behave as before; edit shared code in the engine (sync_shared.py is retired; check_regressions.py fails on a private copy). The one line that defines the grid formats the file pickers accept (EXCEL_EXTS) moved up into the settings block: the install call refuses a converter that defines a name the engine needs only below it. Every regression output stayed byte-identical (PLAN_90_AUTOMATION.md, Phase 2).
 
 ## Run it
 ```

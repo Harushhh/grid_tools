@@ -20,7 +20,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "engine.py")
-BLOCK_START = re.compile(r"^# %% -+ QUESTIONS\n", re.M)         # the heading the block has always started with (sync_shared.py, check_regressions.py)
+BLOCK_START = re.compile(r"^# %% -+ QUESTIONS\n", re.M)         # the heading the block has always started with (check_regressions.py)
 
 # what the converter must have above its install call: its own constants and the modules the engine uses without importing them
 HOST_NAMES = ("EXCEL_EXTS", "IN_COLAB", "KEY_COLUMNS", "OUTPUT_FOLDER", "colab_files",
@@ -35,8 +35,8 @@ def engine_text():
 
 
 def engine_block(text=None):
-    """The block inside engine.py: from its QUESTIONS heading to the end of the file - the very text the converters that still carry a private copy hold between
-    their QUESTIONS and READING THE ... headings (sync_shared.py copies it there, check_regressions.py demands that they are equal)."""
+    """The block inside engine.py: from its QUESTIONS heading to the end of the file - the very text every converter carried between its QUESTIONS and READING THE ...
+    headings before it installed grid_core (check_regressions.py fails when a converter carries such a copy again)."""
     text = engine_text() if text is None else text
     m = BLOCK_START.search(text)
     return text[m.start():] if m else None
