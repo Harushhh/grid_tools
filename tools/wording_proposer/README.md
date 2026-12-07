@@ -1,5 +1,7 @@
 # wording_proposer - rules for CD1 texts the grammar does not read (Go Digit)
 
+The last section, "Phase 3", is the wider tool of the 90% automation plan: the triage of the unresolved flags of every insurer. Everything above it is about CD1 readings.
+
 Phase A of the local-model plan the user approved on 25 Nov 2026. **Phase A uses no model.** These tools work with the checks that live inside `godigit_agency_to_config.py`
 (`cd1_prove` and the functions under it) and with a deterministic baseline, which is the ceiling any proposer - a model included - has to stay under. The local-model tools of phase B are described at
 the end of this file; **no conversion run uses them** (a test checks that the Go Digit script does not even name them).
@@ -167,3 +169,51 @@ Options: `--rules PATH` (default `rules/learned_readings.json` beside the script
 - The stored `expect` (and the `reads as` line of `list`) is the reading of the example WITHOUT payout cells - that is what the script's own re-check on load compares. For an age the wording leaves out, each row's own payout cells decide at conversion time
   (the grammar's rule for every wording it reads itself, flagged by name); the approval question shows the limits WITH the row's own cells, which is what the converter will write for that row.
 - It has been exercised on the real grammar with wordings built from the benchmark (a stray `for` / `age` between phrases: about 4,800 of 45,813 such variants are refused by the grammar and read by the rules) and end to end through the converter. The first real approval is the user's, on a real month.
+
+## Phase 3 - triage of the unresolved flags, for any insurer (6-7 Dec 2026)
+
+`triage.py` takes the unresolved flag clusters of `grid_core.flags` (a `flag_clusters.v1` export, or capture folders) and writes one record per cluster: a **proposal** (tier `high` or `medium`) or an **escalation** (tier `escalate_to_code`, with reason codes).
+It never writes an upload, the registry, the learned rules or anything a conversion run reads. Approving a proposal into the registry is Phase 4 of `PLAN_90_AUTOMATION.md`.
+
+| Command | What it does |
+|---|---|
+| `triage.py run --capture <folder> --out <file>.jsonl` | triage the clusters of capture folders (`--capture` can repeat; `--clusters <flag_clusters.json>` reads an export instead). Writes the file and `<file>.stats.json` beside it. `--insurer` limits it; `--model qwen3-4b-2507` starts the local model for the notes that need one (without it they escalate with `no_model_available`) |
+| `triage.py report <file>.jsonl --samples 5` | counts per insurer and a few records in plain words |
+| `approve.py proposals <file>.jsonl` | the same file for reading, for any insurer; approves nothing and writes nothing |
+
+A proposals file quotes grid notes and this repository is public, so keep it under `proposals\` (git-ignored). The command refuses a path under `output\`, `registry\`, `master\`, `rules\`, `regression\`, `backups\` or the web app's data folder, a name that does not end in `.jsonl`, and a file it did not write itself.
+
+### What happens to a cluster (all of it code; the model only ever answers inside a grammar)
+
+1. **At the door** (`cluster_input.py`): only unresolved clusters; a note that an approved decision already settles is not asked again.
+2. **Routing** (`families\__init__.py`): a category the registry's taxonomy marks `skip` goes to code; a Go Digit CD1 notice goes to `cd1` (the rules only, no model); a "name is not in the master" notice goes to `alias_candidate`; everything else to `note_decision`.
+3. **`note_decision`**: a note that touches a rate, a change, a limit or any digit, a place, a make, a band or a date is escalated **before any model is asked** (`guards.py`; the word list is wide on purpose). Only a note with none of those is put to the model, with the insurer's own approved standing notes as examples; the reply is one of `keep_flagged` / `ignore` / `explain` and a short sentence without digits. `ignore` and `explain` stop a flag, so they need a close approved precedent of the same action and are never above `medium`.
+4. **`alias_candidate`** (reads the exported workbooks in `master\`, never the portal's API): a candidate only when the master holds the same name written differently (capitals, spaces, underscores, hyphens, `&`; comparison signs, `+`, `%` and a mark between two digits still tell names apart). An RTO name the person types into the grid (Go Digit, Shriram) is never questioned. The model is only asked to confirm when the converter gave no hint; an old or undated master file caps the proposal at `medium`.
+5. **Validation**: every record is checked against the columns of `MASTER_SCHEMA.md` and the insurer's profile, its entry by `registry\registry.py` (rate keys and cell addresses are refused), and a record that names an approver is refused. A record that fails becomes an escalation.
+
+| Tier | Meaning |
+|---|---|
+| `high` | checked by code and confirmed by a second reader (the converter's own hint, an approved precedent or the model); nothing silenced, no cap |
+| `medium` | a valid candidate a person should read: not confirmed, silencing a flag, or capped (an old master file) |
+| `escalate_to_code` | not a data decision (rates, arithmetic, layout, a missing group, an unreadable reply): the reason codes say why |
+
+| File | What it does |
+|---|---|
+| `core.py` | the tier policy, the record and its validation, the reply grammars, the local-model client, the proposals file |
+| `guards.py` | the risk word list, where a proposals file may be written, the registry's own checks |
+| `schema_ref.py` | the columns and values of `MASTER_SCHEMA.md`, the insurer profiles, the approved examples, the master names |
+| `cluster_input.py` | reads the cluster export and decides what is sent |
+| `families\` | `note_decision.py`, `alias_candidate.py`, `cd1.py`, `guard.py` |
+| `triage.py` | the command |
+
+The tests are `tests\triage_llm_tests.py` (in the quick suite; a stand-in model, no server).
+
+### Results (7 Dec 2026)
+
+- **Pilot** (the unresolved clusters of the Go Digit, ICICI and Shriram regression grids): 132 clusters in the export, 9 settled by approved entries, 7 already decided by an approved note and not asked again, **116 triaged, all `escalate_to_code`, the model asked 0 times**. 110 are notes with a rate, limit, place or layout word; 6 are make groups that the exported make / model workbook (dated 25 Oct 2026) lacks. A normal conversion run reads the make groups from the portal's API, so check the portal before creating one.
+- **Leave-one-out over the approved standing notes** (hide one decision, ask, compare): of 45 with one of the three actions, 43 stopped at the word list and 2 are CD1 texts (rules only), so the model was never asked and there is **no real-data accuracy figure for note decisions**. No approved alias exists to test.
+- **Synthetic probe** (made-up inputs, 7 model calls of about 8 s): on four harmless notes the model answered `ignore` every time and the precedent rule stopped all four. On names written differently it proposed the right group three times (two `high`, one `medium` because it answered `different`); `25T` against `2.5T` and `71` against `7+1` never reached it.
+
+With these locks the model adds little today. What lowers the number of flags is the person's own decisions (Phase 4) and creating the missing master groups.
+
+Trap seen: the note prompt first said "rate grid", the model repeated `rate` in its reason, and the reply filter escalated a harmless note for it. A prompt does not use the words the reply filter rejects.

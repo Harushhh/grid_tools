@@ -1,6 +1,6 @@
 # Plan: from about 65% to 90%+ automation (branch `automation-90-v1`)
 
-Written 5 Dec 2026, before any work started; the status line of each phase is kept true as it is built. **Phases 0 and 1 are executed first. Work then stops for the user's GO before Phase 2.** *Checkpoint of 5 Dec 2026 passed: the user approved Phases 0 and 1, answered the four questions of section 10, and gave the GO for Phase 2 on the three pilot converters first (section 6); the other eight wait for a second GO.* *The pilot passed its own checkpoint the same day; the user approved it with six decisions (section 11, "Decisions at the pilot checkpoint"), the pilot was committed (`cca30fa`, not pushed) and `grid_core/` was rolled out to the other eight converters. Phase 2 is now built and verified on all eleven (section 11, "Result of the rollout"); work stops again for the user's GO to commit the rollout and to start Phase 3.*
+Written 5 Dec 2026, before any work started; the status line of each phase is kept true as it is built. **Phases 0 and 1 are executed first. Work then stops for the user's GO before Phase 2.** *Checkpoint of 5 Dec 2026 passed: the user approved Phases 0 and 1, answered the four questions of section 10, and gave the GO for Phase 2 on the three pilot converters first (section 6); the other eight wait for a second GO.* *The pilot passed its own checkpoint the same day; the user approved it with six decisions (section 11, "Decisions at the pilot checkpoint"), the pilot was committed (`cca30fa`, not pushed) and `grid_core/` was rolled out to the other eight converters. Phase 2 was built and verified on all eleven (section 11, "Result of the rollout"), and on 6 Dec 2026 the user approved committing it: the rollout is commit `1e49c9c` (47 tracked files, staged by explicit path, not pushed). Phase 3 was built on the same branch in a fresh session and verified in disposable copies (section 7, "Result of Phase 3"); on 7 Dec 2026 the user approved committing it (not pushed), and Phase 4 is left to a fresh session.*
 
 ## 0. What this is, and the pilot
 
@@ -234,7 +234,7 @@ then the three baseline commands again in a refreshed copy (section 3), with `re
 
 ## 6. Phase 2: `grid_core\` replaces the copied shared block
 
-**Status: GO given 5 Dec 2026 for the three pilot converters first (`godigit_agency_to_config.py`, `icici_grid_to_config.py`, `shriram_broker_grid_to_config.py`); the pilot was verified, approved by the user and committed (`cca30fa`), and the other eight converters were migrated the same way. All eleven converters install `grid_core/` (the as-built design and the results of both steps are in section 11). The rollout is verified but NOT committed: work stops for the user's GO to commit it and to start Phase 3.**
+**Status: GO given 5 Dec 2026 for the three pilot converters first (`godigit_agency_to_config.py`, `icici_grid_to_config.py`, `shriram_broker_grid_to_config.py`); the pilot was verified, approved by the user and committed (`cca30fa`), and the other eight converters were migrated the same way. All eleven converters install `grid_core/` (the as-built design and the results of both steps are in section 11). The rollout is verified and committed as `1e49c9c` (6 Dec 2026, not pushed).**
 
 Before this phase the question block, the table finder, the master loaders and `ManualReview` were copied into all 11 `*_to_config.py` files and kept equal by `sync_shared.py`, with `check_regressions.py` failing when they differed: every edit was an 11-file edit. Now there is one copy and `sync_shared.py` is a retired stub.
 
@@ -248,7 +248,7 @@ Verification: `check_regressions.py` `ALL OK` (all 26 cases byte-identical); `te
 
 ## 7. Phase 3: local-model triage for any insurer
 
-**Status: planned. Starts after Phase 2.**
+**Status: built 6-7 Dec 2026, verified in disposable copies and committed on the user's GO of 7 Dec 2026 (not pushed). The results and the points where the build differs from the text below are in "Result of Phase 3" at the end of this section.**
 
 `tools\wording_proposer\` today proposes Go Digit CD1 readings only. It is split into a family-neutral core and one **family** per kind of proposal, each with its own deterministic verifier; the existing CD1 behaviour moves behind that interface unchanged (its tests stay as they are).
 
@@ -257,6 +257,21 @@ New and changed files: `tools\wording_proposer\core.py` (prompt builder, client 
 Gate for each family (the lesson of 25 Nov 2026, when no local model beat the rules): a frozen benchmark per family, **0 false accepts**, the rules stay the first reader and the model only sees clusters the rules and the registry could not settle. `runtime.lock.json` still pins the local runtime and model.
 
 Verification: `& $py tools\wording_proposer\score_cd1.py` unchanged; the new benchmarks per family; `tests\triage_llm_tests.py`; `local_only_check.py`.
+
+### Result of Phase 3 (6-7 Dec 2026)
+
+Built: `core.py`, `guards.py`, `schema_ref.py`, `cluster_input.py`, `families\` (`note_decision.py`, `alias_candidate.py`, `cd1.py`, `guard.py`) and `triage.py` in `tools\wording_proposer\`, `approve.py proposals <file>`, `tests\triage_llm_tests.py` (in the quick suite). No converter, `grid_core\engine.py`, registry entry or master changed. How it works, and the figures below in full: `tools\wording_proposer\README.md`, "Phase 3".
+
+Where the build differs from the text above:
+- The input is the `flag_clusters.v1` export of `grid_core.flags`, or capture folders.
+- The insurer profiles hold no column or value lists, so those come from `MASTER_SCHEMA.md`; a profile supplies the converter scripts, the person's own columns and how RTO names are written. The worked examples come from the approved registry entries.
+- `families\cd1.py` reuses the reading checks of `approve.py` instead of moving them (the CD1 behaviour and its tests are unchanged); `families\guard.py` covers the categories the taxonomy says to skip.
+- The command takes `--out`; `proposals\` is git-ignored. Naming `proposals\<insurer>\<yyyy-mm>.jsonl` is left to the orchestrator of Phase 4.
+- **The gate above is not met: no frozen benchmark per family.** No real note reaches the model (every approved note carries a rate, limit, place or layout word, or is a CD1 text), so there is nothing real to freeze. It stays a condition of section 9.
+
+Found while checking: the first name matcher ignored every mark, so it read `<7.5T` and `>7.5T` groups of the RTO master as one name. Fixed before anything was committed (comparison signs, `+`, `%` and a mark between two digits now tell names apart).
+
+**The result to decide on:** all 116 pilot clusters escalate and the model is asked 0 times. With the locks of this phase the local model does not move the automation figure; the person's decisions (Phase 4) and the missing master groups do.
 
 ## 8. Phase 4: one monthly orchestrator and the approval loop
 
@@ -363,7 +378,7 @@ Then the order of work: commit the pilot, migrate the other eight one at a time 
 
 ### Result of the rollout (5-6 Dec 2026)
 
-**Status:** all eleven converters install `grid_core`, verified in disposable copies on the very files that are in the working folder now. **Nothing of the rollout is committed, blessed or pushed**; the user decides the commit and Phase 3 (the GO asked for at the end of the report). The converters as they were before the last fix of this step are kept in `.tmp_automation90/backups/` (not in `backups\`, which did not move).
+**Status:** all eleven converters install `grid_core`, verified in disposable copies on the very files that were then committed. **Committed on 6 Dec 2026 as `1e49c9c` (47 tracked files, staged by explicit path); nothing is blessed or pushed.** Phase 3 was left to a fresh session by the user's decision. The converters as they were before the last fix of this step are kept in `.tmp_automation90/backups/` (not in `backups\`, which did not move).
 
 **Lines removed per converter** (`wc -l` of the file at the Phase 1 commit `0f2ee23` and of the file now; each converter lost the whole 1,747-line shared block and carries the same 11-line stanza):
 
@@ -407,8 +422,8 @@ Then the order of work: commit the pilot, migrate the other eight one at a time 
 6. **Docs and skills say the same everywhere** (`AGENT_CONTEXT.md`, `docs/`, the README with the Colab note, `lessons_learned.md`, ten skills, nine insurer references, the fix-grid command, the review-engine workflow); historical entries stay as they were.
 7. **Pre-existing and left alone:** Liberty and Magma print a `SyntaxWarning` for an invalid escape in their header docstring (it is in the Phase 1 files); Go Digit's own code reads `__file__` bare once (its learned-readings lookup).
 8. **Open, by the user's decisions:** the profiles' lint line does not include `grid_core/engine.py` yet, so a fix to shared logic lands outside every profile's lint scope; the Docker image was never built (no Docker here); the topic split of `engine.py` waits.
-9. **Committing:** 47 tracked files are modified; stage them by path, never `git add -A` (the 42 untracked leftovers under `tests/` stay out).
+9. **Committing (done 6 Dec 2026):** the 47 modified tracked files were staged by explicit path and committed as `1e49c9c`, never with `git add -A`; the 42 untracked leftovers under `tests/` stayed out. Not pushed.
 
 **Red before, red now, none new** (do not bless or fix unasked): `rsa_tests_notes.py` (1 check, the "valid till" wording); `insurer_review_tests.py` (1 check, the stale Shriram profile); `check_regressions.py` cases `godigit_oct26` and `godigit_nov26` (the unblessed Go Digit v3 of 18 Nov: 90 flagged where 10 were expected; 134,310 rows and 828 flagged where 134,179 and 436 were expected); the web test of the password-protected workbook (download hash `d98eb262...`); the shift check `rsa_pvtcar / header_noise`; in the slow suites the Liberty EV-column and slab-name checks and the Magma interactive suite's own file read. **Nothing that was green before is red now, and nothing that was red before has changed.**
 
-**Next, after the user's GO:** commit the rollout by path (the 47 tracked files), then Phase 3 (generalising the local-model triage).
+**Done 6 Dec 2026:** the rollout was committed by path as `1e49c9c` (47 tracked files, not pushed). **Next:** Phase 3, the generalised local-model triage (section 7), built in a fresh session on this branch and committed on 7 Dec 2026 (18 files by explicit path, not pushed). Phase 4 starts in a fresh session.

@@ -8,12 +8,14 @@ What the model is allowed to do is small on purpose, and every limit is enforced
     grammar, a word left over, groups out of order, a clean re-read that differs - every one of them refuses the text;
   * "not sure" is an answer ({"groups": []}) and it leaves the text flagged exactly as today.
 
-A model can therefore only choose HOW to cut a text into phrases the grammar already knows (see baseline_cd1.py: that is also the ceiling).  Nothing here is used by a conversion run."""
+A model can therefore only choose HOW to cut a text into phrases the grammar already knows (see baseline_cd1.py: that is also the ceiling).  Nothing here is used by a conversion run.
+This is the CD1 family's proposer; the same small helpers (the string literal of a grammar, the chat of worked examples) serve every family of the triage and live in core.py."""
 import json
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from core import compact, literal, messages  # the names stay importable from here
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EXAMPLES = os.path.join(HERE, "examples_cd1.json")
@@ -44,12 +46,6 @@ def candidates(t, toks, gd, window=WINDOW):
     return out
 
 
-def literal(s):
-    """a GBNF string literal that produces the JSON-escaped form of s (a quote or a backslash of the text must be escaped twice: once for JSON, once for the grammar)"""
-    body = json.dumps(s, ensure_ascii=False)[1:-1]
-    return '"' + body.replace("\\", "\\\\").replace('"', '\\"') + '"'
-
-
 def grammar(pieces):
     """the GBNF grammar of the only replies the model may give: {"groups":[{"ages":[piece,...],"cap":piece},...]}, a piece being one of `pieces` (or no group at all)"""
     alts = " | ".join(literal(s) for s in sorted(pieces, key=lambda s: (-len(s), s)))
@@ -57,19 +53,6 @@ def grammar(pieces):
             'group ::= "{\\"ages\\":[" phrase ("," phrase)* "],\\"cap\\":" phrase "}"\n'
             'phrase ::= "\\"" body "\\""\n'
             f"body ::= {alts}\n")
-
-
-def compact(groups):
-    return json.dumps({"groups": groups}, ensure_ascii=False, separators=(",", ":"))
-
-
-def messages(system, examples, text):
-    out = [{"role": "system", "content": system}]
-    for ex in examples:
-        out.append({"role": "user", "content": ex["text"]})
-        out.append({"role": "assistant", "content": compact(ex["groups"])})
-    out.append({"role": "user", "content": text})
-    return out
 
 
 def parse(raw):

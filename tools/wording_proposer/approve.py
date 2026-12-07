@@ -9,6 +9,7 @@ When the Go Digit script cannot read a CD1 text it flags the rows and lists the 
                                                                                                 person names the codes, the agent runs this with exactly those codes - nothing else)
     python tools/wording_proposer/approve.py list                                                the rules of the file in plain words, each re-checked by the converter's own check
     python tools/wording_proposer/approve.py remove <rule id>                                    take a rule back out (the wordings of its pattern are flagged again)
+    python tools/wording_proposer/approve.py proposals <file.jsonl>                              show what the triage proposed, for ANY insurer; it approves nothing and writes nothing
 
 `--text "wording"` (repeatable) can replace or add to the source.  `--rules PATH` names another rules file (default: rules/learned_readings.json beside the Go Digit script, which is where the
 script looks); `--again` also asks about readings rejected earlier; `--by NAME` is written into the rule as the approver (default 'person').
@@ -593,6 +594,23 @@ def remove_rule(gd, rules_path, rule_id, by="person", ask=input, out=print, yes=
 
 
 # ---------------------------------------------------------------- the command line
+def show_proposals(path, out=print):
+    """what the triage (triage.py) proposed, for any insurer - read-only: approving an entry into the registry is the person's own step (Phase 4), and a CD1 reading still becomes a rule only through
+    review / apply from the review workbook.  Go Digit's script is not loaded."""
+    import core
+    import triage
+    try:
+        records = core.read_proposals(path)
+    except core.ProposalError as e:
+        raise Stop(str(e))
+    proposed = [r for r in records if r.get("entry") is not None]
+    out(f"{len(records)} record(s) in {path}: {len(proposed)} proposal(s), {len(records) - len(proposed)} escalated. Nothing is approved or written here.")
+    for r in proposed:
+        for line in triage.describe(r):
+            out(line)
+    return 0
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="approve.py", description="Approve, list or remove learned CD1 readings: the rules propose, you decide, the Go Digit script's own checks verify.")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -618,6 +636,8 @@ def build_parser():
     common_args(p, source=False)
     p.add_argument("rule_id")
     p.add_argument("--yes", action="store_true", help="do not ask for confirmation")
+    p = sub.add_parser("proposals", help="show a proposals file of the triage (any insurer); approves nothing")
+    p.add_argument("file")
     return ap
 
 
@@ -632,6 +652,8 @@ def prompt_user(prompt):
 def main(argv=None, ask=prompt_user, out=print):
     args = build_parser().parse_args(argv)
     try:
+        if args.cmd == "proposals":
+            return show_proposals(args.file, out)
         gd = common.load_godigit()
         if args.cmd == "list":
             return 1 if list_rules(gd, args.rules, out) else 0

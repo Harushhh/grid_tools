@@ -44,6 +44,9 @@ backups/
 tools/wording_proposer/runtime/
 tools/wording_proposer/models/
 
+# --- Proposals of the local-model triage (Phase 3 of PLAN_90_AUTOMATION.md): they quote the wording of insurer grid notes and this repository is public, so they are never committed ---
+proposals/
+
 # --- Scratch of the 90%-automation work (PLAN_90_AUTOMATION.md): audits, migration dry runs, logs and the disposable copy the test suites run in ---
 .tmp_automation90/
 
