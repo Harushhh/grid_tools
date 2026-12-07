@@ -32,7 +32,7 @@ Like a feed with a rail on each side, so nothing has to be left to look at somet
 
 The address only says what is selected, so the old links still work: `#/` (nothing selected, New run open), `#/jobs/<id>` (that job), `#/jobs` and `#/memory` (the same page; on a narrow screen they pick
 the Jobs / Memory tab). Below 1200 px (a phone, a small window) one column is shown at a time and a bar at the bottom (Jobs / Run / Memory) switches between them. Only the sign-in screen is separate.
-`public/app.js` has no framework and no build step; the three columns are built once (`buildShell`) and then updated in place, and a slow answer for a job you have already left can never paint over the one you chose after it.
+The monthly runs' approval queue is one more page, `#/queue` (below). `public/app.js` has no framework and no build step; the three columns are built once (`buildShell`) and then updated in place, and a slow answer for a job you have already left can never paint over the one you chose after it.
 
 ## Why the converters were not rewritten in JavaScript
 
@@ -123,6 +123,14 @@ and forgotten 30 minutes after their last use or when the server stops; they are
 * Scope: a rule made on a card is for **this converter** unless you widen it to the insurer or to everything.
 * Every use is recorded (`applications`): the job shows which rule, how close the match was, and your own reason. "Stop using this rule" switches it off; the Memory column switches rules on and off, deletes,
   exports (JSON) and imports them.
+
+## The approval queue (monthly runs)
+
+The **Approvals** link in the header (`#/queue`, with the number waiting) is the queue of `run_month.py`: the flagged notes, missing names and questions of each converter's newest run, the testing team's corrections, and the standing reasons nobody has reviewed. One decision covers every row of its cluster; the largest come first. Each takes one of four choices (approve as a permanent rule, keep flagged, this month only, escalate to code), can be undone, and leaves the list; a toggle shows what is decided or already settled. How the items are built and what each choice writes: `../tools/approval/README.md`.
+
+A search box above the cards looks through every registry rule and standing note (Hybrid, Word only, Meaning only), and each cluster shows up to three similar past rulings. Where a ruling's numbers, comparisons or scope words differ from the cluster it says DIFFERS. Both only read: the choice is still made with the card's own buttons. Meaning search needs a local embedding model; without one the answers are by words, and the page says so.
+
+The page writes nothing itself. A signed-in, same-site request goes to `tools/approval/api.py`, which reads the item again from disk by its id and alone writes the rule registry (`../registry/rules_registry.json`). Registry rules the app's own database does not hold also apply to web jobs, as read-only rules: a job says "Registry rule" and names it, and it is undone in the queue, not on the Memory column.
 
 ## Security
 

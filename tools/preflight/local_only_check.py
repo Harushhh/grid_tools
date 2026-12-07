@@ -18,7 +18,7 @@ DEFAULT_HOSTS = {"openai": "api.groq.com", "anthropic": "api.anthropic.com"}    
 LOOPBACK = {"localhost", "127.0.0.1", "::1"}
 HOSTED = re.compile(r"api\.(?:groq|anthropic|openai|mistral|cohere)\.(?:com|ai)|openrouter\.ai|generativelanguage\.googleapis|api\.together\.xyz", re.I)
 SDK = re.compile(r"^\s*(?:from|import)\s+(openai|anthropic|groq|cohere|mistralai|google\.generativeai|google\.genai)\b", re.M)
-RUNTIME = ["*.py", "grid_core/**/*.py", "tools/**/*.py", "webapp/server.js", "webapp/src/**/*.js", "webapp/py/**/*.py"]
+RUNTIME = ["*.py", "grid_core/**/*.py", "registry/**/*.py", "tools/**/*.py", "webapp/server.js", "webapp/src/**/*.js", "webapp/py/**/*.py"]
 GATED = {"webapp/src/advisor.js": "the web app's advisor: it runs only with ADVISOR=1 and a key (checked above)"}
 SELF = "tools/preflight/local_only_check.py"
 

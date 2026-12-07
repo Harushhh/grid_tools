@@ -11,7 +11,10 @@
   <header class="top">
     <div class="top-in">
       <a class="brand" href="#/">Grid agent</a>
-      <button id="signout" type="button" class="link" hidden>Sign out</button>
+      <div class="row">
+        <a id="queue-link" class="top-link" href="#/queue" hidden>Approvals <span id="queue-badge" class="badge" hidden></span></a>
+        <button id="signout" type="button" class="link" hidden>Sign out</button>
+      </div>
     </div>
   </header>
 
@@ -29,6 +32,7 @@
   <nav id="nav" class="tabs" aria-label="Sections" hidden>
     <a href="#/jobs" data-nav="jobs">Jobs<span id="tab-badge" class="badge" hidden></span></a>
     <a href="#/" data-nav="work">Run</a>
+    <a href="#/queue" data-nav="queue">Approvals</a>
     <a href="#/memory" data-nav="memory">Memory</a>
   </nav>
 

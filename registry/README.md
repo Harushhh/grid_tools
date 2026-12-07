@@ -86,6 +86,10 @@ same thing on both sides. The tests compare them with the real JavaScript under 
 
 Run it again whenever a legacy store has changed and the registry should catch up. Until a reader moves over, the legacy stores are the live ones.
 
+## Search
+
+`search.py` reads the file for **suggestions only** (similar past rulings in the approval queue, and its search box): BM-25 word search, local-model meaning search when one is installed, merged by reciprocal rank fusion. It writes nothing and the converters never import it. This package reaches no network: the model's client is `../tools/wording_proposer/embedder.py`, which the caller passes in. See `../tools/approval/README.md`.
+
 ## Tests
 
 ```powershell

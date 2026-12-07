@@ -8,6 +8,7 @@ import multer from 'multer';
 import { Agent, SecretStore, httpError } from './agent.js';
 import { createAuth } from './auth.js';
 import { mayIgnore } from './autopilot.js';
+import { createQueue, registryPath, registryRules } from './batch_approval.js';
 import { openDb } from './db.js';
 import { MasterNames } from './masters.js';
 import { Memory, issueKey } from './memory.js';
@@ -28,7 +29,8 @@ export function createApp({ config, advisor = null, quiet = false }) {
 
   const db = openDb(path.join(config.dataDir, 'app.db'));
   const store = new Store(db);
-  const memory = new Memory(db, { autoApply: config.autoApply, suggest: config.suggest });
+  const memory = new Memory(db, { autoApply: config.autoApply, suggest: config.suggest, shared: registryRules(registryPath(config)) });
+  const queue = createQueue({ config, memory });
   const masters = new MasterNames(config);
   const agent = new Agent({ store, memory, masters, config, advisor, secrets: new SecretStore() });
   agent.recover();
@@ -99,7 +101,7 @@ export function createApp({ config, advisor = null, quiet = false }) {
     return {
       id: c.id, type: c.type, status: c.status, payload: c.payload, answer: c.answer, suggestion: unsafe ? null : c.suggestion, created_at: c.created_at, answered_at: c.answered_at,
       issue: c.type === 'note' ? issueKey(c.payload.text) : null,      // notes that differ only in numbers share it: the page groups them
-      rule: rule && { id: rule.id, kind: rule.kind, scope: rule.scope, explanation: rule.explanation, enabled: rule.enabled, uses: rule.uses },
+      rule: rule && { id: rule.id, kind: rule.kind, scope: rule.scope, explanation: rule.explanation, enabled: rule.enabled, uses: rule.uses, registry: !!rule.registry },
     };
   }
 
@@ -198,6 +200,14 @@ export function createApp({ config, advisor = null, quiet = false }) {
     if (!file) throw httpError(404, 'That file is not available.');
     res.download(file, path.basename(file));
   });
+
+  // ------------------------------------------------------------------ the approval queue (batch_approval.js): only a signed-in person's request reaches the registry
+  api.get('/queue', wrap(async (req, res) => res.json(await queue.view(req.query.show))));
+  api.post('/queue/decide', wrap(async (req, res) => res.json(await queue.decide(req.body || {}))));
+  api.post('/queue/bulk', wrap(async (req, res) => res.json(await queue.bulk(req.body || {}))));
+  api.post('/queue/undo', wrap(async (req, res) => res.json(await queue.undo(req.body || {}))));
+  api.get('/queue/similar', wrap(async (req, res) => res.json(await queue.similar(req.query))));
+  api.post('/queue/search', wrap(async (req, res) => res.json(await queue.search(req.body || {}))));     // POST: a grid note never goes into a URL
 
   // ------------------------------------------------------------------ the memory
   const scopeOk = (scope) => scope === 'global' || SCRIPTS.some((s) => scope === `script:${s.id}` || scope === `insurer:${s.insurer}`);

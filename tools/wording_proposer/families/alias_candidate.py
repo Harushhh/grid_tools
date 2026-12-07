@@ -106,7 +106,8 @@ def triage(cluster, ctx):
     nearest = difflib.get_close_matches(name, list(names), n=3, cutoff=0.6)
     if not candidates:
         return escalate(["group_missing_in_master"], nearest_names=nearest,
-                        why="the exported master workbook has no group of this name: check the portal, and a person creates the group there if it is missing")
+                        why=("the portal's master has no group of this name: a person creates the group there" if prov.get("source") == "api" else
+                             "the exported master workbook has no group of this name: check the portal, and a person creates the group there if it is missing"))
     if len(candidates) > 1:
         return escalate(["ambiguous_master_names"], candidates=candidates[:5])
     target = candidates[0]

@@ -50,6 +50,9 @@ proposals/
 # --- Scratch of the 90%-automation work (PLAN_90_AUTOMATION.md): audits, migration dry runs, logs and the disposable copy the test suites run in ---
 .tmp_automation90/
 
+# --- The monthly runs of run_month.py: uploads, grid note wordings and your choices (this repository is public, so never committed) ---
+runs/
+
 # --- The person's own rule registry: their rulings and the wording of insurer grid notes (decided 5 Dec 2026: never tracked). The template
 # registry/rules_registry.example.json (dummy values, written by registry/make_example.py) is what the repository keeps ---
 registry/rules_registry.json

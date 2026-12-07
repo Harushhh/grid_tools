@@ -468,6 +468,11 @@ was no longer the slab column.
 **Covered by:** `liberty_jul26` (answers `"", "5", "y"`).
 **Rule:** a missing column is a question for the user, never a guess and never a silent 0.
 
+## 2026-12  all converters  - a standing note's match ignores numbers and comparison signs (found 7 Dec 2026, not changed)
+**Cause:** `fold_key` turns every number outside an RTO code or a list into one mark and then drops every sign, so a rule written for `<10 age` also silences `>10 age`, and `+2%` and `-2%` are one note. Percentages were meant to be folded (31 Oct 2026); ages, tonnage and comparisons were not named.
+**Fix:** none yet: it is in the shared block and the user decides. The approval card warns before such a rule is made, and `run_month.py` warns when a run silences a note whose condition differs from its rule.
+**Rule:** do not rely on that match to keep opposite conditions apart.
+
 ## Standing rules from the user (do not re-litigate)
 - A note or text rule a script cannot apply is NEVER guessed, asked about or allowed to stop the run: the rows it may affect get
   `Manual Review Required: [note text]` in `remarks` (all scripts, present and future). No fallback logic for combinations a note does not mention.

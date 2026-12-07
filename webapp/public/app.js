@@ -1,6 +1,8 @@
 // Grid agent - the page. No framework, no build step. Everything shown is built with DOM calls (never innerHTML),
 // so nothing typed by a person or read from a grid file can turn into markup.
 
+import { createQueueView } from './queue.js';
+
 const main = document.querySelector('#main');
 const state = { authed: false, required: true, scripts: null, maxUploadMb: 150 };
 let pollTimer = null;
@@ -156,7 +158,8 @@ function rememberBox(script, { what, explainLabel = 'Why (optional) - shown next
 function ruleLine(c) {
   const r = c.rule;
   if (!r) return null;
-  return h('p', { class: 'small muted' }, `Rule #${r.id} - ${scopeLabel(r.scope)} - used ${r.uses}x${r.enabled ? '' : ' - switched off'}`, r.explanation ? ` - "${r.explanation}"` : '');
+  const head = r.registry ? `Registry rule ${r.id} - ${scopeLabel(r.scope)}` : `Rule #${r.id} - ${scopeLabel(r.scope)} - used ${r.uses}x${r.enabled ? '' : ' - switched off'}`;
+  return h('p', { class: 'small muted' }, head, r.explanation ? ` - "${r.explanation}"` : '');
 }
 
 /** A card auto-apply answered (ADVISOR_AUTO_APPLY): the advisor's decision, for this job only. */
@@ -184,7 +187,7 @@ function doneCard(job, c, refresh) {
     refresh(r.job);
   }));
   const buttons = [change];
-  if (fromMemory && c.rule && c.rule.enabled) {
+  if (fromMemory && c.rule && c.rule.enabled && !c.rule.registry) {      // a registry rule is changed in the approval queue, not switched off here
     const off = h('button', { type: 'button', class: 'small' }, 'Stop using this rule');
     off.addEventListener('click', () => busy(off, async () => {
       await api(`/rules/${c.rule.id}`, { method: 'PATCH', body: { enabled: false } });
@@ -623,9 +626,9 @@ function cardView(job, c, refresh) {
 // ONE page with three columns (a feed with a rail on each side): the JOBS on the left, "New run" and the selected job in the middle, the MEMORY on the right.
 // Nothing is a separate screen any more, so nothing has to be left to look at something else (a half-filled New run form stays where it is while a job is read).
 // The address only says what is selected, so every old link still works: #/ = nothing selected and New run open, #/jobs/<id> = that job,
-// #/jobs and #/memory = the same page (on a narrow screen they pick the Jobs / Memory tab). #/login is the only other screen.
+// #/jobs and #/memory = the same page (on a narrow screen they pick the Jobs / Memory tab), #/queue = the approval queue in the middle column. #/login is the only other screen.
 const $ = (sel) => document.querySelector(sel);
-const ui = { login: $('#login'), shell: $('#shell'), nav: $('#nav'), jobsCol: $('#col-jobs'), memCol: $('#col-memory'), tabBadge: $('#tab-badge') };
+const ui = { login: $('#login'), shell: $('#shell'), nav: $('#nav'), jobsCol: $('#col-jobs'), memCol: $('#col-memory'), tabBadge: $('#tab-badge'), queueLink: $('#queue-link'), queueBadge: $('#queue-badge') };
 const view = { built: false, active: false, loaded: false, jobId: null, token: 0, jobs: [], jobsLoaded: false, jobsSig: '', jobsSeq: 0, jobsTimer: null, memSeq: 0, composerOpen: true };
 const narrowMq = window.matchMedia('(max-width: 1199px)');
 const narrow = () => narrowMq.matches;
@@ -706,8 +709,22 @@ function buildWork() {
   toggle.addEventListener('click', () => setComposer(!view.composerOpen));
   ui.composer = { toggle, body, form: null, select: null, reset: null };
   ui.detail = h('div', { class: 'detail', 'aria-live': 'polite' });
-  main.append(h('section', { class: 'panel composer', 'aria-label': 'New run' }, toggle, body), ui.detail);
+  ui.work = h('div', null, h('section', { class: 'panel composer', 'aria-label': 'New run' }, toggle, body), ui.detail);
+  ui.queue = createQueueView({ h, api, toast, busy, chip, num, fill, errorBox, scopeLabel, loadScripts, badge: queueBadge });
+  main.append(ui.work, ui.queue.node);
   setComposer(view.composerOpen);
+}
+
+/** The middle column shows either the work (New run and the selected job) or the approval queue. */
+function showQueue(on) {
+  ui.work.hidden = on;
+  ui.queue.node.hidden = !on;
+  ui.queueLink.classList.toggle('on', on);
+}
+
+function queueBadge(n) {
+  ui.queueBadge.textContent = n ? num(n) : '';
+  ui.queueBadge.hidden = !n;
 }
 
 /** The New run form. Built once and kept, so what was typed or chosen in it survives a look at a job; cleared after a run is sent and when signing out. */
@@ -1107,6 +1124,8 @@ function loadAll() {
   loadJobs();
   loadMemory();
   if (!ui.composer.form) loadComposer();
+  ui.queueLink.hidden = false;
+  if (location.hash !== '#/queue') ui.queue.peek();
 }
 
 /** Leaving the page (sign-in screen): drop the timers and everything shown, so a later sign-in starts clean and nothing of the last session stays in the page. */
@@ -1125,10 +1144,20 @@ function resetSession() {
   ui.memStats.textContent = ' ';
   ui.memQ.value = '';
   ui.memKind.value = '';
+  ui.queue.reset();
+  ui.queueLink.hidden = true;
   if (ui.composer.reset) ui.composer.reset();          // a password typed for a converter must not outlive the session
 }
 
 function applyRoute(hash) {
+  if (hash === '#/queue') {
+    setPane('queue');
+    showQueue(true);
+    window.scrollTo(0, 0);
+    ui.queue.load();
+    return;
+  }
+  showQueue(false);
   const job = /^#\/jobs\/([0-9a-f]{16})$/.exec(hash);
   if (job) {
     setPane('work');

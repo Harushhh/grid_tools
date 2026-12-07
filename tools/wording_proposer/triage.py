@@ -28,6 +28,21 @@ def server_factory(model_id):
     return start
 
 
+def live_master_loader(profile, kind):
+    """--live-master: the make / model groups as the portal's API gives them now, so a group already in the portal is not called missing because the export is old; the exported
+    workbook when the API cannot be read (and for RTO groups, which the portal has no API for).  Only the master list is fetched: no note or label leaves this computer."""
+    tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if tools not in sys.path:
+        sys.path.append(tools)
+    from approval import config, masters
+    import schema_ref
+    try:
+        names, where = masters.load(kind, live=True)
+    except config.ApprovalError as e:
+        raise schema_ref.MasterUnavailable(str(e))
+    return names, dict(where, names=len(names))
+
+
 def _profiles(ctx, records):
     return {i: core._profile_of(ctx, {"insurer": i}) for i in {r["insurer"] for r in records}}
 
@@ -51,11 +66,11 @@ def by_insurer(records):
     return dict(sorted(out.items()))
 
 
-def run(doc, out, insurers=None, model_id=None, ctx=None):
+def run(doc, out, insurers=None, model_id=None, ctx=None, live_master=False):
     """-> (records, stats).  Writes `out` (JSON lines) and `<out>.stats.json`.  `ctx` replaces every source (the tests pass fakes); without it the real ones are used and the model server is stopped at the end."""
     own = ctx is None
     if own:
-        ctx = core.Context(model_factory=server_factory(model_id) if model_id else None)
+        ctx = core.Context(model_factory=server_factory(model_id) if model_id else None, master_loader=live_master_loader if live_master else None)
     try:
         clusters, selection = cluster_input.select(doc, insurers, rules_for=ctx.rules)
         records = [families.triage_cluster(c, ctx) for c in clusters]
@@ -110,6 +125,7 @@ def build_parser():
     r.add_argument("--out", required=True, help="the proposals file (.jsonl), never under output\\, registry\\, master\\, rules\\ or webapp\\data")
     r.add_argument("--insurer", action="append", help="only this insurer (repeat for several)")
     r.add_argument("--model", choices=MODELS, help="start this local model for the notes that need one (default: no model)")
+    r.add_argument("--live-master", action="store_true", help="check names against the portal's make / model API (the exported workbook when it cannot be read)")
     p = sub.add_parser("report", help="the counts and a few records of a proposals file")
     p.add_argument("file")
     p.add_argument("--samples", type=int, default=3)
@@ -122,7 +138,7 @@ def main(argv=None, out=print):
         if a.command == "report":
             return report(a.file, a.samples, out)
         doc = cluster_input.read_doc(a.clusters) if a.clusters else cluster_input.from_captures(a.capture)
-        records, stats = run(doc, a.out, a.insurer, a.model)
+        records, stats = run(doc, a.out, a.insurer, a.model, live_master=a.live_master)
     except (cluster_input.InputError, core.ProposalError) as e:
         out(f"STOPPED - {e}")
         return 2

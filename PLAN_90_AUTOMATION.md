@@ -275,13 +275,36 @@ Found while checking: the first name matcher ignored every mark, so it read `<7.
 
 ## 8. Phase 4: one monthly orchestrator and the approval loop
 
-**Status: planned. Starts after Phase 3.**
+**Status: built 7 Dec 2026, verified in disposable copies and committed on the user's GO of 7 Dec 2026 (not pushed). The results and the points where the build differs from the text below are in "Result of Phase 4" at the end of this section.**
 
 `run_month.py <insurer> <input_file>` chains, stopping and saying why at the first failed step: (1) preflight (`tools\preflight\mom_diff.py` against last month's grid, `grid_doctor.py check`, `local_only_check.py`); (2) the converter, the tested way from the insurer's profile; (3) registry lookup: every cluster already decided is applied or silenced; (4) local-model proposals for the clusters left; (5) the batch-approval page of the web app (`webapp\src\batch_approval.js`, one route and one page in `webapp\public\`, the same sign-in as the rest of the app, no call to a hosted service): the person approves, edits or rejects each proposal, one click per batch; (6) automatic rerun of the converter with the new entries; (7) the regression lock: the approved month becomes a case in `regression\cases.json` and a baseline, **only after the person confirms**; (8) the testers' `corrections.xlsx` through `tools\feedback\loop.py`, whose store becomes `qa_overrides` and `aliases` in the registry.
 
 Drafts are written to `runs\<yyyy-mm>\<insurer>\` (git-ignored); a file reaches `output\` only on the person's confirmation, under the script's own naming, and never over an existing file. State of a run: `runs\<yyyy-mm>\<insurer>\run.json`.
 
 Verification: `tests\run_month_tests.py` (a fixture month end to end, `output\` replaced by a temporary folder); `webapp\test\batch_approval.test.js`; the full set of section 3.
+
+### Result of Phase 4 (7 Dec 2026)
+
+Built: `run_month.py`; `tools\approval\` (the queue's items, status, choices and web door; its `README.md` says how it works); `webapp\src\batch_approval.js` and `webapp\public\queue.js` (the **Approvals** page) with small changes to the app's memory, server and shell; `--live-master` in the triage; `tests\run_month_tests.py` (in the quick suite) and `webapp\test\batch_approval.test.js`. No converter, no file of `grid_core\`, no registry entry, master or baseline changed.
+
+Where the build differs from the text above (the user's Phase 4 direction of 7 Dec 2026):
+- A run lives in `runs\<yyyy-mm>\<script>\` (two insurers have two converters each), and its proposals in that folder.
+- The month-over-month report needs `--previous <last month's grid>`.
+- Each cluster takes one of four choices; a proposal is shown beside it, never applied. Several at once only for the standing reasons.
+- **The regression lock of step 7 is not built:** a run replays the converter's blessed cases, and `--bless` stays a separate step on the user's yes.
+- Rules approved in the queue also apply to web app jobs, as read-only rules of its memory. On the day of the build no earlier registry entry changed what a web job does.
+
+Found while building: an empty web app database read as "you deleted every imported rule", which would have brought their flags back. The registry's copy is now used when the database holds none of them, and the run says so.
+
+Dry run (Shriram broker, the October 2026 regression grid, a disposable copy): 9 decisions on 303 flagged rows; one note approved on the Approvals page; 8 decisions on 283 flagged rows; the final upload written with the four Shriram regression cases ok.
+
+Added the same day (the user's item 5, hybrid search, **suggest-only**): `registry\search.py` (BM-25 words, a local embedding model through llama.cpp when one is installed, reciprocal rank fusion, word-only fallback; the model's client is `tools\wording_proposer\embedder.py`, because the registry package reaches no network), up to three similar past rulings on each cluster, a search box on the Approvals page, a command line, and a DIFFERS mark where numbers, comparisons or scope words differ. No embedding model is installed: meaning search needs one small download, which the user decides at the checkpoint. Tried with a chat model as a stand-in embedder (`GRID_EMBED_MODEL`), the path works but did no better than words on six paraphrases, so only a real embedding model is worth installing. Tests: `tests\search_tests.py`.
+
+Not exercised against the real portal: the live make / model branch (`--live-master` and the queue's name checks) was run against a stand-in on this computer, its fall-back to the exported workbook included.
+
+**Found while building it:** the converters' match of a standing note ignores every number and sign outside RTO codes, so a rule for `<10 age` also silences `>10 age` (confirmed on the engine; four of the nine silencing rules carry such a condition, two of them for every insurer). Phase 4 only warns, on the card and in a run; changing the match is a change of the shared block and the user's decision.
+
+Verification (7 Dec, a disposable copy of the finished tree, against a run of the commit before): `tests\run_tests.py` gives the same results suite by suite plus the two new suites (42 ok, the same 2 red; 3,569 to 3,722 checks); `check_regressions.py` prints exactly the same, the same 2 Go Digit cases red; web tests 103 of 104, the same one red; `local_only_check.py` clean; no new cell-reference finding. `output\` and the registry file are byte-identical to the start. `webapp\data` changed only through the user's own use of the app, which was running meanwhile.
 
 ## 9. Gate to roll out to the other six insurers
 

@@ -110,11 +110,19 @@ export function periodTemplate(name) {
 
 const splitNames = (to) => String(to).split(',').map((x) => x.trim()).filter(Boolean);
 
+/** What a rule is about: a rule of the rule registry is left out when this app has its own for the same thing. */
+const subject = (r) => {
+  if (r.kind === 'alias' || r.kind === 'kept_name') return keptNameKey(r.data.kind, r.data.from ?? r.data.name);
+  if (r.kind === 'answer') return r.fp || r.match_text;
+  return r.kind === 'failure_note' ? r.match_text : keepKey(r.data.text);
+};
+
 export class Memory {
-  constructor(db, { autoApply = 0.9, suggest = 0.65 } = {}) {
+  constructor(db, { autoApply = 0.9, suggest = 0.65, shared = () => [] } = {}) {
     this.db = db;
     this.autoApply = autoApply;
     this.suggestAt = suggest;
+    this.shared = shared;      // approved rules of the rule registry that this app's table does not hold (batch_approval.js): read only, their id is a text
   }
 
   // ------------------------------------------------------------------ the registry
@@ -123,6 +131,7 @@ export class Memory {
   }
 
   getRule(id) {
+    if (typeof id === 'string') return this.shared().find((r) => r.id === id);
     return this.#row(this.db.prepare('SELECT * FROM rules WHERE id = ?').get(id));
   }
 
@@ -217,8 +226,10 @@ export class Memory {
   }
 
   #candidates(kind, scriptId) {
-    return this.db.prepare('SELECT * FROM rules WHERE kind = ? AND enabled = 1 ORDER BY updated_at ASC, id ASC').all(kind)
+    const own = this.db.prepare('SELECT * FROM rules WHERE kind = ? AND enabled = 1 ORDER BY updated_at ASC, id ASC').all(kind)
       .map((r) => this.#row(r)).filter((r) => this.#scopeOk(r.scope, scriptId));
+    const taken = new Set(own.map(subject));
+    return [...this.shared().filter((r) => r.kind === kind && this.#scopeOk(r.scope, scriptId) && !taken.has(subject(r))), ...own];
   }
 
   // ------------------------------------------------------------------ answers to the converters' questions
@@ -273,7 +284,7 @@ export class Memory {
       const applied = this.applyAnswer(rule, q);
       found.push({ rule, exact, score, answer: applied ? applied.answer : null, sure: !!applied?.sure });
     }
-    found.sort((a, b) => b.score - a.score || (a.rule.scope === 'global') - (b.rule.scope === 'global') || b.rule.id - a.rule.id);
+    found.sort((a, b) => b.score - a.score || (a.rule.scope === 'global') - (b.rule.scope === 'global') || (Number(b.rule.id) || 0) - (Number(a.rule.id) || 0));
     const usable = found.find((f) => f.answer && f.sure && f.score >= this.autoApply);
     if (usable) return { auto: { rule: usable.rule, mode: usable.exact ? 'exact' : 'similar', score: usable.score, answer: usable.answer } };
     const first = found[0];

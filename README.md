@@ -162,6 +162,20 @@ When a script would have asked you something, you get a card instead; your answe
 It needs Node 24+; read `webapp\README.md` (set `GRID_APP_PASSWORD`, then `npm install` and `npm start` inside `webapp`).
 The scripts themselves are unchanged for you: run from VS Code or a terminal they behave exactly as before.
 
+## One month in one command (optional)
+
+`run_month.py` runs the checks and the converter, then stops and lists what needs you: the questions, the names the master lacks, the notes it could not apply. You decide each one in the web app's **Approvals** page, then finish:
+
+```powershell
+.venv\Scripts\python run_month.py shriram "BROKER GRID.xlsx" --script shriram_broker --from-date 01/12/2026 --to-date 31/12/2026
+```
+
+```powershell
+.venv\Scripts\python run_month.py shriram --script shriram_broker --resume
+```
+
+The finished upload, its review workbook and an audit log are in `runs\<month>\<converter>\final\`; nothing is written to `output\` unless you add `--publish`. See `tools\approval\README.md`.
+
 ## Run it in VS Code
 
 1. **File > Open Folder...** and choose `D:\harsh\grid_tools`. (If VS Code offers to install the *Python* extension, say yes.)

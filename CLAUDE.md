@@ -25,6 +25,7 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 - `/fix-grid <grid path(s)>` - a grid stopped converting, or converts differently, after the insurer changed its format.
 - `/approve-cd1 <review workbook>` - Go Digit CD1 wordings the converter could not read: the rules propose, the USER decides (never answer for them).
 - `/review-insurer <insurer> <verified.csv> <generated.csv> <grid>` - compare with the user's manually verified CSV and fix the converter by rules. Its many agents use much of the user's allowance: check `get_usage` and start with `mode: "audit"`.
+- `run_month.py <insurer> <grid>` - one month in one command; every decision is the user's, in the web app's approval queue (`tools/approval/README.md`).
 
 ## Index (open only what the task needs)
 
@@ -34,7 +35,7 @@ Open the document that owns a topic before you work on it. **Keep this file lean
 | `MASTER_SCHEMA.md` | Start here too, and before changing what any upload column holds. |
 | `lessons_learned.md` | Before any fix; the standing user rules are at its bottom. |
 | `README.md` | How a person runs the scripts. |
-| `webapp/README.md`, `tools/insurer_review/README.md`, `tools/wording_proposer/README.md` | Work inside that component. |
+| `webapp/README.md`, `tools/approval/README.md`, `tools/insurer_review/README.md`, `tools/wording_proposer/README.md` | Work inside that component. |
 
 ### Topic sections in `docs/` (each link text is the start of the section's heading)
 

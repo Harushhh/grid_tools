@@ -189,6 +189,16 @@ class Server:
     def __exit__(self, *exc):
         self.stop()
 
+    def embeddings(self, texts, timeout=300):
+        """one vector per text, in the texts' order; only a server started with --embeddings answers this (embedder.py)"""
+        req = urllib.request.Request(f"http://{LOOPBACK}:{self.port}/v1/embeddings", data=json.dumps({"input": texts}).encode("utf-8"), headers={"Content-Type": "application/json"})
+        try:
+            with LOCAL.open(req, timeout=timeout) as r:
+                data = json.load(r)["data"]
+            return [d["embedding"] for d in sorted(data, key=lambda d: d["index"])]
+        except (urllib.error.URLError, OSError, ValueError, KeyError, TypeError) as e:
+            raise ServerError(f"the request failed: {e}")
+
     def chat(self, messages, grammar=None, max_tokens=400, timeout=300):
         """one chat completion at temperature 0 -> dict(text, field, seconds, prompt_tokens, completion_tokens, finish); `field` = where the server put the reply ('content', or 'reasoning_content')"""
         body = {"messages": messages, "temperature": 0, "seed": SEED, "max_tokens": max_tokens, "cache_prompt": True, "stream": False}
